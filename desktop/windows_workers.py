@@ -14,7 +14,7 @@ def source_id(root,profile):
     if profile=='p3':files.append(root/'src/containment.rs')
     check(all(f.is_file() and not f.is_symlink() for f in files),'missing or linked source')
     pairs=sorted((f.relative_to(root).as_posix(),f.read_bytes().replace(b'\r\n',b'\n')) for f in files)
-    h=hashlib.sha256()
+    h=hashlib.sha256(b'windows-msvc-release-brepro-v1\0')
     for key,source in pairs:
         h.update(key.encode()+b'\0'+hashlib.sha256(source).digest())
     return h.hexdigest()
@@ -44,7 +44,7 @@ def build(src,out,profile):
     env=os.environ.copy()
     check(shutil.disk_usage(out).free>12*1024**3,'low disk')
     check(subprocess.check_output(['rustc','--version'],cwd=project,text=True).startswith('rustc 1.96.1 '),'unexpected Rust toolchain')
-    flags=['-Clink-arg=/PDBALTPATH:%_PDB%']
+    flags=['-Clink-arg=/PDBALTPATH:%_PDB%','-Clink-arg=/Brepro']
     for path,alias in [(Path.home(),'/build/user'),(root,'/build/worker'),(Path(env.get('CARGO_HOME',Path.home()/'.cargo')),'/build/cargo'),(target,'/build/target')]:
         for prefix in dict.fromkeys([str(path),path.as_posix(),'\\\\?\\'+str(path)]):
             flags.append('--remap-path-prefix='+prefix+'='+alias)

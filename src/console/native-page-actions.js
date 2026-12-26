@@ -132,59 +132,123 @@
       menu.style.left=Math.max(6,Math.min(innerWidth-menu.offsetWidth-6,rect.left))+'px';
       menu.style.top=(bar.getBoundingClientRect().bottom+3)+'px';
     }
+    // Commands reuse the console's mounted controls and their authorization checks.
+    const desktopLabels={
+      en:['File','Exit','New container','Run WASM','Split left and right','Split top and bottom','Refresh','Discard unsaved changes and exit?','Close this tab to exit.'],
+      ko:['파일','나가기','컨테이너 만들기','WASM 실행','좌우 분할','상하 분할','새로고침','저장하지 않은 변경 사항을 버리고 나갈까요?','이 탭을 닫으면 종료됩니다.'],
+      ja:['ファイル','終了','コンテナを作成','WASM を実行','左右に分割','上下に分割','更新','未保存の変更を破棄して終了しますか？','このタブを閉じて終了してください。'],
+      zh:['文件','退出','新建容器','运行 WASM','左右拆分','上下拆分','刷新','放弃未保存的更改并退出？','请关闭此标签页退出。'],
+      fr:['Fichier','Quitter','Créer un conteneur','Exécuter WASM','Diviser gauche/droite','Diviser haut/bas','Actualiser','Quitter sans enregistrer les modifications ?','Fermez cet onglet pour quitter.'],
+      de:['Datei','Beenden','Container erstellen','WASM ausführen','Nebeneinander teilen','Untereinander teilen','Aktualisieren','Ungespeicherte Änderungen verwerfen und beenden?','Schließen Sie diesen Tab zum Beenden.'],
+      es:['Archivo','Salir','Crear contenedor','Ejecutar WASM','Dividir en columnas','Dividir en filas','Actualizar','¿Descartar los cambios sin guardar y salir?','Cierre esta pestaña para salir.']
+    };
+    const desktopWords=()=>desktopLabels[root.lang.slice(0,2)]||desktopLabels.en;
+    const glyphs={overview:'dashboard',workloads:'service',sandboxes:'service',wasm:'project',
+      images:'file',storage:'grid',networks:'link',secrets:'key',policy:'shield',security:'shield',
+      resources:'users',settings:'policy',notifications:'bell',conformance:'checklist',
+      studio:'plus',fleet:'organization',gateway:'link',ha:'health','@signals':'alert','@topology':'grid','@release':'approval'};
     function open(index,reverse=false) {
       dismiss();
-      const owner=tabbar.children[index],w=words();
+      const owner=tabbar.children[index],w=words(),d=desktopWords();
       if(!owner)return;
       openAt=index;
       owner.setAttribute('aria-expanded','true');
       owner.scrollIntoView({block:'nearest',inline:'nearest'});
       menu.setAttribute('aria-labelledby',owner.id);
-      function add(label,fn,shortcut) {
+      function add(label,fn,glyph,shortcut,id) {
         const el=create(fn?'button':'div',fn?'sf-action':'sf-instruction');
+        if(glyph){
+          const img=create('img','sf-command-icon');
+          img.src=(stack?'/console/':'./')+'assets/icons/'+glyph+'.svg';
+          img.alt='';img.setAttribute('aria-hidden','true');el.append(img);
+        }
         const name=create('span','sf-action-name');name.textContent=label;el.append(name);
         if(shortcut){const kb=create('kbd','sf-kbd');kb.textContent=shortcut;el.append(kb);}
         if(fn){
           el.type='button';el.tabIndex=-1;el.setAttribute('role','menuitem');
-          el.onclick=()=>{dismiss(true);fn();};
+          if(id)el.dataset.sfAction=id;
+          el.onclick=ev=>{dismiss(true);fn(ev);};
         }
         menu.append(el);
       }
       function heading(value){
         const row=create('div','sf-caption');row.textContent=value;menu.append(row);
       }
-      function route(key,label){if(permitted(all.get(key)))add(label||pageLabel(key),()=>visit(key));}
+      function split(){
+        if(!menu.childElementCount)return;
+        const line=create('div','sf-divider');line.setAttribute('role','separator');menu.append(line);
+      }
+      function route(key,label){
+        if(permitted(all.get(key)))add(label||pageLabel(key),()=>visit(key),glyphs[key]||'file',null,key);
+      }
+      function createResource(key,label){
+        if(!permitted(all.get(key)))return;
+        add(label,()=>{
+          visit(key);
+          requestAnimationFrame(()=>{
+            const action=q('#create-button');
+            if(shell.dataset.activeView===key&&permitted(action)&&action.getClientRects().length)action.click();
+          });
+        },key==='workloads'?'plus':'project',null,'new-'+key);
+      }
       if(index===0){
-        for(const key of ['settings','resources',stack?'security':'policy','secrets'])route(key);
+        if(stack){route('studio');route('sandboxes');route('wasm');}
+        else{createResource('workloads',d[2]);createResource('wasm',d[3]);route('images');}
+        const entries=recent.filter(id=>id!==lastPage && !(stack?['studio','sandboxes','wasm']:['images']).includes(id) && permitted(all.get(id))).slice(0,3);
+        if(entries.length){heading(w[9]);entries.forEach(id=>route(id));add(w[17],()=>recent.splice(0),'trash');}
+        split();
+        add(d[1],ev=>{
+          if(!ev.isTrusted)return;
+          if(q('[data-dirty="true"]')&&!window.confirm(d[7]))return;
+          window.close();
+          // A browser tab opened by the user can refuse window.close().
+          setTimeout(()=>{if(!window.closed&&!document.hidden)window.alert(d[8]);},1000);
+        },'logout',root.hasAttribute('data-runtime-caption')?'Alt+F4':null,'exit');
       }else if(index===1){
-        if(permitted(toggle))add(w[root.dataset.sidebar==='collapsed'?5:6],()=>toggle.click(),'Ctrl+B');
+        if(permitted(toggle))add(w[root.dataset.sidebar==='collapsed'?5:6],()=>toggle.click(),'sidebar','Ctrl+B','sidebar');
         add(w[root.dataset.rowSize==='compact'?8:7],()=>{
           root.dataset.rowSize=root.dataset.rowSize==='compact'?'regular':'compact';
           try{localStorage.setItem('sf.rows.'+root.dataset.swProduct,root.dataset.rowSize);}catch{}
-        });
+        },'sort',null,'density');
         heading(w[18]);
-        available.forEach(([group],n)=>add(currentText()[group],()=>jump(n),'Alt+'+(n+1)));
+        available.forEach(([group],n)=>add(currentText()[group],()=>jump(n),['dashboard','grid','checklist','policy'][n],'Alt+'+(n+1)));
       }else if(index===2){
-        if(input&&!input.disabled)add(w[4],()=>{input.focus();input.select();},'/');
+        if(input&&!input.disabled)add(w[4],()=>{input.focus();input.select();},'search','/','search');
+        if(permitted(refresh))add(d[6],()=>refresh.click(),'refresh',null,'refresh');
         const cli=q('#command-button');
-        if(!stack && permitted(cli) && !cli.classList.contains('hidden'))add(w[15],()=>cli.click());
-        const fixed=stack?['studio','@topology','@signals','ha']:['notifications','conformance'];
-        fixed.forEach(id=>route(id));
-        const entries=recent.filter(id=>id!==lastPage && !fixed.includes(id) && permitted(all.get(id))).slice(0,4);
-        if(entries.length){heading(w[9]);entries.forEach(id=>route(id));add(w[17],()=>recent.splice(0));}
+        if(!stack && permitted(cli) && (!cli.classList.contains('hidden')||lastPage==='notifications')){
+          const launchConsole=()=>{
+            if(lastPage==='notifications'&&cli.classList.contains('hidden'))visit('workloads');
+            if(permitted(cli)&&!cli.classList.contains('hidden'))cli.click();
+          };
+          split();
+          add(w[15],launchConsole,'service',null,'cli');
+          for(const [mode,text,glyph] of [['cols',d[4],'sidebar'],['rows',d[5],'menu']]){
+            add(text,()=>{launchConsole();requestAnimationFrame(()=>{
+              const button=q('#cli-'+mode);
+              if(permitted(button)&&button.getClientRects().length)button.click();
+            });},glyph,null,'cli-'+mode);
+          }
+        }
+        split();
+        (stack?['@topology','@signals','fleet','gateway','ha','@release']:['storage','networks','notifications','conformance']).forEach(id=>route(id));
+      }else if(index===3){
+        route('settings');route('resources');split();
+        route(stack?'security':'policy');route('secrets');
       }else{
         heading(stack?'Stackliner':'Sandbox Runtime');
-        add(w[14]);route('overview',w[16]);
-        heading(w[10]);add(w[4],null,'/');add(w[11],null,'Alt+1…'+available.length);
-        add(w[6],null,'Ctrl+B');add(w[12],null,'← ↑ ↓ →');add(w[13],null,'Esc');
+        route('overview',w[16]);add(w[14]);
+        heading(w[10]);add(w[4],null,null,'/');add(w[11],null,null,'Alt+1…'+available.length);
+        add(w[6],null,null,'Ctrl+B');add(w[12],null,null,'← ↑ ↓ →');add(w[13],null,null,'Esc');
       }
-      menu.hidden=false;place();
+      if(menu.lastChild?.classList.contains('sf-divider'))menu.lastChild.remove();
+      menu.hidden=false;place();menu.scrollTop=reverse?menu.scrollHeight:0;
       const choices=menu.querySelectorAll('button');
       choices[reverse?choices.length-1:0]?.focus({preventScroll:true});
     }
     function configureMenus(){
       const w=words();
-      const list=w.slice(0,4).map((name,index)=>{
+      const list=[desktopWords()[0],w[1],w[2],w[0],w[3]].map((name,index)=>{
         const item=button(name,'menu-'+index);
         item.id='sf-menu-'+index;
         item.setAttribute('aria-haspopup','menu');item.setAttribute('aria-controls',menu.id);
@@ -210,7 +274,7 @@
       if(code==='Tab'&&openAt>=0){dismiss(true);return;}
       if(inside||owner){
         if(code==='ArrowLeft'||code==='ArrowRight'){
-          stop();const i=((openAt>=0?openAt:[...tabbar.children].indexOf(owner))+(code==='ArrowLeft'?3:1))%4;
+          stop();const i=((openAt>=0?openAt:[...tabbar.children].indexOf(owner))+(code==='ArrowLeft'?tabbar.children.length-1:1))%tabbar.children.length;
           if(openAt>=0)open(i);else tabbar.children[i].focus();return;
         }
         if(owner&&['ArrowDown','ArrowUp'].includes(code)){
@@ -224,7 +288,7 @@
       }
       if(e.target.closest('input,textarea,select,[contenteditable=true]')||document.querySelector('dialog[open]')||
         [...document.querySelectorAll('[aria-modal=true]')].some(n=>n.getAttribute('aria-hidden')!=='true' && n.getClientRects().length && getComputedStyle(n).visibility==='visible' && n.getBoundingClientRect().left<innerWidth))return;
-      if(code==='F1'){stop();if(openAt===3)dismiss(true);else open(3);return;}
+      if(code==='F1'){stop();const help=tabbar.children.length-1;if(openAt===help)dismiss(true);else open(help);return;}
       if(e.ctrlKey&&!e.altKey&&!e.shiftKey&&code.toLowerCase()==='b'&&permitted(toggle)){stop();dismiss();toggle.click();return;}
       if(e.altKey&&!e.ctrlKey&&!e.shiftKey&&/^[1-4]$/.test(code)&&available[Number(code)-1]){stop();dismiss();jump(Number(code)-1);}
     },true);

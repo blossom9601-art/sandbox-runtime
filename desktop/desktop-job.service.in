@@ -1,0 +1,41 @@
+[Unit]
+Description=Sandbox isolated WASI worker
+
+[Service]
+Type=exec
+ExecStart=/env -i /worker serve-job-isolated
+RootDirectory=@ISOLATION_ROOT@
+StandardInput=socket
+StandardOutput=inherit
+StandardError=journal
+DynamicUser=yes
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateMounts=yes
+InaccessiblePaths=/tmp /var/tmp /run
+MountAPIVFS=yes
+PrivateNetwork=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadOnlyPaths=/
+ProtectControlGroups=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectClock=yes
+RestrictNamespaces=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+MemoryMax=512M
+MemorySwapMax=0
+CPUQuota=100%
+TasksMax=32
+LimitCORE=0
+RuntimeMaxSec=300
+TimeoutStopSec=3
+KillMode=control-group

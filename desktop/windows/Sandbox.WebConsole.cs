@@ -20,7 +20,7 @@ namespace Sandbox.WindowsApp
     {
     bool integratedTitle;
     private WebView2 view;
-    private int CaptionWidth = 138, CaptionHeight = 46;
+    private int CaptionWidth = 138, CaptionHeight = 38;
     private Color captionEnd;
 
     [StructLayout(LayoutKind.Sequential)]
@@ -120,7 +120,7 @@ namespace Sandbox.WindowsApp
         if(!integratedTitle || view == null || view.IsDisposed || view.Width < 1 || view.Height < 1) return;
         using (var g=view.CreateGraphics()) {
             CaptionWidth = 3 * (int)Math.Round(46 * g.DpiX / 96.0);
-            CaptionHeight = (int)Math.Round(46 * g.DpiY / 96.0);
+            CaptionHeight = (int)Math.Round(38 * g.DpiY / 96.0);
         }
         var region = new Region(view.ClientRectangle);
         region.Exclude(new Rectangle(view.Width - CaptionWidth, 0, CaptionWidth, CaptionHeight));
@@ -199,12 +199,18 @@ namespace Sandbox.WindowsApp
     }
 
 
+        protected virtual void ExitApplication() { Close(); }
+
         protected async System.Threading.Tasks.Task UseStackflowFrame(WebView2 surface, Color tint)
         {
             if (integratedTitle || IsDisposed || surface == null || surface.IsDisposed) return;
             view = surface;
             captionEnd = tint;
             var core = view.CoreWebView2;
+            core.WindowCloseRequested += delegate {
+                if (!IsDisposed && !Disposing && IsHandleCreated)
+                    BeginInvoke(new Action(ExitApplication));
+            };
             try { core.Settings.IsNonClientRegionSupportEnabled = true; }
             catch (NotImplementedException) { return; }
             catch (COMException) { return; }
@@ -228,7 +234,7 @@ namespace Sandbox.WindowsApp
                 for (const host of document.querySelectorAll('#login-shell,#runtime-welcome,#identity-setup-shell')) {
                   const handle = document.createElement('div');
                   handle.setAttribute('aria-hidden','true');
-                  handle.style.cssText = 'position:fixed;inset:0 0 auto 0;height:46px;z-index:9999;-webkit-app-region:drag;app-region:drag;background:linear-gradient(105deg,#192f50,CAPTION_COLOR)';
+                  handle.style.cssText = 'position:fixed;inset:0 0 auto 0;height:38px;z-index:9999;-webkit-app-region:drag;app-region:drag;background:linear-gradient(105deg,#192f50,CAPTION_COLOR)';
                   host.prepend(handle);
                 }
               };

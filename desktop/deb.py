@@ -15,7 +15,7 @@ for prod,title in [('Sandbox','Sandbox Runtime'),('Stackliner','Stackliner')]:
         dst=root/rel
         dst.parent.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(src,dst)
-        dst.chmod(0o755 if dst.name in ('node','sandshim-worker','sandbox-wasm-worker','launch.py') else 0o644)
+        dst.chmod(0o755 if dst.name in ('node','sandshim-worker','sandbox-wasm-worker','sandbox-wasm-p3-worker','launch.py','desktop-job') else 0o644)
     (tree/'DEBIAN').mkdir()
     (tree/'DEBIAN/control').write_text(f"""Package: {name}
 Version: 1.0.0-1
@@ -34,4 +34,14 @@ Type=Application
 Categories=Development;System;
 Terminal=false
 """)
+    # Never inherit a private build account's umask into the installed package.
+    # Only the newly constructed tree is normalized. The build workspace stays private.
+    tree.chmod(0o755)
+    for entry in tree.rglob('*'):
+        if entry.is_symlink():
+            raise ValueError('Unexpected symlink in packaging tree')
+        if entry.is_dir():
+            entry.chmod(0o755)
+    (tree/'DEBIAN/control').chmod(0o644)
+    (desktop/(name+'.desktop')).chmod(0o644)
     subprocess.run(['dpkg-deb','-Zxz','-z2','--threads-max=2','--root-owner-group','--build',tree,out/(name+'_1.0.0-1_amd64.deb')],check=True,env={**os.environ,'SOURCE_DATE_EPOCH':'1735689600'})

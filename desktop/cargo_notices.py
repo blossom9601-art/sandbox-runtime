@@ -1,13 +1,24 @@
-"""Inventory the exact locked Windows Cargo normal/build graph. Read only verified archives."""
+"""Inventory the target-specific locked Cargo normal/build graph. Read only verified archives."""
 import hashlib, json, os, re, subprocess, sys, tarfile, tomllib
 from pathlib import Path
 
-def inventory(worker_src):
+TARGETS = {
+    'windows': ('x86_64-pc-windows-msvc', 'Windows x64'),
+    'linux': ('x86_64-unknown-linux-gnu', 'Linux amd64'),
+}
+
+def inventory(worker_src, platform='windows'):
+    target_triple, _ = TARGETS[platform]
+    workers = [('p2', worker_src), ('p3', worker_src/'p3')]
+    if platform == 'linux':
+        workers.append(('sandshim', worker_src.parent/'sandshim-worker'))
+    workers.append(('checkpoint', worker_src.parents[1]/'desktop/checkpoint'))
     result={}
-    for target,folder in [('p2',worker_src),('p3',worker_src/'p3')]:
+    for target,folder in workers:
+        triple='wasm32-wasip2' if target=='checkpoint' else target_triple
         lock=tomllib.loads((folder/'Cargo.lock').read_text(encoding='utf-8'))
         pinned={(r['name'],r['version']):r['checksum'] for r in lock['package'] if r.get('source')=='registry+https://github.com/rust-lang/crates.io-index'}
-        tree=subprocess.check_output(['cargo','tree','--locked','--offline','--target','x86_64-pc-windows-msvc','--edges','normal,build','--prefix','none','--format','{p}|{l}'],cwd=folder,encoding='utf8',timeout=90)
+        tree=subprocess.check_output(['cargo','tree','--locked','--offline','--target',triple,'--edges','normal,build','--prefix','none','--format','{p}|{l}'],cwd=folder,encoding='utf8',timeout=90)
         for line in tree.splitlines()[1:]:
             parsed=re.fullmatch(r'([a-zA-Z0-9_-]+) v([0-9A-Za-z\.\-+]+)(?: \(proc-macro\))?\|(.+?)(?: \(\*\))?',line)
             if not parsed:raise RuntimeError('unrecognized Cargo source or local path')
@@ -56,14 +67,17 @@ def archive_notices(rows):
         row['licenseSource']=origin['name']+' '+origin['version']+' at identical upstream revision'
     return texts
 
-def render(root,dest):
-    rows=inventory(root)
+def render(root,dest,platform='windows'):
+    rows=inventory(root,platform)
+    expected={'p2','p3','sandshim','checkpoint'} if platform=='linux' else {'p2','p3','checkpoint'}
+    if {key for row in rows for key in row['workers']} != expected:
+        raise ValueError('incomplete Cargo worker inventory')
     docs=archive_notices(rows)
     missing=[r['name'] for r in rows if not r['notices']]
     if missing:raise ValueError('unresolved notices: '+str(sorted(set(missing))))
     dest.mkdir(parents=True,exist_ok=True)
     (dest/'dependencies.json').write_text(json.dumps(rows,sort_keys=True,indent=2)+'\n',encoding='utf-8',newline='\n')
-    lines=['Community Edition | Windows x64 Wasm workers','Includes normal and build dependencies. A listed crate may only be used at build time.','Each source archive is identified by its Cargo.lock checksum in dependencies.json. License documents appear once per unique file below.','']
+    lines=['Community Edition | '+TARGETS[platform][1]+(' native and Wasm workers' if platform=='linux' else ' Wasm workers'),'Includes normal and build dependencies. A listed crate may only be used at build time.','Each source archive is identified by its Cargo.lock checksum in dependencies.json. License documents appear once per unique file below.','']
     for row in rows:
         lines.append(row['name']+' '+row['version']+' | '+row['license']+' | '+', '.join(row['workers']))
         if 'licenseSource' in row:lines.append('  License text from '+row['licenseSource'])
@@ -73,6 +87,6 @@ def render(root,dest):
         for code,body in sorted(docs.items()):
             f.write(('\n\n--- '+code+' ---\n\n').encode('ascii'))
             f.write(body)
-    return {'windowsPackages':len(rows),'sharedUpstreamTexts':sum('licenseSource' in r for r in rows),'uniqueDocuments':len(docs),'unresolved':len(missing)}
+    return {platform+'Packages':len(rows),'sharedUpstreamTexts':sum('licenseSource' in r for r in rows),'uniqueDocuments':len(docs),'unresolved':len(missing)}
 if __name__=='__main__':
-    print(json.dumps(render(Path(sys.argv[1]),Path(sys.argv[2]))))
+    print(json.dumps(render(Path(sys.argv[1]),Path(sys.argv[2]),sys.argv[3] if len(sys.argv)>3 else 'windows')))

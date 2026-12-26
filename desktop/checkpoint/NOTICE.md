@@ -1,0 +1,1 @@
+The example guest is a reduced version of Sandbox Runtime's recoverable HTTP component under Apache-2.0. It accepts one checked integer addition per step. The WASI 0.3.0 HTTP dependency interfaces are derived from the Wasmtime project. See WASMTIME-LICENSE.txt. The Rust dependency inventory and notices are in legal/wasm-workers.

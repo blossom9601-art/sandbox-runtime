@@ -26,5 +26,5 @@ def export(archive, target):
         if key=='sidebar':data=data.replace('\n','\r\n')
         if hashlib.sha256(data.encode()).hexdigest()!=icon['sha256']:raise ValueError('Icon drift '+key)
         (target/(key+'.svg')).write_bytes(data.encode())
-    (target/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf8')
-    (target/'THIRD_PARTY_NOTICES.md').write_text('Flaticon UIcons by Freepik Company. '+pack['source']+'\n'+pack['license']+'\n',encoding='utf8')
+    (target/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf8',newline='\n')
+    (target/'THIRD_PARTY_NOTICES.md').write_text('Flaticon UIcons by Freepik Company. '+pack['source']+'\n'+pack['license']+'\n',encoding='utf8',newline='\n')

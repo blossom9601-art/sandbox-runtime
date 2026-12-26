@@ -123,11 +123,12 @@ export async function runWasmP3HttpArtifact(filename, options = {}) {
 
 // A distinct wire contract. Older workers must reject the job rather than
 // accept it through the unbounded set of legacy experimental request options.
-export async function invokeHttpJob(filename, digest, envelope) {
+export async function invokeHttpJob(filename, digest, envelope, { verifyIsolation } = {}) {
   const result = await executeHttp(filename, {
     expectedDigest: digest, maxBodyBytes: 65536,
     request: { path: '/step', bodyBase64: Buffer.from(JSON.stringify(envelope)).toString('base64') },
   }, true);
+  if (verifyIsolation) verifyIsolation(result.containment);
   return decodeHttpJob(result);
 }
 

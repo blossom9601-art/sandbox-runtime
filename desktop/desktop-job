@@ -1,0 +1,25 @@
+#!/usr/bin/python3 -I
+"""Local sample only. The application does not acquire privileges or start a service."""
+import os
+from pathlib import Path
+import sys
+
+if os.getuid() == 0 or sys.argv[1:] != ['wasm', 'checkpoint-example', '--json']:
+    raise SystemExit('CHECKPOINT_USER_SESSION_REQUIRED')
+os.umask(0o077)
+app = Path(__file__).resolve().parents[1]
+base = app.parents[1] if app.parts[-2:] == ('resources', 'sandbox') else app
+node = base/'runtime/node/node'
+manifest = app/'examples/checkpoint.wasi.yaml'
+home = Path.home()
+if not home.is_absolute() or not node.is_file() or not manifest.is_file():
+    raise SystemExit('CHECKPOINT_INSTALLATION_INCOMPLETE')
+endpoint = os.environ.get('SANDBOX_WASI_SOCKET','/run/sandbox-ce-desktop-jobs.sock')
+if not endpoint.startswith('/run/') or str(Path(endpoint)) != endpoint or '..' in Path(endpoint).parts:
+    raise SystemExit('WASM_ISOLATION_REQUIRED')
+env = {'PATH':'/usr/bin:/bin', 'HOME':str(home), 'LANG':'C.UTF-8',
+       'SANDBOX_WASI_SOCKET':endpoint}
+os.chdir(app)
+os.execve(node, [str(node), '--disable-warning=ExperimentalWarning',
+    str(app/'bin/sandbox.js'), 'run', str(manifest), '--home',
+    str(home/'.sandbox-ce'/'desktop-sum-v1'), '--json'], env)

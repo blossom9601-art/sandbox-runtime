@@ -1186,6 +1186,12 @@ async function runCommand(command, argv) {
   if (command === "wasm") {
     const { assessWasmArtifact, assessWasmHttpFunction, attemptWasmHttpFunction, checkWasmHttpIngressService, createLocalWasmHttpFunctionProvider, executeWasmHttpProviderRequest, exportWasmEvidenceBundle, getWasmEvidenceIdentity, probeWasmWorker, preflightWasmHttpIngressPki, readWasmHttpJsonFile, readWasmHttpProviderRequestFile, removeLatestWasmReceipt, resolveWasmStateRoot, runWasmArtifact, serveWasmHttpIngressService, verifyReceiptChain, verifyWasmEvidenceBundle, wasmHttpFunctionConstants, wasmHttpGatewayProbeRequestSchema, wasmProfiles } = await import("./wasm/index.js");
     const action = args.shift();
+    if (action === "checkpoint-example" && process.platform === "win32") {
+      ensureNoExtraArgs(args);
+      const { runWindowsExample } = await import("./wasm/windows-example.js");
+      print(await runWindowsExample(), asJson);
+      return 0;
+    }
     if (action === "version") {
       ensureNoExtraArgs(args);
       const report = await probeWasmWorker();

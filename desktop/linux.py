@@ -27,6 +27,7 @@ view.get_settings().set_allow_file_access_from_file_urls(False)
 view.get_settings().set_allow_universal_access_from_file_urls(False)
 view.connect('permission-request',lambda v,r:(r.deny(),True)[1])
 view.connect('create',lambda *_:None)
+view.connect('close',lambda *_:win.close())
 view.connect('context-menu',lambda *_:True)
 win.add(view)
 def policy(v,p,t):

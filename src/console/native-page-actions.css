@@ -733,7 +733,7 @@ html[data-sw-product="sandbox-runtime"] #appShell #runtime-titlebar #global-sear
 /* Window controls are native siblings of WebView2. Never put a web close
    control in the same hit zone, even for top-layer dialogs. */
 html[data-runtime-caption][data-sw-product="sandbox-runtime"] {
-  --runtime-caption-height:46px;
+  --runtime-caption-height:38px;
   --runtime-work-height:calc(100dvh - var(--runtime-caption-height));
 }
 html[data-runtime-caption][data-sw-product="sandbox-runtime"] body dialog[open] {
@@ -764,12 +764,12 @@ html[data-sf][data-theme=dark] {--sf-light:#151f30;--sf-paper:#0f1827;--sf-ink:#
 html[data-sf][data-sidebar=collapsed] { --sf-size:48px; }
 html[data-sf][data-runtime-caption] { --sf-safe:148px; }
 html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) {
- display:grid!important;grid-template-columns:var(--sf-size) minmax(0,1fr)!important;grid-template-rows:46px minmax(0,1fr)!important;
+ display:grid!important;grid-template-columns:var(--sf-size) minmax(0,1fr)!important;grid-template-rows:38px minmax(0,1fr)!important;
  width:100%!important;height:100vh!important;height:100dvh!important;max-height:100dvh!important;min-height:0!important;
  margin:0!important;padding:0!important;overflow:hidden!important;gap:0!important;box-sizing:border-box!important;
 }
 html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .main-content {grid-area:2 / 2!important;padding-top:0!important;min-height:0!important;min-width:0!important;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;margin:0!important;align-self:stretch!important;}
-html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) {grid-area:1/1/2/-1!important;position:relative!important;inset:auto!important;display:flex!important;flex-flow:row nowrap!important;align-items:center!important;justify-content:start!important;gap:5px!important;height:46px!important;min-height:46px!important;max-height:46px!important;margin:0!important;padding:0 var(--sf-safe) 0 0!important;border:0!important;box-shadow:none!important;background:linear-gradient(108deg,var(--sf-deep),var(--sf-bar) 33%,var(--sf-end))!important;color:white!important;box-sizing:border-box!important;z-index:40!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) {grid-area:1/1/2/-1!important;position:relative!important;inset:auto!important;display:flex!important;flex-flow:row nowrap!important;align-items:center!important;justify-content:start!important;gap:5px!important;height:38px!important;min-height:38px!important;max-height:38px!important;margin:0!important;padding:0 var(--sf-safe) 0 0!important;border:0!important;box-shadow:none!important;background:linear-gradient(108deg,var(--sf-deep),var(--sf-bar) 33%,var(--sf-end))!important;color:white!important;box-sizing:border-box!important;z-index:40!important}
 html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) .brand {display:flex!important;align-items:center!important;justify-content:center!important;width:48px!important;flex:0 0 48px!important;margin:0!important;padding:0!important;border:0!important;background:none!important;min-width:0!important}
 html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) .brand > :not(img) {display:none!important}
 html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) .brand img.brand-mark {display:block!important;width:25px!important;height:25px!important;filter:none!important;object-fit:contain}
@@ -778,15 +778,15 @@ html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):no
 html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) .sf-link {background:none!important;border:0!important;border-radius:0!important;color:#e6efff!important;padding:0 clamp(9px,1.05vw,17px)!important;height:100%!important;width:auto!important;flex:none!important;font-size:13px!important;font-weight:500!important;letter-spacing:0!important;white-space:nowrap!important;cursor:pointer}
 html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) .sf-link:is([aria-pressed=true],:hover) {background:rgba(255,255,255,.105)!important;color:white!important}
 html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) .sf-link[aria-pressed=true] {box-shadow:inset 0 -3px 0 #a9c9ff!important;font-weight:650!important}
-html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) #header-search {position:relative!important;inset:auto!important;transform:none!important;flex:0 1 clamp(260px,35vw,520px)!important;min-width:185px!important;width:auto!important;max-width:520px!important;height:32px!important;min-height:32px!important;padding:0 8px!important;background:#ffffff15!important;color:white!important;border:1px solid #ffffff59!important;border-radius:6px!important;margin:0!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:8px!important;overflow:visible!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) #header-search {position:relative!important;inset:auto!important;transform:none!important;flex:0 1 clamp(230px,30vw,490px)!important;min-width:185px!important;width:auto!important;max-width:520px!important;height:28px!important;min-height:28px!important;padding:0 8px!important;background:#ffffff15!important;color:white!important;border:1px solid #ffffff59!important;border-radius:6px!important;margin:0!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:8px!important;overflow:visible!important}
 html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) #header-search:focus-within {box-shadow:0 0 0 2px #b8d8ff!important;background:#ffffff20!important}
-html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) #header-search :is(input,select) {color:white!important;border:0!important;background-color:transparent!important;font-size:12.5px!important;box-shadow:none!important;height:28px!important;min-height:0!important;padding-block:0!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) #header-search :is(input,select) {color:white!important;border:0!important;background-color:transparent!important;font-size:12.5px!important;box-shadow:none!important;height:26px!important;min-height:0!important;padding-block:0!important}
 html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) #header-search input {min-width:40px!important;flex:1 1 auto!important;padding:0!important;width:0!important}
 html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) #header-search input::placeholder {color:#e3eafa!important;opacity:1}
 html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) #header-search #header-search-scope {flex:0 1 140px!important;max-width:35%!important;min-width:0!important;border-right:1px solid #ffffff35!important;border-radius:0!important;padding-left:2px!important;padding-right:25px!important;cursor:pointer}
 html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) #header-search option {background:var(--sf-paper);color:var(--sf-ink)}
 html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) #header-search kbd {color:white!important;background:none!important;border:1px solid #ffffff5c!important;line-height:17px!important;height:18px!important;padding:0 5px!important}
-html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) #refresh-button {display:grid!important;place-items:center!important;background:transparent!important;width:32px!important;min-width:32px!important;height:32px!important;border:none!important;padding:0!important;margin:0!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) #refresh-button {display:grid!important;place-items:center!important;background:transparent!important;width:28px!important;min-width:28px!important;height:28px!important;border:none!important;padding:0!important;margin:0!important}
 html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) #refresh-button:hover {background-color:#ffffff26!important}
 html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) :is(#header-search,#refresh-button) img {filter:brightness(0) invert(1)!important;flex-shrink:0}
 html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) :is(#product-sidebar,.sidebar)[data-sf-rail] {position:relative!important;grid-area:2/1!important;inset:auto!important;align-self:stretch!important;display:grid!important;grid-template-columns:48px minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) auto 45px!important;width:var(--sf-size)!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;padding:0!important;margin:0!important;gap:0!important;background:linear-gradient(90deg,transparent 48px,var(--sf-light) 48px),linear-gradient(var(--sf-deep),var(--sf-end))!important;border:none!important;box-shadow:inset -1px 0 var(--sf-rule)!important;overflow:visible!important;z-index:32!important;box-sizing:border-box!important}
@@ -899,8 +899,8 @@ html[data-sf] #sf-commands .sf-kbd {background:none;border:0;box-shadow:none;pad
 html[data-sf][data-row-size=compact] :is(#app-shell,#appShell) .main-content table tbody :is(td,th) {padding-block:3px!important;height:27px!important}
 html[data-sf][data-row-size=compact] :is(#app-shell,#appShell) .main-content table tbody tr {height:auto!important}
 html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) .brand img.brand-mark {width:35px!important;height:35px!important;max-height:35px!important;max-width:35px!important;background:transparent!important}
-html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) .sf-switch {flex:0 0 auto!important;align-items:center;gap:1px;margin:0 clamp(5px,2.4vw,45px) 0 2px;scrollbar-width:none}
-html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) .sf-link {height:33px!important;padding-inline:clamp(7px,1vw,15px)!important; border-radius:5px!important;font-weight:550!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) .sf-switch {flex:0 0 auto!important;align-items:center;gap:0;margin:0 9px 0 0;scrollbar-width:none}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) .sf-link {height:28px!important;min-height:28px!important;padding-inline:clamp(6px,1vw,11px)!important;font-size:12.5px!important; border-radius:5px!important;font-weight:550!important}
 html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) .sf-link[aria-expanded=true] {background:#ffffff27!important;color:white!important}
 @media(max-width:1050px){html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) .sf-link {padding-inline:7px!important;font-size:12px!important}html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) .sf-switch{margin:0}}
 @media(max-width:900px){html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) .sf-link{padding-inline:5px!important} html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) #header-search{min-width:115px!important} html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) #header-search kbd{display:none!important}}
@@ -912,7 +912,7 @@ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette {
  --violet:#474ac6; --tint:#e9ebff; --good:#087356; --error:#b6243d; --warn:#945a06;
  --mono-cli:"Cascadia Mono","SFMono-Regular",Consolas,monospace;
  --cli-filter:none;
- z-index:60; top:var(--runtime-caption-height,46px); height:calc(100dvh - var(--runtime-caption-height,46px));
+ z-index:60; top:var(--runtime-caption-height,38px); height:calc(100dvh - var(--runtime-caption-height,38px));
  padding:0; width:100%; grid-template:minmax(0,1fr)/minmax(0,1fr);
  border-radius:0; box-shadow:none; background:var(--paper); color:var(--ink);
 }
@@ -1107,3 +1107,22 @@ html[data-sf] #appShell .runtime-dashboard-bar{grid-template-columns:100px minma
 html[data-sf] body :is(#app-shell,#appShell) .ops-properties .ops-status{vertical-align:middle}
 html[data-sf] body :is(#app-shell,#appShell) .ops-properties dd:has(.ops-status){min-height:24px}
 html[data-sf] body :is(#app-shell,#appShell) .ops-status[data-status="unknown" i] {font-weight:500!important}
+
+/* Desktop commands. Keep the search field and native caption in one row. */
+html[data-sf] :is(#appShell,#app-shell) .sf-menu#sf-commands {
+ min-width:min(272px,95vw);padding:5px;border-radius:8px;
+ box-shadow:0 6px 16px #001b401a,0 1px 3px #001b4012;
+}
+html[data-sf] #sf-commands .sf-action .sf-command-icon {
+ flex:0 0 15px;width:15px;height:15px;object-fit:contain;margin:0;opacity:.88;
+}
+html[data-sf] #sf-commands .sf-action .sf-action-name {flex:1;text-align:start;white-space:normal}
+html[data-sf] #sf-commands .sf-divider {margin:5px 6px;border-top:1px solid var(--sf-rule)}
+html[data-sf] #sf-commands .sf-action[data-sf-action="exit"]:is(:hover,:focus-visible) {
+ background:color-mix(in srgb,#dc3545 12%,var(--sf-paper))!important;
+}
+html[data-sf] #sf-commands .sf-kbd {font-size:11px;letter-spacing:.02em}
+html[data-sf] #sf-commands .sf-action {padding-inline:10px!important;gap:10px!important}
+html[data-sf] #sf-commands .sf-instruction {white-space:normal!important}
+html[data-sf][data-theme=dark] #sf-commands .sf-action .sf-command-icon {filter:brightness(0) invert(1)!important}
+html[data-sf] :is(#appShell,#app-shell) .sf-menu#sf-commands .sf-action {gap:10px!important; padding:6px 10px!important}
