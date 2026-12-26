@@ -1,0 +1,49 @@
+{
+  "apiVersion": "sandbox/v1",
+  "kind": "Plugin",
+  "metadata": {
+    "name": "container-audit",
+    "version": "1.0.0"
+  },
+  "spec": {
+    "module": "container-audit.wasm",
+    "type": "observability",
+    "abiVersion": "v1",
+    "triggers": [
+      "container.start",
+      "container.stop",
+      "container.failure",
+      "container.exit",
+      "container.restart"
+    ],
+    "permissions": {
+      "filesystem": {
+        "read": [],
+        "write": []
+      },
+      "network": {
+        "enabled": false
+      },
+      "environment": {
+        "allow": []
+      },
+      "hostFunctions": [
+        "event.read",
+        "log.write"
+      ]
+    },
+    "resources": {
+      "memory": "2Mi",
+      "timeout": "100ms",
+      "maxConcurrency": 1
+    },
+    "execution": {
+      "mode": "asynchronous",
+      "failurePolicy": "continue",
+      "maxRetries": 0
+    },
+    "security": {
+      "requireSignature": false
+    }
+  }
+}

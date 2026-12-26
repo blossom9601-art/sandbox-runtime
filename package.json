@@ -1,0 +1,27 @@
+{
+  "name": "@blossom9601-art/sandbox-runtime",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "main": "./src/index.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/blossom9601-art/sandbox-runtime.git"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=1 \"test/*.test.js\"",
+    "build:examples": "node tools/build-examples.mjs"
+  },
+  "dependencies": {
+    "yaml": "^2.9.0"
+  },
+  "bin": {
+    "sandbox": "bin/sandbox.js",
+    "sandbox-tui": "bin/sandbox-tui.js",
+    "sandshim-daemon": "bin/sandshim-daemon.js"
+  }
+}

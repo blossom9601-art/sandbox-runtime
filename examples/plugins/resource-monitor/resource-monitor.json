@@ -1,0 +1,45 @@
+{
+  "apiVersion": "sandbox/v1",
+  "kind": "Plugin",
+  "metadata": {
+    "name": "resource-monitor",
+    "version": "1.0.0"
+  },
+  "spec": {
+    "module": "resource-monitor.wasm",
+    "type": "observability",
+    "abiVersion": "v1",
+    "triggers": [
+      "container.start"
+    ],
+    "permissions": {
+      "filesystem": {
+        "read": [],
+        "write": []
+      },
+      "network": {
+        "enabled": false
+      },
+      "environment": {
+        "allow": []
+      },
+      "hostFunctions": [
+        "metrics.read",
+        "output.write"
+      ]
+    },
+    "resources": {
+      "memory": "2Mi",
+      "timeout": "100ms",
+      "maxConcurrency": 1
+    },
+    "execution": {
+      "mode": "asynchronous",
+      "failurePolicy": "continue",
+      "maxRetries": 0
+    },
+    "security": {
+      "requireSignature": false
+    }
+  }
+}

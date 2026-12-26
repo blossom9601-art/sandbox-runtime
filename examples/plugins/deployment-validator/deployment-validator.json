@@ -1,0 +1,47 @@
+{
+  "apiVersion": "sandbox/v1",
+  "kind": "Plugin",
+  "metadata": {
+    "name": "deployment-validator",
+    "version": "1.0.0"
+  },
+  "spec": {
+    "module": "deployment-validator.wasm",
+    "type": "policy",
+    "abiVersion": "v1",
+    "triggers": [
+      "deployment.validate"
+    ],
+    "permissions": {
+      "filesystem": {
+        "read": [],
+        "write": []
+      },
+      "network": {
+        "enabled": false
+      },
+      "environment": {
+        "allow": []
+      },
+      "hostFunctions": [
+        "event.read",
+        "workload.info",
+        "config.read"
+      ]
+    },
+    "resources": {
+      "memory": "2Mi",
+      "timeout": "100ms",
+      "maxConcurrency": 1
+    },
+    "execution": {
+      "mode": "synchronous",
+      "failurePolicy": "deny",
+      "maxRetries": 0
+    },
+    "security": {
+      "requireSignature": true
+    },
+    "config": 256
+  }
+}

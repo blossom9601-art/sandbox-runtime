@@ -1,0 +1,16 @@
+node_modules/
+*.wasm
+*.tgz
+*.log
+*.pem
+*.key
+*.pfx
+*.crt
+.env*
+target/
+*.exe
+*.dll
+*.msix
+*.zip
+*.db
+.DS_Store

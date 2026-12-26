@@ -1,0 +1,47 @@
+{
+  "apiVersion": "sandbox/v1",
+  "kind": "Plugin",
+  "metadata": {
+    "name": "log-filter",
+    "version": "1.0.0",
+    "description": "Log lifecycle failures and nonzero exits only."
+  },
+  "spec": {
+    "module": "log-filter.wasm",
+    "type": "observability",
+    "abiVersion": "v1",
+    "triggers": [
+      "container.failure",
+      "container.exit"
+    ],
+    "permissions": {
+      "filesystem": {
+        "read": [],
+        "write": []
+      },
+      "network": {
+        "enabled": false
+      },
+      "environment": {
+        "allow": []
+      },
+      "hostFunctions": [
+        "event.read",
+        "log.write"
+      ]
+    },
+    "resources": {
+      "memory": "2Mi",
+      "timeout": "100ms",
+      "maxConcurrency": 1
+    },
+    "execution": {
+      "mode": "asynchronous",
+      "failurePolicy": "continue",
+      "maxRetries": 0
+    },
+    "security": {
+      "requireSignature": false
+    }
+  }
+}

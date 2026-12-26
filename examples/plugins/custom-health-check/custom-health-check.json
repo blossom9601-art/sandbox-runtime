@@ -1,0 +1,48 @@
+{
+  "apiVersion": "sandbox/v1",
+  "kind": "Plugin",
+  "metadata": {
+    "name": "custom-health-check",
+    "version": "1.0.0"
+  },
+  "spec": {
+    "module": "custom-health-check.wasm",
+    "type": "observability",
+    "abiVersion": "v1",
+    "triggers": [
+      "container.start",
+      "container.stop",
+      "container.failure",
+      "container.exit"
+    ],
+    "permissions": {
+      "filesystem": {
+        "read": [],
+        "write": []
+      },
+      "network": {
+        "enabled": false
+      },
+      "environment": {
+        "allow": []
+      },
+      "hostFunctions": [
+        "workload.info",
+        "health.report"
+      ]
+    },
+    "resources": {
+      "memory": "2Mi",
+      "timeout": "100ms",
+      "maxConcurrency": 1
+    },
+    "execution": {
+      "mode": "asynchronous",
+      "failurePolicy": "continue",
+      "maxRetries": 0
+    },
+    "security": {
+      "requireSignature": false
+    }
+  }
+}

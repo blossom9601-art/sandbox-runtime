@@ -1,0 +1,14 @@
+apiVersion: sandbox/v1
+kind: PluginPipeline
+metadata:
+  name: lifecycle-observers
+  version: 1.0.0
+spec:
+  trigger: container.start
+  plugins:
+    - name: resource-monitor
+      priority: 10
+    - name: container-audit
+      priority: 20
+    - name: custom-health-check
+      priority: 30

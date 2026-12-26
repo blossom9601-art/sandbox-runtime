@@ -1,0 +1,46 @@
+{
+  "apiVersion": "sandbox/v1",
+  "kind": "Plugin",
+  "metadata": {
+    "name": "data-masking",
+    "version": "1.0.0",
+    "description": "Replace the precise exit code with a success, failure or unknown category."
+  },
+  "spec": {
+    "module": "data-masking.wasm",
+    "type": "observability",
+    "abiVersion": "v1",
+    "triggers": [
+      "container.exit"
+    ],
+    "permissions": {
+      "filesystem": {
+        "read": [],
+        "write": []
+      },
+      "network": {
+        "enabled": false
+      },
+      "environment": {
+        "allow": []
+      },
+      "hostFunctions": [
+        "event.read",
+        "output.write"
+      ]
+    },
+    "resources": {
+      "memory": "2Mi",
+      "timeout": "100ms",
+      "maxConcurrency": 1
+    },
+    "execution": {
+      "mode": "asynchronous",
+      "failurePolicy": "continue",
+      "maxRetries": 0
+    },
+    "security": {
+      "requireSignature": false
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "schema": "sandbox.wasm.toolchain-lock/v1",
+  "rust": "1.96.1",
+  "target": "x86_64-pc-windows-msvc",
+  "guestTarget": "wasm32-wasip2",
+  "wasmtime": "48.0.2",
+  "stableWorkerWasmtime": "47.0.2",
+  "witBindgen": "0.60.0",
+  "witSource": "https://github.com/bytecodealliance/wasmtime/tree/v48.0.2/crates/wasi-http/src/p3/wit",
+  "locks": [
+    {
+      "sha256": "8305df3de3853fa22433a0f2c2c7f8bd0eca950723ed0d98bda5e5f152e8a01a",
+      "path": "Cargo.lock"
+    },
+    {
+      "sha256": "3e472a4e447d95203c2d5347a7869f3a7471e0001ce947a920a9cfaabc26b0ba",
+      "path": "fixtures/guest/Cargo.lock"
+    },
+    {
+      "sha256": "e57cdd51942fcefbf99529380001a8fe4ef8bf123f373d7ef4fff8c3a5a5323e",
+      "path": "fixtures/p2-uppercase/Cargo.lock"
+    }
+  ],
+  "wit": [
+    {
+      "sha256": "04b2de3bf344052c78080f3c5320442132b4e7c20b42633a92b8400b6d29ab0d",
+      "path": "fixtures/guest/wit/deps/cli.wit"
+    },
+    {
+      "sha256": "5b59398732d19f6e327b1693c851a690bdf30e86cbf755d5a53b2fe7d6f2775e",
+      "path": "fixtures/guest/wit/deps/clocks.wit"
+    },
+    {
+      "sha256": "612729afb560f715c18de8787014f6b35ee7d3d12a8ef5566d93720ca463c9c9",
+      "path": "fixtures/guest/wit/deps/filesystem.wit"
+    },
+    {
+      "sha256": "905f68152b4ba133db28ad1283f5ab5e67af1c64b9d306b770a607f6076b03be",
+      "path": "fixtures/guest/wit/deps/http.wit"
+    },
+    {
+      "sha256": "671234beada8dbdff53d10a6554bfbdc6ed9259d3093dfb8cc78c00b67fdf6e5",
+      "path": "fixtures/guest/wit/deps/random.wit"
+    },
+    {
+      "sha256": "9ea0d8bbd63773ee67ee58f4dbb1a4ad5ec250ed79487ed847715c0b87ee95cf",
+      "path": "fixtures/guest/wit/deps/sockets.wit"
+    },
+    {
+      "sha256": "19dbf7881b7aa8b629403f5ada386d14a5261d4ff8cf1ffc880ec1ec90ca7fa2",
+      "path": "fixtures/guest/wit/world.wit"
+    }
+  ]
+}
