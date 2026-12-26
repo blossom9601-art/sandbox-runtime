@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nulltechnology.io/sandbox/workload-intent-v1alpha1.schema.json",
+  "title": "Sandbox Workload Intent v1alpha1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "workload", "source", "intent", "resources", "audit"],
+  "properties": {
+    "version": { "const": "sandbox.nulltechnology.io/v1alpha1" },
+    "workload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "namespace"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "namespace": { "$ref": "#/$defs/name" },
+        "description": { "type": "string", "maxLength": 1024 }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "reference", "digest"],
+      "properties": {
+        "type": { "enum": ["oci", "wasm", "native"] },
+        "reference": { "type": "string", "minLength": 1, "maxLength": 2048 },
+        "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+        "signature": { "type": "object" }
+      }
+    },
+    "intent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["trust", "tenancy", "compatibility", "isolation", "minimumIsolation", "allowSecurityDowngrade", "dataClassification", "privileged"],
+      "properties": {
+        "trust": { "enum": ["trusted", "untrusted", "confidential"] },
+        "tenancy": { "enum": ["single-tenant", "multi-tenant"] },
+        "compatibility": { "enum": ["native-process", "full-linux", "wasi-preview2", "wasm-component"] },
+        "isolation": { "enum": ["auto", "process", "container", "hardware", "confidential"] },
+        "minimumIsolation": { "enum": ["process", "container", "hardware", "confidential"] },
+        "allowSecurityDowngrade": { "const": false },
+        "startupSloMs": { "type": "integer", "minimum": 1, "maximum": 300000 },
+        "state": { "type": "object" },
+        "dataClassification": { "enum": ["public", "internal", "confidential", "restricted"] },
+        "privileged": { "type": "boolean" }
+      }
+    },
+    "resources": {
+      "type": "object",
+      "required": ["cpu", "memory", "pids"],
+      "properties": {
+        "cpu": { "type": "object", "required": ["request", "limit"] },
+        "memory": { "type": "object", "required": ["request", "limit"] },
+        "pids": { "type": "object", "required": ["limit"] },
+        "gpu": { "type": "object" }
+      }
+    },
+    "filesystem": { "type": "object" },
+    "network": { "type": "object" },
+    "identity": { "type": "object" },
+    "placement": { "type": "object" },
+    "lifecycle": { "type": "object" },
+    "audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["flightRecorder"],
+      "properties": {
+        "flightRecorder": { "const": "required" },
+        "commandTrace": { "$ref": "#/$defs/trace" },
+        "fileTrace": { "$ref": "#/$defs/trace" },
+        "networkTrace": { "$ref": "#/$defs/trace" }
+      }
+    }
+  },
+  "$defs": {
+    "name": { "type": "string", "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,61}[a-z0-9])?$" },
+    "trace": { "enum": ["disabled", "metadata", "full", "required"] }
+  }
+}

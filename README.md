@@ -6,9 +6,9 @@ Run the same admission checks before a native container starts or a WebAssembly 
 
 ## What is included
 
-This first source preview includes the CLI, native OCI runtime modules, Wasm worker sources, the plugin SDK and eight Rust examples. Linux container execution requires a configured Linux host and OCI runtime. The tests exercise contracts and local implementations. They do not certify a particular host.
+Build the Windows and Linux desktop, native OCI runtime, Wasm workers and CLI from this checkout. See the [desktop build instructions](desktop/README.md).
 
-This is an independent open source project maintained by [blossom9601-art](https://github.com/blossom9601-art). The source version here is independent of internal desktop builds. This repository does not distribute desktop installers, proprietary assets, credentials or deployment configuration.
+First-party sources are available under Apache-2.0. This repository does not include operational data, signing keys or customer configuration.
 
 ## Try it locally
 
@@ -48,7 +48,7 @@ The quick start uses a local checkout. To uninstall, remove that checkout and an
 
 ## Code signing policy
 
-Read the [signing requirements and responsible roles](CODE_SIGNING_POLICY.md). There is no signed binary release in this preview.
+Read the [signing requirements and responsible roles](CODE_SIGNING_POLICY.md). There is no signed binary release in this source tree.
 
 ## License
 

@@ -1,0 +1,315 @@
+/* Page-level actions share the navigation footer; original controls keep listeners. */
+(() => {
+  const mappings = [
+    ['#settings-surface', '.settings-actions'],
+    ['#panel-settings', '.settings-actions']
+  ];
+  for (const [pageSelector, actionSelector] of mappings) {
+    const page = document.querySelector(pageSelector);
+    const actions = page?.querySelector(actionSelector);
+    if (!page || !actions || page.querySelector(':scope > .native-page-action-footer')) continue;
+    const footer = document.createElement('footer');
+    footer.className = 'native-page-action-footer';
+    footer.append(actions);
+    page.classList.add('native-page-has-actions');
+    page.append(footer);
+  }
+})();
+
+/* Stackflow navigation. Existing command handlers own routing, access and drafts. */
+;(() => {
+  'use strict';
+  const mount = () => {
+    const root=document.documentElement, stack=root.dataset.swProduct==='stackliner';
+    const q=(s,el=document)=>el.querySelector(s);
+    const shell=q(stack?'#app-shell':'#appShell'), nav=q('#primaryNavigation');
+    if(!shell || !nav || root.hasAttribute('data-sf')) return;
+    const bar=q('.native-global-topbar',shell), side=nav.closest('.sidebar');
+    const search=q('#header-search',bar), tools=q('.topbar-actions',shell);
+    if(!bar || !side || !search || !tools) return;
+    const create=(tag,cls)=>Object.assign(document.createElement(tag),{className:cls});
+    const tabbar=create('div','sf-switch'), pane=create('div','sf-sections');
+    const notify=q(stack?'#header-signals':'#notification-button');
+    const refresh=q('#refresh-button');
+    tabbar.setAttribute('data-i18n-lock','');
+    pane.setAttribute('data-i18n-lock','');
+    side.dataset.sfRail='';
+    bar.insertBefore(tabbar,search);
+    if(refresh)search.after(refresh);
+    nav.after(pane,tools);
+    const titles={
+      en:['Runtime','Workspace','Monitoring','Manage','Cluster','Workloads','Navigation','Activity'],
+      ko:['런타임','작업 공간','모니터링','관리','클러스터','워크로드','탐색','활동'],
+      ja:['ランタイム','ワークスペース','監視','管理','クラスター','ワークロード','ナビゲーション','アクティビティ'],
+      zh:['运行时','工作区','监控','管理','集群','工作负载','导航','活动'],
+      de:['Laufzeit','Arbeitsbereich','Monitoring','Verwaltung','Cluster','Workloads','Navigation','Aktivität'],
+      fr:['Exécution','Espace de travail','Supervision','Gestion','Cluster','Charges','Navigation','Activité'],
+      es:['Ejecución','Espacio de trabajo','Supervisión','Gestión','Clúster','Cargas','Navegación','Actividad']
+    };
+    const groups=stack?[
+      [4,'overview','@topology','fleet','gateway'],
+      [5,'sandboxes','wasm','studio'],
+      [2,'@signals','@release','ha'],
+      [3,'secrets','security','settings','resources']
+    ]:[
+      [0,'overview','workloads','wasm'],
+      [1,'images','storage','networks','secrets'],
+      [2,'notifications','conformance'],
+      [3,'policy','settings','resources']
+    ];
+    function nameOf(el) {
+      const copy=el.cloneNode(true);
+      copy.querySelectorAll('img,.ops-inventory-count,.badge,.sr-only,[hidden]').forEach(i=>i.remove());
+      return copy.textContent.trim().replace(/\s+/g,' ') || el.getAttribute('aria-label') || el.title;
+    }
+    const permitted=el=>el && !el.hidden && !el.disabled && !el.classList.contains('is-hidden') && el.getAttribute('aria-disabled')!=='true' && el.style.display!=='none';
+    const all=new Map();
+    function visit(id) {
+      const target=all.get(id);
+      if(!permitted(target)) return;
+      if(stack && (id.startsWith('@') || id==='overview')) {
+        const home=all.get('overview');
+        if(!permitted(home))return;
+        if(shell.dataset.activePanel!=='overview')home.click();
+        if(shell.dataset.activePanel==='overview')q('[data-command-tab="'+(id==='overview'?'overview':id.slice(1))+'"]')?.click();
+      } else target.click();
+      schedule();
+    }
+    function button(label,key) {
+      const item=create('button','sf-link');
+      item.type='button'; item.dataset.sfKey=key;item.title=label;
+      const text=create('span','sf-name');text.textContent=label;
+      item.append(text);return item;
+    }
+    function update(el,nodes) {
+      const prev=document.activeElement;
+      const key=el.contains(prev)?prev.dataset.sfKey:null;
+      el.replaceChildren(...nodes);
+      if(key)nodes.find(n=>n.dataset.sfKey===key)?.focus({preventScroll:true});
+    }
+    // One destination per rail button. Only existing authorized routes feed the section list.
+    const rail=create('nav','sf-rail'), menu=create('div','sf-menu');
+    const lookup={0:'dashboard',1:'grid',2:'checklist',3:'policy',4:'dashboard',5:'brand'};
+    const copy={
+      en:['Settings','View','Tools','Help','Search this view','Expand navigation','Collapse navigation','Compact rows','Comfortable rows','Recent pages','Keyboard shortcuts','Switch section','Move through menus','Close menu','Use the left rail to choose a section. Select a page beside it.','Open the command console','Start page','Clear recent pages','Choose a section'],
+      ko:['설정','보기','도구','도움말','현재 화면 검색','탐색 펼치기','탐색 접기','행 간격 좁게','행 간격 넓게','최근 페이지','키보드 단축키','기능 그룹 이동','메뉴 이동','메뉴 닫기','왼쪽 아이콘으로 기능 그룹을 고르고 옆 목록에서 페이지를 선택하세요.','명령 콘솔 열기','시작 화면','최근 목록 비우기','기능 그룹 선택'],
+      ja:['設定','表示','ツール','ヘルプ','この画面を検索','ナビゲーションを展開','ナビゲーションを折りたたむ','行間を狭くする','行間を広げる','最近のページ','キーボードショートカット','セクションの切り替え','メニュー内の移動','メニューを閉じる','左のアイコンでセクションを選び、隣の一覧からページを開きます。','コマンドコンソールを開く','スタートページ','履歴をクリア','セクションを選択'],
+      zh:['设置','视图','工具','帮助','搜索当前视图','展开导航','收起导航','紧凑行距','宽松行距','最近的页面','键盘快捷键','切换分区','浏览菜单','关闭菜单','点击左侧图标选择分区，再从旁边的列表中打开页面。','打开命令控制台','起始页','清空最近记录','选择分区'],
+      fr:['Paramètres','Affichage','Outils','Aide','Rechercher dans cette vue','Développer la navigation','Réduire la navigation','Lignes compactes','Lignes espacées','Pages récentes','Raccourcis clavier','Changer de section','Parcourir les menus','Fermer le menu','Choisissez une section à gauche puis une page dans la liste adjacente.','Ouvrir la console de commandes','Page de démarrage','Effacer les pages récentes','Choisir une section'],
+      de:['Einstellungen','Ansicht','Werkzeuge','Hilfe','Ansicht durchsuchen','Navigation erweitern','Navigation einklappen','Kompakte Zeilen','Lockere Zeilen','Zuletzt besucht','Tastenkürzel','Bereich wechseln','Im Menü bewegen','Menü schließen','Wählen Sie links einen Bereich und daneben die gewünschte Seite aus.','Befehlskonsole öffnen','Startseite','Verlauf leeren','Bereich auswählen'],
+      es:['Ajustes','Vista','Herramientas','Ayuda','Buscar en esta vista','Expandir navegación','Contraer navegación','Filas compactas','Filas espaciadas','Páginas recientes','Atajos de teclado','Cambiar de sección','Navegar por menús','Cerrar menú','Elige una sección a la izquierda y abre una página en la lista contigua.','Abrir consola de comandos','Página de inicio','Borrar páginas recientes','Elegir sección']
+    };
+    const words=()=>copy[root.lang.slice(0,2)]||copy.en;
+    const input=q('input',search),toggle=q('#sidebar-toggle',side);
+    const currentText=()=>titles[root.lang.slice(0,2)]||titles.en;
+    for(const node of [rail,menu]) node.setAttribute('data-i18n-lock','');
+    rail.id='sf-rail';menu.id='sf-commands';menu.hidden=true;menu.setAttribute('role','menu');
+    nav.before(rail);
+    shell.append(menu);
+    const recent=[];
+    let openAt=-1,available=[],lastPage='',railSig='',locale='';
+    function pageLabel(key) {
+      const el=all.get(key);
+      return !el?'':key==='notifications'?(el.title||el.getAttribute('aria-label')):nameOf(el);
+    }
+    function jump(index) {
+      const group=available[index];
+      if(!group)return;
+      if(root.dataset.sidebar==='collapsed' && toggle)toggle.click();
+      const key=group.slice(1).includes(lastPage)?lastPage:group[1];
+      if(key!==lastPage)visit(key);
+    }
+    function dismiss(focus=false) {
+      if(openAt<0)return;
+      const btn=tabbar.children[openAt];
+      openAt=-1;menu.hidden=true;menu.replaceChildren();
+      btn?.setAttribute('aria-expanded','false');
+      if(focus)btn?.focus({preventScroll:true});
+    }
+    function place() {
+      if(openAt<0)return;
+      const rect=tabbar.children[openAt].getBoundingClientRect();
+      menu.style.left=Math.max(6,Math.min(innerWidth-menu.offsetWidth-6,rect.left))+'px';
+      menu.style.top=(bar.getBoundingClientRect().bottom+3)+'px';
+    }
+    function open(index,reverse=false) {
+      dismiss();
+      const owner=tabbar.children[index],w=words();
+      if(!owner)return;
+      openAt=index;
+      owner.setAttribute('aria-expanded','true');
+      owner.scrollIntoView({block:'nearest',inline:'nearest'});
+      menu.setAttribute('aria-labelledby',owner.id);
+      function add(label,fn,shortcut) {
+        const el=create(fn?'button':'div',fn?'sf-action':'sf-instruction');
+        const name=create('span','sf-action-name');name.textContent=label;el.append(name);
+        if(shortcut){const kb=create('kbd','sf-kbd');kb.textContent=shortcut;el.append(kb);}
+        if(fn){
+          el.type='button';el.tabIndex=-1;el.setAttribute('role','menuitem');
+          el.onclick=()=>{dismiss(true);fn();};
+        }
+        menu.append(el);
+      }
+      function heading(value){
+        const row=create('div','sf-caption');row.textContent=value;menu.append(row);
+      }
+      function route(key,label){if(permitted(all.get(key)))add(label||pageLabel(key),()=>visit(key));}
+      if(index===0){
+        for(const key of ['settings','resources',stack?'security':'policy','secrets'])route(key);
+      }else if(index===1){
+        if(permitted(toggle))add(w[root.dataset.sidebar==='collapsed'?5:6],()=>toggle.click(),'Ctrl+B');
+        add(w[root.dataset.rowSize==='compact'?8:7],()=>{
+          root.dataset.rowSize=root.dataset.rowSize==='compact'?'regular':'compact';
+          try{localStorage.setItem('sf.rows.'+root.dataset.swProduct,root.dataset.rowSize);}catch{}
+        });
+        heading(w[18]);
+        available.forEach(([group],n)=>add(currentText()[group],()=>jump(n),'Alt+'+(n+1)));
+      }else if(index===2){
+        if(input&&!input.disabled)add(w[4],()=>{input.focus();input.select();},'/');
+        const cli=q('#command-button');
+        if(!stack && permitted(cli) && !cli.classList.contains('hidden'))add(w[15],()=>cli.click());
+        const fixed=stack?['studio','@topology','@signals','ha']:['notifications','conformance'];
+        fixed.forEach(id=>route(id));
+        const entries=recent.filter(id=>id!==lastPage && !fixed.includes(id) && permitted(all.get(id))).slice(0,4);
+        if(entries.length){heading(w[9]);entries.forEach(id=>route(id));add(w[17],()=>recent.splice(0));}
+      }else{
+        heading(stack?'Stackliner':'Sandbox Runtime');
+        add(w[14]);route('overview',w[16]);
+        heading(w[10]);add(w[4],null,'/');add(w[11],null,'Alt+1…'+available.length);
+        add(w[6],null,'Ctrl+B');add(w[12],null,'← ↑ ↓ →');add(w[13],null,'Esc');
+      }
+      menu.hidden=false;place();
+      const choices=menu.querySelectorAll('button');
+      choices[reverse?choices.length-1:0]?.focus({preventScroll:true});
+    }
+    function configureMenus(){
+      const w=words();
+      const list=w.slice(0,4).map((name,index)=>{
+        const item=button(name,'menu-'+index);
+        item.id='sf-menu-'+index;
+        item.setAttribute('aria-haspopup','menu');item.setAttribute('aria-controls',menu.id);
+        item.setAttribute('aria-expanded','false');
+        item.onclick=()=>openAt===index?dismiss(true):open(index);
+        item.addEventListener('pointerenter',ev=>{if(ev.pointerType==='mouse'&&openAt>=0&&openAt!==index)open(index);});
+        return item;
+      });
+      update(tabbar,list);
+      tabbar.setAttribute('role','group');tabbar.setAttribute('aria-label',currentText()[6]);
+      rail.setAttribute('aria-label',w[18]);
+    }
+    try {if(localStorage.getItem('sf.rows.'+root.dataset.swProduct)==='compact')root.dataset.rowSize='compact';}catch{}
+    window.addEventListener('resize',place);
+    window.addEventListener('blur',()=>dismiss());
+    document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target)&&!tabbar.contains(e.target))dismiss();},true);
+    document.addEventListener('keydown',e=>{
+      if(!shell.getClientRects().length || shell.closest('[hidden],.is-hidden') || e.isComposing || e.defaultPrevented)return;
+      const inside=menu.contains(e.target),owner=e.target.closest('.sf-switch .sf-link');
+      const code=e.key;
+      const stop=()=>{e.preventDefault();e.stopPropagation();};
+      if(code==='Escape'&&openAt>=0){stop();dismiss(true);return;}
+      if(code==='Tab'&&openAt>=0){dismiss(true);return;}
+      if(inside||owner){
+        if(code==='ArrowLeft'||code==='ArrowRight'){
+          stop();const i=((openAt>=0?openAt:[...tabbar.children].indexOf(owner))+(code==='ArrowLeft'?3:1))%4;
+          if(openAt>=0)open(i);else tabbar.children[i].focus();return;
+        }
+        if(owner&&['ArrowDown','ArrowUp'].includes(code)){
+          stop();open([...tabbar.children].indexOf(owner),code==='ArrowUp');return;
+        }
+        if(inside&&['ArrowDown','ArrowUp','Home','End'].includes(code)){
+          stop();const choices=[...menu.querySelectorAll('button')],n=choices.length;
+          const pos=code==='Home'?0:code==='End'?n-1:(choices.indexOf(document.activeElement)+(code==='ArrowUp'?n-1:1))%n;
+          choices[pos]?.focus();return;
+        }
+      }
+      if(e.target.closest('input,textarea,select,[contenteditable=true]')||document.querySelector('dialog[open]')||
+        [...document.querySelectorAll('[aria-modal=true]')].some(n=>n.getAttribute('aria-hidden')!=='true' && n.getClientRects().length && getComputedStyle(n).visibility==='visible' && n.getBoundingClientRect().left<innerWidth))return;
+      if(code==='F1'){stop();if(openAt===3)dismiss(true);else open(3);return;}
+      if(e.ctrlKey&&!e.altKey&&!e.shiftKey&&code.toLowerCase()==='b'&&permitted(toggle)){stop();dismiss();toggle.click();return;}
+      if(e.altKey&&!e.ctrlKey&&!e.shiftKey&&/^[1-4]$/.test(code)&&available[Number(code)-1]){stop();dismiss();jump(Number(code)-1);}
+    },true);
+    let last='',pending=false;
+    function render() {
+      pending=false;all.clear();
+      const txt=currentText();
+      for (const el of nav.querySelectorAll('button, a[href]')) {
+        const key=el.dataset.view||el.dataset.panel||(el.tagName==='A'?'studio':'ha');
+        if(!permitted(el))continue;
+        all.set(key,el);
+        const label=nameOf(el);
+        if(label && el.title!==label)el.title=label;
+        if(label && el.getAttribute('aria-label')!==label)el.setAttribute('aria-label',label);
+      }
+      if(stack && all.has('overview')) {
+        for(const t of shell.querySelectorAll('button[data-command-tab]'))if(permitted(t))all.set('@'+t.dataset.commandTab,t);
+      } else if(!stack && permitted(notify)) all.set('notifications',notify);
+      let active=stack?shell.dataset.activePanel:shell.dataset.activeView;
+      active=active||nav.querySelector('.is-active')?.dataset.panel||nav.querySelector('.active')?.dataset.view||'overview';
+      const cmd=q('#panel-overview')?.dataset.commandView;
+      if(stack && active==='overview' && cmd && cmd!=='overview' && all.has('@'+cmd))active='@'+cmd;
+      if(stack && all.get('ha')?.matches('.is-active,.active,[aria-current=page]')) active='ha';
+      available=groups.map(([i,...ids])=>[i,...ids.filter(id=>all.has(id))]).filter(g=>g.length>1);
+      const cur=available.find(g=>g.includes(active))||available[0];
+      if(!cur){dismiss();rail.replaceChildren();pane.replaceChildren();last=railSig='';return;}
+      if(locale!==root.lang || !tabbar.childElementCount){
+        locale=root.lang;dismiss();configureMenus();
+      }
+      if(active!==lastPage){
+        dismiss();lastPage=active;
+        if(all.has(active)){
+          const pos=recent.indexOf(active);
+          if(pos>=0)recent.splice(pos,1);
+          recent.unshift(active);recent.length=Math.min(recent.length,6);
+        }
+      }
+      const next=JSON.stringify([root.lang,available]);
+      if(next!==railSig){
+        railSig=next;dismiss();
+        update(rail,available.map(([group],i)=>{
+          const el=button(txt[group],String(group)),icon=create('img','sf-symbol');
+          el.className='sf-group';icon.alt='';icon.setAttribute('aria-hidden','true');icon.src=(stack?'/console/':'./')+'assets/icons/'+lookup[group]+'.svg';
+          el.setAttribute('aria-label',txt[group]);el.setAttribute('aria-controls','sf-pages');
+          el.setAttribute('aria-keyshortcuts','Alt+'+(i+1));el.title=txt[group]+'  ·  Alt+'+(i+1);
+          el.replaceChildren(icon);el.onclick=()=>jump(i);return el;
+        }));
+      }
+      for(const item of rail.children)item.setAttribute('aria-pressed',String(item.dataset.sfKey===String(cur[0])));
+      pane.id='sf-pages';
+      const rows=cur.slice(1).map(id=>{
+        const el=all.get(id);
+        const label=id==='notifications'?(el.title||el.getAttribute('aria-label')):nameOf(el);
+        return [id,label,q('.ops-inventory-count',el)?.textContent.trim()||''];
+      });
+      const sig=JSON.stringify([root.lang,cur[0],active,rows]);
+      if(sig===last)return;
+      last=sig;
+      const heading=create('strong','sf-heading');heading.textContent=txt[cur[0]];
+      pane.setAttribute('role','navigation');pane.setAttribute('aria-label',txt[cur[0]]);
+      update(pane,[heading,...rows.map(([key,label,count])=>{
+        const b=button(label,key);
+        if(count){const n=create('span','sf-count');n.textContent=count;b.append(n);}
+        if(key===active)b.setAttribute('aria-current','page');
+        b.onclick=()=>visit(key);
+        return b;
+      })]);
+    }
+    function schedule() {
+      if(!pending){pending=true;requestAnimationFrame(render);}
+    }
+    if(stack)nav.addEventListener('click',event=>{
+      if(event.target.closest('[data-panel="overview"]'))q('[data-command-tab="overview"]')?.click();
+    });
+    const watcher=new MutationObserver(schedule);
+    watcher.observe(nav,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','disabled','hidden','aria-disabled']});
+    watcher.observe(root,{attributes:true,attributeFilter:['lang']});
+    watcher.observe(shell,{attributes:true,attributeFilter:['data-active-panel','data-active-view','class']});
+    const overview=q('#panel-overview');
+    if(overview)watcher.observe(overview,{attributes:true,attributeFilter:['data-command-view']});
+    for(const b of shell.querySelectorAll('[data-command-tab]'))watcher.observe(b,{childList:true,subtree:true,characterData:true});
+    if(notify)watcher.observe(notify,{attributes:true,attributeFilter:['title','aria-label']});
+    root.dataset.sf='stackflow';
+    render();
+  };
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});
+  else mount();
+})();

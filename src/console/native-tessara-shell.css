@@ -1,0 +1,47 @@
+/* Tessara shell declarations; only native selector and local asset mapping. */
+html[data-sw-product][data-native-parity] body{--sw-product-accent:#6366F1;--sw-product-accent-rgb:99,91,255;--sw-bg-page:#fff;--sw-border-default:#cdd5e1;--sw-text-primary:#18283f;--sw-text-secondary:#52647f;--sw-radius-control:4px;--sw-radius-panel:4px;background:#fff}
+html[data-sw-product][data-native-parity] body .app-shell{--sw-topbar-height:46px;--sw-sidebar-expanded:212px;--sw-sidebar-collapsed:48px}
+html[data-sw-product][data-native-parity] body .app-shell .native-global-topbar{height:46px!important;min-height:46px!important;padding:0 10px!important;gap:10px!important;grid-template-columns:202px minmax(260px,620px) minmax(140px,1fr)!important;border-top:2px solid #6366F1!important;border-bottom:1px solid #cdd5e1;background:#fff!important}
+html[data-sw-product][data-native-parity] body .native-global-topbar .brand{grid-column:1!important;grid-row:1!important;min-width:0!important;gap:10px}
+html[data-sw-product][data-native-parity] body .brand-logo{width:26px!important;height:26px!important}
+html[data-sw-product][data-native-parity] body .brand small{display:none!important}
+html[data-sw-product][data-native-parity] body .brand strong{font-size:13px!important;font-weight:650!important}
+html[data-sw-product][data-native-parity] body #mobileMenu{display:none!important}
+html[data-sw-product][data-native-parity] body .native-global-topbar #header-search{grid-column:2!important;grid-row:1!important;position:static!important;left:auto!important;transform:none!important;display:flex!important;align-items:center;gap:10px;width:100%!important;max-width:520px!important;height:36px!important;padding:0 10px 0 0!important;background:#fff!important;border:1px solid #cdd5e1!important;border-radius:8px!important;box-shadow:none}
+html[data-sw-product][data-native-parity] body #header-search select{flex:0 0 140px;width:140px;height:32px;min-height:32px;border:0;border-right:1px solid #cdd5e1;border-radius:4px 0 0 4px!important;background:#fff url('./assets/icons/chevron.svg') right 10px center/11px no-repeat;appearance:none;padding:0 28px 0 12px;font:inherit;font-size:12px;color:#52647f}
+html[data-sw-product][data-native-parity] body #header-search>.ui-icon{position:static!important;transform:none!important;flex:0 0 15px;width:15px;height:15px}
+html[data-sw-product][data-native-parity] body #header-search input{flex:1 1 0;width:0;height:32px!important;min-height:32px!important;min-width:0;padding:0!important;border:0!important;background:transparent!important;font-size:13px!important}
+html[data-sw-product][data-native-parity] body #header-search kbd{position:static!important;transform:none!important;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;align-self:center;min-width:18px;height:18px;margin:0;padding:1px 5px;border:1px solid #cdd5e1;border-radius:3px;background:#f6f7f9;color:#8794a5;font-size:10px;line-height:14px;text-align:center}
+html[data-sw-product][data-native-parity] body .native-global-topbar .topbar-actions{grid-column:3!important;grid-row:1!important;justify-self:end!important;width:auto!important;gap:5px!important}
+.sylvara-nav-footer img,#sylvaraRefresh img,.sylvara-profile-settings img{width:16px;height:16px}
+html[data-sw-product][data-native-parity] body .topbar-actions>.icon-btn{width:30px;height:30px;min-height:30px;padding:6px;border:1px solid #e1e5ed!important;background:#fff!important}
+html[data-sw-product][data-native-parity] body #account-button{display:flex!important;width:auto!important;min-width:0!important;flex:none!important;gap:6px;margin-left:0;padding:0 8px!important;height:30px!important;min-height:30px!important;border:1px solid #cdd5e1!important;background:#fff!important;box-shadow:none!important}
+html[data-sw-product][data-native-parity] body #account-button #account-portrait{width:22px!important;height:22px!important;flex:0 0 22px;border-radius:50%!important}
+html[data-sw-product][data-native-parity] body #account-button>span:not(#account-portrait):not(.sylvara-account-label){display:none!important}
+html[data-sw-product][data-native-parity] body #account-button .sylvara-account-label{display:inline!important;color:#52647f;font-size:11px;font-weight:600;white-space:nowrap;padding:0;background:none}
+html[data-sw-product][data-native-parity] body :is(.profile-menu,.notification-panel){border-radius:5px!important;border:1px solid #cdd5e1!important;box-shadow:0 6px 18px #18283f18!important}.sylvara-profile-settings{display:flex;align-items:center;gap:8px;padding:10px 14px;font-size:13px;color:#52647f;text-decoration:none}
+html[data-sw-product][data-native-parity] body .app-shell .sidebar{top:46px!important;height:calc(100dvh - 46px)!important;padding:6px 6px 0!important;display:flex;flex-direction:column;gap:0;background:#fff!important;border-right:1px solid #cdd5e1!important;scrollbar-gutter:auto}
+html[data-sw-product][data-native-parity] body .sidebar #primaryNavigation{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:3px 0 6px;scrollbar-width:thin}
+html[data-sw-product][data-native-parity] body .sidebar-mode-expanded .sidebar{width:212px!important}
+html[data-sw-product][data-native-parity] body .app-shell.sidebar-mode-expanded .main-content{margin-left:212px!important}
+html[data-sw-product][data-native-parity] body .app-shell.sidebar-mode-compact .sidebar{width:48px!important}
+html[data-sw-product][data-native-parity] body .app-shell.sidebar-mode-compact .main-content{margin-left:48px!important}
+html[data-sw-product][data-native-parity] body #primaryNavigation .nav-group{margin:0 0 8px!important;border:0!important;padding:0!important}
+html[data-sw-product][data-native-parity] body #primaryNavigation .nav-group-title{display:flex;align-items:center;height:27px;padding:0 4px!important;margin:0!important;font-size:11px!important;font-weight:600!important;color:#596b83!important;letter-spacing:0;line-height:18px}
+html[data-sw-product][data-native-parity] body #primaryNavigation .nav-item{display:grid!important;grid-template-columns:18px minmax(0,1fr);align-items:center;height:34px!important;min-height:34px!important;margin:1px 0!important;padding:5px 6px!important;gap:8px;border-radius:3px!important;border:0!important;font-size:12px!important;font-weight:400!important;color:#425b78!important;line-height:20px}
+html[data-sw-product][data-native-parity] body #primaryNavigation .nav-item .ui-icon{width:16px!important;height:16px!important;color:#64748b!important}
+html[data-sw-product][data-native-parity] body #primaryNavigation .nav-item>span:not(.ui-icon){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-sw-product][data-native-parity] body #primaryNavigation .nav-item:hover{background:#f1f5fa!important}
+html[data-sw-product][data-native-parity] body #primaryNavigation .nav-item:is(.active,.is-active){background:#e4efff!important;color:#162d49!important;font-weight:500!important;box-shadow:inset 3px 0 #6366F1!important}
+html[data-sw-product][data-native-parity] body #primaryNavigation .nav-item em{display:none!important}
+html[data-sw-product][data-native-parity] body .sidebar-mode-compact #primaryNavigation .nav-item{display:flex!important;width:34px!important;justify-content:center;padding:5px!important;margin:2px auto!important}
+html[data-sw-product][data-native-parity] body .sidebar-mode-compact .sw-console-nav-footer span{display:none}
+html[data-sw-product][data-native-parity] body .app-shell .main-content{padding:46px 0 0!important;height:100dvh;min-height:0!important;display:flex;flex-direction:column;overflow:hidden;background:#fff!important}
+html[data-sw-product][data-native-parity] body .page-heading{flex:none;margin:0!important;padding:10px 14px!important;min-height:68px;border-bottom:1px solid #cdd5e1;gap:12px}
+html[data-sw-product][data-native-parity] body .page-heading h1{font-size:22px!important;line-height:28px!important;font-weight:650;letter-spacing:0;margin:0!important;display:flex;align-items:center;gap:10px}
+html[data-sw-product][data-native-parity] body .page-heading h1 .ui-icon{width:20px;height:20px;color:#596b83}
+html[data-sw-product][data-native-parity] body #pageDescription{display:none!important}
+html[data-sw-product][data-native-parity] body #pageContent{display:flex;flex-direction:column;flex:1;min-height:0;overflow:auto;gap:0}
+html[data-sw-product][data-native-parity] body .sylvara-workspace-tabs button{border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;background:transparent!important;padding:9px 14px!important}
+html[data-sw-product][data-native-parity] body .sylvara-workspace-tabs button[aria-selected=true]{border-bottom-color:#6366F1!important;color:#6366F1!important}
+@media(max-height:960px){html[data-sw-product][data-native-parity] body #primaryNavigation .nav-item{height:29px!important;min-height:29px!important;margin:0!important}html[data-sw-product][data-native-parity] body #primaryNavigation .nav-group{margin-bottom:5px!important}html[data-sw-product][data-native-parity] body #primaryNavigation .nav-group-title{height:25px}}

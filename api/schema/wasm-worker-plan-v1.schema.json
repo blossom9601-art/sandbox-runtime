@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sandbox.stackliner.dev/schema/wasm-worker-plan-v1.json",
+  "title": "Sandbox Wasm Worker Plan v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "invocationId", "createdAt", "artifact", "workload", "engine", "isolationClass", "limits", "capabilities"],
+  "properties": {
+    "schema": { "const": "sandbox.wasm.worker-plan/v1" },
+    "invocationId": { "type": "string", "format": "uuid" },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "stdinBase64": { "type": "string", "maxLength": 87384 },
+    "artifact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "digest", "bytes"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+        "bytes": { "type": "integer", "minimum": 8 }
+      }
+    },
+    "workload": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "profile"],
+      "properties": { "kind": { "const": "command" }, "profile": { "enum": ["ai-untrusted", "verified-function"] } }
+    },
+    "engine": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "embedding", "wasi"],
+      "properties": { "name": { "const": "wasmtime" }, "embedding": { "const": "rust-library" }, "wasi": { "const": "0.2" } }
+    },
+    "isolationClass": { "enum": ["wasm-dedicated", "wasm-hardened-process"] },
+    "limits": {
+      "type": "object", "additionalProperties": false,
+      "required": ["timeoutMs", "memoryBytes", "fuel", "maxOutputBytes"],
+      "properties": {
+        "timeoutMs": { "type": "integer", "minimum": 1, "maximum": 300000 },
+        "memoryBytes": { "type": "integer", "minimum": 1048576, "maximum": 4294967296 },
+        "fuel": { "type": "integer", "minimum": 1000 },
+        "maxOutputBytes": { "type": "integer", "minimum": 1024, "maximum": 16777216 }
+      }
+    },
+    "capabilities": {
+      "type": "object", "additionalProperties": false,
+      "required": ["requested", "granted"],
+      "properties": { "requested": { "type": "array", "maxItems": 0 }, "granted": { "type": "array", "maxItems": 0 } }
+    }
+  }
+}

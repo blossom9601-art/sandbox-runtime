@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sandbox.stackliner.dev/schema/wasm-http-function-result-v1.json",
+  "title": "Sandbox Wasm HTTP Function Result v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "status", "httpResponse", "receipt", "receiptPath"],
+  "properties": {
+    "schema": { "const": "sandbox.wasm.http-function-result/v1" },
+    "status": { "const": "blocked" },
+    "httpResponse": { "type": "null" },
+    "receiptPath": { "type": "string", "minLength": 1 },
+    "receipt": {
+      "allOf": [
+        { "$ref": "execution-receipt-v1.schema.json" },
+        {
+          "required": ["workloadKind", "executionStarted", "httpFunction", "audit"],
+          "properties": {
+            "workloadKind": { "const": "function" },
+            "executionStarted": { "const": false },
+            "httpFunction": { "type": "object" },
+            "audit": { "type": "object" }
+          }
+        }
+      ]
+    }
+  }
+}

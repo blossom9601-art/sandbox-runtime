@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nulltechnology.io/sandbox/host-capability-trust-policy-v1.schema.json",
+  "title": "Sandbox host capability trust policy v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "policyId", "product", "audience", "maxValiditySeconds", "clockSkewSeconds", "keys"],
+  "properties": {
+    "schema": { "const": "sandbox.host-capability-trust-policy/v1" },
+    "policyId": { "$ref": "#/$defs/id" },
+    "product": { "const": "Sandbox" },
+    "audience": { "const": "sandbox.native-admission" },
+    "maxValiditySeconds": { "type": "integer", "minimum": 60, "maximum": 3600 },
+    "clockSkewSeconds": { "type": "integer", "minimum": 0, "maximum": 120 },
+    "keys": {
+      "type": "array", "minItems": 1, "maxItems": 16,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["issuer", "keyId", "algorithm", "publicKeyPem", "notBefore", "notAfter", "status"],
+        "properties": {
+          "issuer": { "$ref": "#/$defs/id" },
+          "keyId": { "$ref": "#/$defs/id" },
+          "algorithm": { "const": "Ed25519" },
+          "publicKeyPem": { "type": "string", "pattern": "^-----BEGIN PUBLIC KEY-----" },
+          "notBefore": { "type": "string", "format": "date-time" },
+          "notAfter": { "type": "string", "format": "date-time" },
+          "status": { "const": "active" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$" }
+  }
+}

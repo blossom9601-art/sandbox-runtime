@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://null.technology/sandbox/schema/supported-host-acceptance-plan-v1.schema.json",
+  "title": "Sandbox supported-host acceptance plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "campaignId", "status", "promotion", "backend", "candidate", "bindings", "host", "requiredChecks", "execution", "planDigest"],
+  "properties": {
+    "schema": { "const": "sandbox.supported-host-acceptance-plan/v1" },
+    "campaignId": { "$ref": "#/$defs/id" },
+    "status": { "const": "NOT_RUN" },
+    "promotion": { "const": "NO_GO" },
+    "backend": { "enum": ["linux-crun", "windows-hcs"] },
+    "candidate": { "$ref": "#/$defs/candidate" },
+    "bindings": { "$ref": "#/$defs/bindings" },
+    "host": { "$ref": "#/$defs/host" },
+    "requiredChecks": {
+      "type": "array", "minItems": 10, "maxItems": 12,
+      "items": { "type": "object", "additionalProperties": false, "required": ["id", "required"], "properties": { "id": { "$ref": "#/$defs/id" }, "required": { "const": true } } }
+    },
+    "execution": {
+      "type": "object", "additionalProperties": false,
+      "required": ["runner", "explicitConfirmation", "shellEvaluation", "outboundNetworkRequired", "immutableInputsRequired"],
+      "properties": {
+        "runner": { "const": "tools/supported-host-acceptance-runner.mjs" },
+        "explicitConfirmation": { "const": "EXECUTE-SANDBOX-HOST-ACCEPTANCE" },
+        "shellEvaluation": { "const": false },
+        "outboundNetworkRequired": { "const": false },
+        "immutableInputsRequired": { "const": true }
+      }
+    },
+    "planDigest": { "$ref": "#/$defs/digest" }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$" },
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "candidate": { "type": "object", "additionalProperties": false, "required": ["product", "version", "digest"], "properties": { "product": { "const": "Sandbox" }, "version": { "type": "string" }, "digest": { "$ref": "#/$defs/digest" } } },
+    "host": { "type": "object", "additionalProperties": false, "required": ["id", "os", "kernel", "arch"], "properties": { "id": { "$ref": "#/$defs/id" }, "os": { "$ref": "#/$defs/id" }, "kernel": { "$ref": "#/$defs/id" }, "arch": { "$ref": "#/$defs/id" } } },
+    "bindings": { "type": "object", "additionalProperties": false, "required": ["irDigest", "intentDigest", "sourceDigest", "executorQualificationDigest", "executorDigest"], "properties": { "irDigest": { "$ref": "#/$defs/digest" }, "intentDigest": { "$ref": "#/$defs/digest" }, "sourceDigest": { "$ref": "#/$defs/digest" }, "executorQualificationDigest": { "$ref": "#/$defs/digest" }, "executorDigest": { "$ref": "#/$defs/digest" } } }
+  }
+}

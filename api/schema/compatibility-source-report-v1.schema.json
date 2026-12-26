@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sandbox.nulltechnology.io/schema/compatibility-source-report-v1.schema.json",
+  "title": "Sandbox compatibility source report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "subset",
+    "format",
+    "mode",
+    "runtimeDependency",
+    "input",
+    "status",
+    "compatible",
+    "stages",
+    "finalStageRuntime",
+    "findings",
+    "blockers",
+    "warnings",
+    "guarantees",
+    "reportDigest"
+  ],
+  "properties": {
+    "schema": { "const": "sandbox.compatibility-source-report/v1" },
+    "subset": { "const": "sandbox.dockerfile-subset/v1" },
+    "format": { "const": "dockerfile" },
+    "mode": { "const": "report-only" },
+    "runtimeDependency": { "const": false },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "digest", "sizeBytes", "physicalLineCount", "logicalInstructionCount"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 255 },
+        "digest": { "$ref": "#/$defs/digest" },
+        "sizeBytes": { "type": "integer", "minimum": 1, "maximum": 524288 },
+        "physicalLineCount": { "type": "integer", "minimum": 1, "maximum": 8192 },
+        "logicalInstructionCount": { "type": "integer", "minimum": 1, "maximum": 2048 }
+      }
+    },
+    "status": { "enum": ["SUPPORTED_SUBSET", "UNSUPPORTED"] },
+    "compatible": { "type": "boolean" },
+    "stages": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["index", "alias", "baseReference", "baseReferenceDigest", "instructionCount"],
+        "properties": {
+          "index": { "type": "integer", "minimum": 0, "maximum": 31 },
+          "alias": { "type": ["string", "null"], "maxLength": 64 },
+          "baseReference": { "type": ["string", "null"], "maxLength": 2048 },
+          "baseReferenceDigest": {
+            "oneOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }]
+          },
+          "instructionCount": { "type": "integer", "minimum": 1, "maximum": 2048 }
+        }
+      }
+    },
+    "finalStageRuntime": { "type": ["object", "null"] },
+    "findings": {
+      "type": "array",
+      "maxItems": 2048,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["line", "instruction", "category", "support", "code", "summary", "metadata"],
+        "properties": {
+          "line": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["start", "end"],
+            "properties": {
+              "start": { "type": "integer", "minimum": 1, "maximum": 8192 },
+              "end": { "type": "integer", "minimum": 1, "maximum": 8192 }
+            }
+          },
+          "instruction": { "type": "string", "pattern": "^[A-Z]+$", "maxLength": 64 },
+          "category": { "enum": ["stage", "syntax", "build-only", "metadata", "runtime"] },
+          "support": { "enum": ["supported", "reported-only", "operator-action", "blocked"] },
+          "code": { "type": "string", "pattern": "^[A-Z0-9_]+$", "maxLength": 128 },
+          "summary": { "type": "string", "minLength": 1, "maxLength": 512 },
+          "metadata": { "type": "object" }
+        }
+      }
+    },
+    "blockers": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[A-Z0-9_]+$", "maxLength": 128 }
+    },
+    "warnings": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[A-Z0-9_]+$", "maxLength": 128 }
+    },
+    "guarantees": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["executesBuild", "pullsImages", "startsRuntime", "emitsEnvironmentValues", "admitsWorkloadIr"],
+      "properties": {
+        "executesBuild": { "const": false },
+        "pullsImages": { "const": false },
+        "startsRuntime": { "const": false },
+        "emitsEnvironmentValues": { "const": false },
+        "admitsWorkloadIr": { "const": false }
+      }
+    },
+    "reportDigest": { "$ref": "#/$defs/digest" }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+  }
+}

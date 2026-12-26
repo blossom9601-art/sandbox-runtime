@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-sw-product="sandbox-runtime">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Sandbox Execution Runtime Console</title>
+    <link rel="icon" href="./assets/sandbox-mark.png" type="image/png" />
+    <script src="./theme-init.js"></script>
+
+    <link rel="stylesheet" href="./precision-workspace.css?v=precision-workspace-2">
+    <link rel="stylesheet" href="./styles.css?v=parity-20260927-2" />
+    <link rel="stylesheet" href="./resource-create.css" />
+    <link rel="stylesheet" href="./resource-management.css?v=runtime-20261223-1" />
+  <link rel="stylesheet" href="./welcome.css?v=20260927-1">
+      <link rel="stylesheet" href="./dashboard-premium.css?v=20260927-1">
+    <link rel="stylesheet" href="./runtime-design.css?v=20261001-1">
+    <link rel="stylesheet" href="./operations-workspace.css?v=runtime-20261223-1">
+  <link rel="stylesheet" href="./native-page-actions.css?v=runtime-20261225-shell2">
+  <script defer src="./public-layout.js"></script>
+  </head>
+  <body>
+    <section id="runtime-welcome" class="runtime-welcome" aria-labelledby="welcome-title" data-i18n-lock></section>
+    <div class="app-shell" id="appShell">
+        <header class="native-global-topbar" id="runtime-titlebar">
+        <div class="brand" data-i18n-lock>
+          <img class="brand-mark" src="./assets/sandbox-mark.png" alt="" />
+          <div class="brand-copy">
+            <strong>SANDBOX</strong>
+            <small>EXECUTION RUNTIME</small>
+          </div>
+        </div>
+
+          <div class="command-search aurora-search" id="header-search" role="search"><select id="header-search-scope" aria-label="Search"><option value="workloads">Containers</option><option value="wasm">WASM</option><option value="images">Images</option><option value="storage">Storage</option><option value="networks">Networks</option><option value="secrets">Secrets Vault</option><option value="policy">Policy &amp; Security</option><option value="conformance">Conformance</option><option value="notifications">Notifications</option></select>
+            <img class="ui-icon" src="./assets/icons/search.svg" alt="" aria-hidden="true" />
+            <input id="global-search" type="search" placeholder="Search by name or ID" aria-label="Search" autocomplete="off" />
+            <kbd>/</kbd>
+          </div>
+        </header>
+      <aside class="sidebar" id="product-sidebar">
+
+
+<nav id="primaryNavigation" class="primary-nav" aria-label="Primary">
+          <p>OPERATE</p>
+          <button class="nav-item active" data-view="workloads"><img class="ui-icon container-icon nav-container-icon" src="./assets/icons/service.svg" alt="" aria-hidden="true" /><span>Containers</span></button>
+          <button class="nav-item" data-view="wasm"><img class="ui-icon wasm-icon nav-wasm-icon" src="./assets/icons/brand.svg" alt="" aria-hidden="true" /><span>WASM</span></button>
+          <button class="nav-item" data-view="images"><img class="ui-icon" src="./assets/icons/file.svg" alt="" aria-hidden="true" /><span>Images</span></button>
+          <button class="nav-item" data-view="storage"><img class="ui-icon" src="./assets/icons/grid.svg" alt="" aria-hidden="true" /><span>Storage</span></button>
+          <button class="nav-item" data-view="networks"><img class="ui-icon" src="./assets/icons/link.svg" alt="" aria-hidden="true" /><span>Networks</span></button>
+          <button class="nav-item" data-view="secrets"><img class="ui-icon" src="./assets/icons/key.svg" alt="" aria-hidden="true" /><span>Secrets Vault</span></button>
+          <p>ASSURE</p>
+          <button class="nav-item" data-view="policy"><img class="ui-icon" src="./assets/icons/shield.svg" alt="" aria-hidden="true" /><span>Policy &amp; Security</span></button>
+          <button class="nav-item" data-view="conformance"><img class="ui-icon" src="./assets/icons/checklist.svg" alt="" aria-hidden="true" /><span>Conformance</span></button>
+          <button class="nav-item" data-view="settings"><img class="ui-icon" src="./assets/icons/policy.svg" alt="" aria-hidden="true"><span data-resource-copy="System settings">System settings</span></button>
+          <button class="nav-item" data-view="resources"><img class="ui-icon" src="./assets/icons/users.svg" alt="" aria-hidden="true"><span data-resource-copy="Resource management">Resource management</span></button>
+        </nav>
+
+          <div class="top-actions topbar-actions sidebar-utilities">
+
+            <button class="icon-button icon-btn notification-button" id="notification-button" type="button" title="Notifications" aria-label="Open notifications">
+              <img class="ui-icon" src="./assets/icons/bell.svg" alt="" aria-hidden="true" />
+              <span class="notification-count hidden" id="notification-count" aria-label="0 unread notifications">0</span>
+            </button>
+<button class="icon-button icon-btn" id="refresh-button" title="Refresh"><img class="ui-icon" src="./assets/icons/refresh.svg" alt="" aria-hidden="true" /></button><div class="console-account" data-i18n-lock>
+              <button id="account-button" class="account-button" type="button" aria-label="Account" title="Account" aria-expanded="false" aria-controls="account-panel"><img id="account-portrait" src="./assets/profile/free-icon-bussiness-man.svg" alt=""></button>
+              <section id="account-panel" class="account-panel" aria-label="Account" hidden>
+                <strong id="account-name">Local console</strong><p id="account-context"></p>
+                <button id="account-settings" class="button secondary" type="button" data-chrome-copy="settings">Settings</button>
+
+              </section>
+            </div>
+          </div>
+        <div class="sidebar-foot sw-console-nav-footer">
+          <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Collapse navigation" aria-expanded="true" aria-controls="product-sidebar" title="Collapse navigation"><span class="nav-fold-icon" aria-hidden="true"><img class="ui-icon" src="./assets/icons/sidebar.svg" alt=""><img class="fold-arrow" src="./assets/icons/arrow.svg" alt=""></span><span class="sidebar-toggle-label">Collapse navigation</span></button>
+        </div>
+      </aside>
+
+      <main class="workspace main-content">
+
+
+        <section class="page" id="page">
+          <div class="page-heading">
+            <div>
+              <div class="breadcrumbs"><span>Sandbox</span><span class="breadcrumb-separator" aria-hidden="true">/</span><span id="breadcrumb-view">Workloads</span></div>
+              <h1 id="page-title">Workloads</h1>
+              <p id="page-subtitle">Run and inspect isolated application environments on this execution plane.</p>
+            </div>
+            <div class="heading-actions">
+              <button class="button secondary" id="command-button"><img class="ui-icon" src="./assets/icons/service.svg" alt="" aria-hidden="true" />CLI</button>
+              <button class="button primary" id="create-button"><img class="ui-icon" src="./assets/icons/plus.svg" alt="" aria-hidden="true" />New Sandbox</button>
+            </div>
+          </div>
+
+          <section class="management-relationship" id="management-relationship" data-i18n-lock aria-labelledby="management-relationship-title"></section>
+          <div class="metric-strip" id="metric-strip">
+            <article data-metric-card="0"><span class="metric-icon teal" id="metric-icon-0"><img class="ui-icon container-icon metric-container-icon" src="./assets/icons/service.svg" alt="" aria-hidden="true" /></span><div><small id="metric-label-0">RUNNING</small><strong id="metric-running">0</strong><em id="metric-running-delta">No active workloads</em></div></article>
+            <article data-metric-card="1"><span class="metric-icon blue" id="metric-icon-1"><img class="ui-icon" src="./assets/icons/health.svg" alt="" aria-hidden="true" /></span><div><small id="metric-label-1">CPU ALLOCATED</small><strong id="metric-cpu">0.00</strong><em id="metric-cpu-detail">cores requested</em></div></article>
+            <article data-metric-card="2"><span class="metric-icon violet" id="metric-icon-2"><img class="ui-icon" src="./assets/icons/dashboard.svg" alt="" aria-hidden="true" /></span><div><small id="metric-label-2">MEMORY</small><strong id="metric-memory">0 MB</strong><em id="metric-memory-detail">reserved locally</em></div></article>
+            <article data-metric-card="3"><span class="metric-icon green" id="metric-icon-3"><img class="ui-icon" src="./assets/icons/policy.svg" alt="" aria-hidden="true" /></span><div><small id="metric-label-3">POLICY POSTURE</small><strong id="metric-policy">CONFIGURED</strong><em id="metric-policy-detail">default-deny egress</em></div></article>
+          </div>
+
+          <div class="wasm-summary hidden" id="wasm-summary" aria-label="Local WASM runtime status">
+            <article><small>WORKER</small><strong id="wasm-worker-status">CHECKING</strong><em id="wasm-worker-version">Awaiting local probe</em></article>
+            <article><small>ENGINE</small><strong id="wasm-engine">NOT REPORTED</strong><em id="wasm-engine-version">No worker descriptor</em></article>
+            <article><small>WASI</small><strong id="wasm-wasi">NOT REPORTED</strong><em id="wasm-wasi-detail">Reported by the local worker</em></article>
+            <article><small>VERIFIED RECEIPTS</small><strong id="wasm-receipt-count">0</strong><em id="wasm-chain-state">Local Ed25519 chain</em></article>
+          </div>
+
+          <div class="notice wasm-notice hidden" id="wasm-notice">
+            <div class="notice-icon"><img class="ui-icon wasm-icon notice-wasm-icon" src="./assets/icons/file.svg" alt="" aria-hidden="true" /></div>
+            <div><strong id="wasm-notice-title">WASM worker is unavailable</strong><p id="wasm-notice-detail">The local worker probe did not report a ready runtime.</p></div>
+            <button class="button secondary compact" id="retry-wasm">Retry probe</button>
+          </div>
+
+          <p class="wasm-provenance hidden" id="wasm-provenance">This view contains only the local worker probe and verified terminal execution receipts. Active invocation tracking is not exposed by the current worker.</p>
+
+          <section class="data-panel">
+            <div class="panel-toolbar" id="inventory-toolbar">
+              <div class="table-tabs" id="table-tabs">
+                <button class="active" data-filter="all">All</button>
+                <button data-filter="running">Running</button>
+                <button data-filter="stopped">Stopped</button>
+              </div>
+              <div class="toolbar-actions">
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table" id="data-table">
+                <thead id="table-head"></thead>
+                <tbody id="table-body"></tbody>
+              </table>
+              <div class="empty-state hidden" id="empty-state">
+                <img class="empty-sticker" id="empty-sticker" src="./assets/stickers/sandbox-01-manifest-workshop.webp" alt="" aria-hidden="true">
+                <h3 id="empty-title">No workloads yet</h3>
+                <p id="empty-copy">Create a secure Sandbox from an image or manifest.</p>
+              </div>
+            </div>
+            <footer class="table-footer sw-console-table-footer">
+              <span id="table-summary">0 resources</span><label class="list-page-size" data-i18n-lock><span id="list-page-size-label">Rows per page</span><select id="list-page-size"><option value="10">10</option><option value="20">20</option><option value="50">50</option><option value="100">100</option></select></label>
+              <nav class="resource-pager" aria-label="Resource pages">
+                <button id="page-previous" disabled aria-label="Previous" title="Previous"><img src="assets/icons/chevron.svg" alt="" aria-hidden="true"></button>
+                <b id="page-indicator" aria-current="page">1 / 1</b>
+                <button id="page-next" disabled aria-label="Next" title="Next"><img src="assets/icons/chevron.svg" alt="" aria-hidden="true"></button>
+              </nav>
+            </footer>
+          </section>
+        </section>
+
+        <section class="resource-surface hidden" id="resources-surface" aria-labelledby="resources-title">
+          <div class="settings-heading">
+            <div class="breadcrumbs"><span>Sandbox</span><span class="breadcrumb-separator" aria-hidden="true">/</span><span data-resource-copy="Resource management">Resource management</span></div>
+            <h1 id="resources-title" data-resource-copy="Resource management">Resource management</h1>
+          <p data-resource-copy="Review the authority responsible for user access to this runtime.">Review the authority responsible for user access to this runtime.</p>
+          </div>
+          <nav class="resource-tabs" role="tablist" aria-label="Resource management">
+            <button type="button" id="resource-users-tab" role="tab" aria-selected="true" aria-controls="resource-users-panel" data-resource-copy="User management">User management</button>
+          </nav>
+          <section id="resource-users-panel" role="tabpanel" aria-labelledby="resource-users-tab">
+            <h2 data-resource-copy="User management">User management</h2>
+            <p data-resource-copy="Sandbox Runtime does not maintain an application user directory.">Sandbox Runtime does not maintain an application user directory.</p>
+            <dl>
+              <div><dt data-resource-copy="Local access authority">Local access authority</dt><dd data-resource-copy="Operating system accounts and runtime access permissions">Operating system accounts and runtime access permissions</dd></div>
+              <div><dt data-resource-copy="User directory">User directory</dt><dd data-resource-copy="Not provided by this console">Not provided by this console</dd></div>
+              <div><dt data-resource-copy="Workspace connection">Workspace connection</dt><dd id="resource-workspace-state" role="status">Not connected</dd></div>
+            </dl>
+            <p data-resource-copy="Manage local accounts through the operating system. Workspace product access does not provide user-directory access.">Manage local accounts through the operating system. Workspace product access does not provide user-directory access.</p>
+          </section>
+        </section>
+
+        <section class="settings-surface hidden" id="settings-surface" aria-labelledby="settings-title">
+          <div class="settings-heading">
+            <div class="breadcrumbs"><span>Sandbox</span><span class="breadcrumb-separator" aria-hidden="true">/</span><span data-resource-copy="System settings">System settings</span></div>
+            <h1 id="settings-title" data-resource-copy="System settings">System settings</h1>
+            <p>Choose the interface language used by this console. Product names and window titles remain in English.</p>
+          </div>
+          <div class="settings-grid">
+            <article class="settings-card settings-card-wide">
+              <div class="settings-sections">
+                <section class="settings-section" aria-labelledby="settings-language-heading">
+                  <span class="settings-eyebrow">LANGUAGE &amp; REGION</span>
+                  <h2 id="settings-language-heading">Interface language</h2>
+                  <p>Language changes apply to the console immediately after the verified language pack is loaded.</p>
+                  <label class="settings-field" for="settings-language">
+                    <span>Language</span>
+                    <select id="settings-language" data-i18n-lock>
+                      <option value="en-US">English</option>
+                      <option value="ko-KR">한국어</option>
+                      <option value="ja-JP">日本語</option>
+                      <option value="zh-CN">简体中文</option>
+                      <option value="fr-FR">Français</option>
+                      <option value="de-DE">Deutsch</option>
+                      <option value="es-ES">Español</option>
+                    </select>
+                  </label>
+                  <div class="language-meta">
+                    <span>Current language</span><strong id="settings-current-language" data-i18n-lock>English</strong>
+                    <span>Installation default</span><strong>English</strong>
+                  </div>
+                </section>
+                <section class="settings-section" aria-labelledby="settings-preferences-heading">
+                  <span class="settings-eyebrow">CONSOLE PREFERENCES</span>
+                  <h2 id="settings-preferences-heading">Appearance and data</h2>
+                  <p>Control how this console looks, refreshes, and presents operational resource lists.</p>
+                  <div class="settings-control-grid">
+                    <label class="settings-field" for="settings-theme">
+                      <span>Theme</span>
+                      <select id="settings-theme">
+                        <option value="light">Light</option>
+                        <option value="dark">Dark</option>
+                      </select>
+                    </label>
+                    <label class="settings-field" for="settings-refresh">
+                      <span>Automatic refresh</span>
+                      <select id="settings-refresh">
+                        <option value="0">Off</option>
+                        <option value="5000">Every 5 seconds</option>
+                        <option value="15000">Every 15 seconds</option>
+                        <option value="30000">Every 30 seconds</option>
+                      </select>
+                    </label>
+                    <label class="settings-field" for="settings-page-size">
+                      <span>Table page size</span>
+                      <select id="settings-page-size">
+                        <option value="10">10 rows</option>
+                        <option value="20">20</option>
+                        <option value="50">50 rows</option><option value="100">100</option>
+                      </select>
+                    </label>
+                    <label class="settings-field" for="settings-density">
+                      <span>Display density</span>
+                      <select id="settings-density">
+                        <option value="comfortable">Comfortable</option>
+                        <option value="compact">Compact</option>
+                      </select>
+                    </label>
+                    <label class="settings-field" for="settings-motion">
+                      <span>Interface motion</span>
+                      <select id="settings-motion">
+                        <option value="standard">Standard</option>
+                        <option value="reduced">Reduced</option>
+                      </select>
+                    </label>
+                  </div>
+                  <p class="settings-preference-note">Preferences are stored in this Windows profile. Destructive actions always require confirmation.</p>
+                  <div class="settings-actions">
+                    <button class="button secondary" id="settings-cancel" type="button" data-i18n-lock>Cancel</button>
+                    <button class="button primary settings-apply" id="settings-apply-language" type="button">Apply settings</button>
+                  </div>
+                </section>
+              </div>
+              <div class="language-progress hidden" id="settings-language-progress" role="status" aria-live="polite">
+                <div><strong id="settings-progress-label">Preparing language pack</strong><span id="settings-progress-value">0%</span></div>
+                <progress id="settings-progress-bar" max="100" value="0"></progress>
+                <p id="settings-progress-detail">Validating translations and interface resources.</p>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="drawer-backdrop hidden" id="drawer-backdrop"></div>
+    <aside class="drawer" id="create-drawer" aria-hidden="true">
+      <header class="drawer-header">
+        <div><span class="eyebrow">DEPLOYMENT WORKFLOW</span><h2>Create Sandbox</h2><p>Configure an isolated workload with secure defaults.</p></div>
+        <button class="icon-button" id="drawer-close"><img class="ui-icon" src="./assets/icons/close.svg" alt="" aria-hidden="true" /></button>
+      </header>
+      <div class="stepper">
+        <div class="active"><b>1</b><span>Definition</span></div><i></i>
+        <div><b>2</b><span>Security</span></div><i></i>
+        <div><b>3</b><span>Review</span></div>
+      </div>
+      <div class="drawer-tabs"><button class="active" data-editor-tab="form">Visual editor</button><button data-editor-tab="yaml">YAML</button></div>
+      <p id="creation-readiness" role="status" aria-live="polite"></p>
+      <form id="sandbox-form" class="drawer-body">
+        <div class="editor-pane" data-editor-pane="form">
+          <section class="form-section">
+            <div class="section-heading"><span>01</span><div><strong>Identity &amp; image</strong><p>Name the workload and select its immutable base.</p></div></div>
+            <label class="field"><span>Sandbox name <em>Required</em></span><input id="field-name" name="name" value="secure-app" pattern="[a-z0-9](?:[a-z0-9._\-]{0,61}[a-z0-9])?" maxlength="63" required /><small>Unique on this execution plane.</small></label>
+            <label class="field"><span>Container image <em>Required</em></span><div class="input-leading"><img class="ui-icon" src="./assets/icons/file.svg" alt="" aria-hidden="true" /><input id="field-image" name="image" value="" required /></div></label>
+            <div class="field-grid">
+              <label class="field"><span>Runtime</span><select id="field-runtime"><option value="sandbox">Sandbox Native</option></select></label>
+              <label class="field"><span>Pull policy</span><select id="field-pull"><option value="missing">If missing</option><option value="always">Always</option><option value="never">Never</option></select></label>
+            </div>
+          </section>
+          <section class="form-section">
+            <div class="section-heading"><span>02</span><div><strong>Process &amp; capacity</strong><p>Set the entry command and bounded resources.</p></div></div>
+            <label class="field"><span>Command</span><textarea id="field-command" rows="3">node
+-e
+console.log("Sandbox ready"); setInterval(() =&gt; {}, 60000);</textarea><small>One argument per line.</small></label>
+            <div class="field-grid">
+              <label class="field"><span>CPU limit</span><div class="input-suffix"><input id="field-cpu" type="number" min="0.1" max="64" step="0.1" value="0.5" required /><b>cores</b></div></label>
+              <label class="field"><span>Memory limit</span><div class="input-suffix"><input id="field-memory" type="number" min="32" max="262144" step="32" value="256" required /><b>MB</b></div></label>
+            </div>
+          </section>
+          <section class="form-section">
+            <div class="section-heading"><span>03</span><div><strong>Network &amp; hardening</strong><p>Outbound access is denied unless explicitly opened.</p></div></div>
+            <label class="policy-choice selected"><input type="radio" name="network" value="deny" checked /><span class="policy-icon"><img class="ui-icon" src="./assets/icons/policy.svg" alt="" aria-hidden="true" /></span><span><strong>Isolated / default deny</strong><small>No external network. Recommended for untrusted code.</small></span><b>RECOMMENDED</b></label>
+            <label class="policy-choice"><input type="radio" name="network" value="bridge" /><span class="policy-icon"><img class="ui-icon" src="./assets/icons/link.svg" alt="" aria-hidden="true" /></span><span><strong>Restricted bridge</strong><small>Allow only declared destinations and published ports.</small></span></label>
+            <label class="field"><span>Approved deployment file</span><input id="field-admission" readonly /><small>Use the approved Workload IR for this image and execution host.</small></label>
+            <button type="button" class="button secondary" id="select-admission">Choose file</button>
+            <div class="toggle-row"><div><strong>Read-only root filesystem</strong><small>Block writes outside mounted volumes.</small></div><label class="switch"><input id="field-readonly" type="checkbox" checked /><span></span></label></div>
+            <div class="toggle-row"><div><strong>Drop Linux capabilities</strong><small>Remove all ambient process privileges.</small></div><label class="switch"><input id="field-capdrop" type="checkbox" checked /><span></span></label></div>
+          </section>
+        </div>
+        <div class="editor-pane hidden" data-editor-pane="yaml">
+          <div class="yaml-toolbar"><span>MANIFEST / sandbox.yaml</span><button type="button" id="format-yaml">Regenerate</button></div>
+          <textarea class="yaml-editor" id="yaml-editor" spellcheck="false"></textarea>
+        </div>
+      </form>
+      <div class="validation-output hidden" id="validation-output"></div>
+      <footer class="drawer-footer">
+        <button class="button secondary" id="validate-button">Validate manifest</button>
+        <div><button class="button ghost" id="drawer-cancel">Cancel</button><button class="button primary" id="run-button"><img class="ui-icon" src="./assets/icons/arrow.svg" alt="" aria-hidden="true" />Run Sandbox</button></div>
+      </footer>
+    </aside>
+
+    <aside class="drawer wasm-run-drawer" id="wasm-drawer" aria-hidden="true">
+      <header class="drawer-header">
+        <div><span class="eyebrow">LOCAL WASM EXECUTION</span><h2>Run WASM</h2><p>Select a component, inspect its admission profile, then execute it in the bounded Wasmtime worker.</p></div>
+        <button class="icon-button" id="wasm-drawer-close" aria-label="Close WASM runner"><img class="ui-icon" src="./assets/icons/close.svg" alt="" aria-hidden="true" /></button>
+      </header>
+      <form id="wasm-run-form" class="drawer-body wasm-run-body">
+        <section class="form-section">
+          <div class="section-heading"><span>01</span><div><strong>Artifact</strong><p>Only a local .wasm file is admitted; the worker verifies the WebAssembly header and content digest.</p></div></div>
+          <button class="button secondary" data-i18n-lock id="wasm-example" type="button">Use hello.wasm</button>
+          <button id="wasm-job" class="button secondary" type="button" data-i18n-lock>WASI 0.3 · Checkpoints</button>
+          <label class="field"><span>WASM artifact <em>Required</em></span><div class="artifact-picker"><input id="wasm-artifact-path" type="text" readonly required placeholder="Choose a local .wasm file" /><button class="button secondary" id="wasm-browse-button" type="button">Browse</button></div></label>
+        </section>
+        <section class="form-section">
+          <div class="section-heading"><span>02</span><div><strong>Execution profile</strong><p>Profiles are immutable safety presets; ambient filesystem, network, environment, secrets, and stdin remain denied.</p></div></div>
+          <label class="field"><span>Profile</span><select id="wasm-profile"><option value="ai-untrusted" selected>ai-untrusted · 5s · 64 MiB</option><option value="verified-function">verified-function · 10s · 128 MiB</option></select></label>
+          <div class="wasm-authority-note"><img class="ui-icon wasm-icon" src="./assets/icons/file.svg" alt="" aria-hidden="true" /><div><strong>No ambient authority</strong><p>Execution is run-to-completion in a dedicated worker. A signed local receipt is retained after every admitted run.</p></div></div>
+        </section>
+        <div class="validation-output hidden" id="wasm-run-output" role="status"></div>
+      </form>
+      <footer class="drawer-footer">
+        <button class="button secondary" id="wasm-inspect-button" type="button">Inspect admission</button>
+        <div><button class="button ghost" id="wasm-drawer-cancel" type="button">Cancel</button><button class="button primary" id="wasm-run-button" type="button"><img class="ui-icon" src="./assets/icons/arrow.svg" alt="" aria-hidden="true" />Run WASM</button></div>
+      </footer>
+    </aside>
+
+    <aside class="drawer receipt-drawer" id="receipt-drawer" aria-hidden="true">
+      <header class="drawer-header receipt-drawer-header">
+        <div><span class="eyebrow">VERIFIED EXECUTION RECORD</span><h2>Receipt metadata</h2><p>Cryptographically verified metadata from the local Ed25519 receipt chain.</p></div>
+        <button class="icon-button" id="receipt-drawer-close" aria-label="Close receipt metadata"><img class="ui-icon" src="./assets/icons/close.svg" alt="" aria-hidden="true" /></button>
+      </header>
+      <div class="receipt-drawer-body">
+        <div class="receipt-identity">
+          <img class="ui-icon wasm-icon" src="./assets/icons/file.svg" alt="" aria-hidden="true" />
+          <div><small>RECEIPT</small><strong id="receipt-detail-id">—</strong><span class="status-badge verified">Verified</span></div>
+        </div>
+        <div id="receipt-metadata"></div>
+        <div class="receipt-chain-note"><img class="ui-icon" src="./assets/icons/audit.svg" alt="" aria-hidden="true" /><p id="receipt-delete-note">Signed receipts form an ordered chain. Only the latest receipt can be deleted safely.</p></div>
+      </div>
+      <footer class="drawer-footer receipt-drawer-footer">
+        <button class="button secondary" id="receipt-detail-close" type="button">Close</button>
+        <button class="button danger" id="receipt-delete-button" type="button"><img class="ui-icon" src="./assets/icons/trash.svg" alt="" aria-hidden="true" />Delete latest receipt</button>
+      </footer>
+    </aside>
+
+    <dialog class="confirm-dialog" id="receipt-delete-dialog">
+      <form method="dialog">
+        <span class="dialog-icon"><img class="ui-icon" src="./assets/icons/trash.svg" alt="" aria-hidden="true" /></span>
+        <h2>Delete the latest receipt?</h2>
+        <p>This removes the local record and rolls the verified chain head back by one entry. This action cannot be undone.</p>
+        <code id="receipt-delete-id">—</code>
+        <div>
+          <button class="button secondary" value="cancel">Cancel</button>
+          <button class="button danger" id="receipt-delete-confirm" type="button">Delete receipt</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="command-palette hidden" id="command-palette" role="dialog" aria-modal="true" aria-label="Sandbox CLI workspace" aria-hidden="true">
+      <section class="cli-workspace">
+        <header class="cli-workspace-header">
+          <div class="cli-workspace-title">
+            <span class="cli-product-icon"><img class="ui-icon" src="./assets/icons/service.svg" alt="" aria-hidden="true" /></span>
+            <div><small>SANDBOX NATIVE CLI</small><strong>Command workspace</strong></div>
+          </div>
+          <div class="cli-workspace-actions">
+            <span class="cli-boundary"><i></i>Sandbox commands only</span>
+            <button class="button secondary compact" id="cli-clear" type="button">Clear output</button>
+            <button class="icon-button" id="cli-close" type="button" title="Close CLI" aria-label="Close CLI"><img class="ui-icon" src="./assets/icons/close.svg" alt="" aria-hidden="true" /></button>
+          </div>
+        </header>
+        <div class="cli-workspace-body">
+          <aside class="cli-library" aria-label="CLI command library">
+            <label class="cli-library-search"><img class="ui-icon" src="./assets/icons/search.svg" alt="" aria-hidden="true" /><input id="palette-input" placeholder="Filter commands…" aria-label="Filter CLI commands" /></label>
+            <div class="palette-heading"><span>COMMAND LIBRARY</span><strong id="palette-view-name">Containers</strong></div>
+            <div class="palette-results" id="palette-results"></div>
+          </aside>
+          <main class="cli-terminal" aria-label="Sandbox command terminal">
+            <div class="cli-terminal-toolbar">
+              <div><span></span><span></span><span></span><strong>Sandbox local session</strong></div>
+              <code id="cli-session-state">READY</code>
+            </div>
+            <div class="cli-output" id="cli-output" role="log" aria-live="polite" aria-label="CLI command output">
+              <article class="cli-welcome">
+                <strong>Sandbox CLI is ready.</strong>
+                <p>Run first-party <code>sandbox</code> commands here. Standard output, errors, exit code, and elapsed time stay in this session.</p>
+                <code>Try: sandbox ps</code>
+              </article>
+            </div>
+            <form class="cli-command-form" id="cli-form">
+              <span class="cli-prompt">sandbox@local:$</span>
+              <input id="cli-input" name="command" autocomplete="off" autocapitalize="off" spellcheck="false" value="sandbox " aria-label="Sandbox CLI command" />
+              <button class="cli-run-button" id="cli-run" type="submit"><img class="ui-icon" src="./assets/icons/arrow.svg" alt="" aria-hidden="true" /><span>Run</span></button>
+            </form>
+            <footer class="cli-terminal-footer">
+              <span>Enter to run · ↑/↓ history · Ctrl+L clear</span>
+              <span>No PowerShell, CMD, pipes, or shell chaining</span>
+            </footer>
+          </main>
+        </div>
+      </section>
+    </div>
+
+    <dialog class="sw-product-dialog" id="workspaceProductSwitcher" aria-labelledby="workspaceProductSwitcherTitle">
+      <header>
+        <div>
+          <span class="sw-dialog-eyebrow">SANDBOX WORKSPACE</span>
+          <h2 id="workspaceProductSwitcherTitle" data-sw-products-title>Products</h2>
+        </div>
+        <button class="icon-button sw-dialog-close" type="button" data-sw-dialog-close aria-label="Close product switcher">
+          <img class="ui-icon" src="./assets/icons/close.svg" alt="" aria-hidden="true" />
+        </button>
+      </header>
+      <div class="sw-product-scope">
+        <img class="ui-icon" src="./assets/icons/shield.svg" alt="" aria-hidden="true" />
+        <span data-sw-products-scope>Products available to your current access</span>
+      </div>
+      <div class="sw-product-list" data-sw-product-list role="list"></div>
+    </dialog>
+
+    <div class="toast-stack" id="toast-stack" aria-live="polite" aria-atomic="false"></div>
+    <script src="./i18n-config.js"></script>
+    <script src="./i18n-generated-catalog.js"></script>
+    <script src="./i18n.js"></script>
+    <script src="./dashboard-model.js?v=20260927-2"></script>
+    <script src="./resource-management.js?v=runtime-20261223-1"></script>
+    <script src="./wasm-quick.js"></script>
+    <script src="./app.js?v=runtime-20261225-shell2"></script>
+    <script src="./resource-create.js"></script>
+    <script src="./container-details.js"></script>
+    <script src="./resource-details.js?v=runtime-20261225-shell2"></script>
+    <script src="./operations-model.js"></script>
+    <script src="./operations-copy.js"></script>
+    <script src="./operations-workspace.js"></script>
+    <script src="./operations-adapter.js?v=runtime-20261225-shell2"></script>
+  <script src="./audit-model.js"></script>
+  <script src="./audit-flow.js"></script>
+    <script src="./workspace-hub-bridge.js?v=workspace-hub-bridge-1"></script>
+    <script src="./precision-workspace.js?v=precision-workspace-2" data-sw-asset-base="./assets" data-sw-manifest="./assets/sandbox-workspace-products.json"></script>
+<script src="./welcome.js?v=20260927-2"></script>
+    <script src="./dashboard-premium.js?v=runtime-20261223-1"></script>
+    <script src="./dashboard-overview.js?v=runtime-20261223-1"></script>
+  <script src="./native-page-actions.js?v=runtime-20261223-1"></script>
+</body>
+</html>

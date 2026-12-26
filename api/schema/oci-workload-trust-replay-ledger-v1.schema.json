@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nulltechnology.example/sandbox/oci-workload-trust-replay-ledger-v1.schema.json",
+  "title": "Sandbox OCI Workload Trust Replay Ledger v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "generation", "entries", "ledgerDigest"],
+  "properties": {
+    "schema": { "const": "sandbox.oci-workload-trust-replay-ledger/v1" },
+    "generation": { "type": "integer", "minimum": 0 },
+    "entries": {
+      "type": "array",
+      "maxItems": 16384,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["scopeDigest", "sequence", "bindingDigest"],
+        "properties": {
+          "scopeDigest": { "$ref": "#/$defs/digest" },
+          "sequence": { "type": "integer", "minimum": 1 },
+          "bindingDigest": { "$ref": "#/$defs/digest" }
+        }
+      }
+    },
+    "ledgerDigest": { "$ref": "#/$defs/digest" }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+  }
+}

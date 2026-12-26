@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sandbox:app-studio:intent:v1",
+  "title": "App Studio intent v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "templateId"],
+  "properties": {
+    "name": {"type":"string","minLength":1,"maxLength":80,"pattern":"^[^\\u0000-\\u001f<>]+$"},
+    "templateId": {"enum":["container-website","wasi-http","text-transform","scheduled-task","import-wasm"]},
+    "inputs": {"type":"object","additionalProperties":false,"properties":{"title":{"type":"string","maxLength":120},"message":{"type":"string","maxLength":2048},"text":{"type":"string","maxLength":65536}}},
+    "execution": {"enum":["auto","container","wasm"],"default":"auto"},
+    "targetId": {"type":"string","minLength":1},
+    "experimental": {"type":"boolean","default":false},
+    "scope": {"const":"local"},
+    "storage": {"const":"none"},
+    "artifactId": {"type":"string","pattern":"^[a-f0-9]{64}$"},
+    "advanced": {"type":"object","additionalProperties":false,"properties":{
+      "timeoutMs":{"type":"integer","minimum":1,"maximum":30000},
+      "memoryBytes":{"type":"integer","minimum":16777216,"maximum":268435456},
+      "fuel":{"type":"integer","minimum":1000,"maximum":100000000},
+      "maxConcurrent":{"type":"integer","minimum":1,"maximum":4}
+    }}
+  }
+}

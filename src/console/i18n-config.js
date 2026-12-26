@@ -1,0 +1,1 @@
+globalThis.SandboxDefaultUiLocale = "en-US";

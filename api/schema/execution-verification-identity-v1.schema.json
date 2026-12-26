@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sandbox.stackliner.dev/schema/execution-verification-identity-v1.json",
+  "title": "Sandbox Execution Verification Identity v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "keyId", "algorithm", "publicKeyPem"],
+  "properties": {
+    "schema": { "const": "sandbox.execution-verification-identity/v1" },
+    "keyId": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "algorithm": { "const": "Ed25519" },
+    "publicKeyPem": {
+      "type": "string",
+      "pattern": "^-----BEGIN PUBLIC KEY-----[\\s\\S]+-----END PUBLIC KEY-----\\r?\\n?$"
+    }
+  }
+}

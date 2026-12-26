@@ -132,16 +132,24 @@ export async function invokeHttpJob(filename, digest, envelope) {
 }
 
 export function decodeHttpJob(result) {
-  if (result.status !== 200 || result.outcome !== 'succeeded' ||
+  if (result?.status !== 200 || result.outcome !== 'succeeded' ||
       result.runtimeProfile !== HTTP_JOB_PROFILE || result.engineVersion !== '48.0.2' ||
-      !result.inspection?.exports?.includes('wasi:http/handler@0.3.0')) {
+      !Array.isArray(result.inspection?.exports) || !result.inspection.exports.includes('wasi:http/handler@0.3.0')) {
     throw fail('The component did not complete a WASI 0.3.0 job.', 'WASI_JOB_FAILED');
   }
+  // Limit allocation before decoding. Never include guest data in parser errors.
+  const invalid=()=>fail('Invalid job response.', 'WASI_JOB_RESPONSE_INVALID');
+  if (typeof result.bodyBase64 !== 'string' || result.bodyBase64.length > 4*Math.ceil(65536/3))
+    throw invalid();
   const bytes = Buffer.from(result.bodyBase64,'base64');
-  if (bytes.length > 65536 || bytes.toString('base64') !== result.bodyBase64)
-    throw fail('Invalid job response.', 'WASI_JOB_RESPONSE_INVALID');
-  const data = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
-  const {status, unavailableControls} = result.containment;
+  if (bytes.length > 65536 || bytes.toString('base64') !== result.bodyBase64) throw invalid();
+  let data;
+  try {
+    data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+  } catch {
+    throw invalid();
+  }
+  const {status, unavailableControls} = result.containment ?? {};
   if (!['partial','enforced'].includes(status) || !Array.isArray(unavailableControls) ||
       (status === 'partial') !== (unavailableControls.length > 0))
     throw fail('Missing or inconsistent worker isolation receipt.', 'WASM_RECEIPT_MISMATCH');

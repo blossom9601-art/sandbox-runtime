@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nulltechnology.local/sandbox/oci-artifact-payload-verification-v1.schema.json",
+  "title": "Sandbox OCI artifact payload verification contracts v1",
+  "oneOf": [
+    { "$ref": "#/$defs/payloadSet" },
+    { "$ref": "#/$defs/decision" }
+  ],
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mediaType", "digest", "size", "bodyBase64url"],
+      "properties": {
+        "mediaType": { "type": "string", "minLength": 3, "maxLength": 255 },
+        "digest": { "$ref": "#/$defs/digest" },
+        "size": { "type": "integer", "minimum": 1, "maximum": 4194304 },
+        "bodyBase64url": { "type": "string", "minLength": 2, "maxLength": 5592412, "pattern": "^[A-Za-z0-9_-]+={0,2}$" }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "descriptorDigest", "descriptorSize", "artifactType", "manifestBase64url", "payload"],
+      "properties": {
+        "kind": { "enum": ["signature", "sbom", "provenance"] },
+        "descriptorDigest": { "$ref": "#/$defs/digest" },
+        "descriptorSize": { "type": "integer", "minimum": 1, "maximum": 131072 },
+        "artifactType": { "type": "string", "minLength": 3, "maxLength": 255 },
+        "manifestBase64url": { "type": "string", "minLength": 2, "maxLength": 174768, "pattern": "^[A-Za-z0-9_-]+={0,2}$" },
+        "payload": { "$ref": "#/$defs/payload" }
+      }
+    },
+    "payloadSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "receiptDigest", "subjectDigest", "entries"],
+      "properties": {
+        "schema": { "const": "sandbox.oci-referrer-payload-set/v1" },
+        "receiptDigest": { "$ref": "#/$defs/digest" },
+        "subjectDigest": { "$ref": "#/$defs/digest" },
+        "entries": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "$ref": "#/$defs/entry" } }
+      }
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reference", "digest", "size", "mediaType"],
+      "properties": {
+        "reference": { "type": "string", "minLength": 1, "maxLength": 2048 },
+        "digest": { "$ref": "#/$defs/digest" },
+        "size": { "type": "integer", "minimum": 1 },
+        "mediaType": { "type": "string", "minLength": 3, "maxLength": 255 }
+      }
+    },
+    "verifiedSigner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["issuer", "keyId", "policyId", "policyDigest"],
+      "properties": {
+        "issuer": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "keyId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "policyId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "policyDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "verifiedPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "format", "descriptorDigest", "payloadDigest", "payloadSize"],
+      "properties": {
+        "kind": { "enum": ["signature", "sbom", "provenance"] },
+        "format": { "type": "string", "minLength": 3, "maxLength": 512 },
+        "descriptorDigest": { "$ref": "#/$defs/digest" },
+        "payloadDigest": { "$ref": "#/$defs/digest" },
+        "payloadSize": { "type": "integer", "minimum": 1, "maximum": 4194304 }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "status", "promotion", "admission", "securityDowngrade", "subject", "receiptDigest", "verifiedSigner", "verifiedPayloads", "blockers"],
+      "properties": {
+        "schema": { "const": "sandbox.verified-oci-referrer-payloads/v1" },
+        "status": { "const": "PAYLOAD_BINDINGS_VERIFIED" },
+        "promotion": { "const": "NO_GO" },
+        "admission": { "const": false },
+        "securityDowngrade": { "const": false },
+        "subject": { "$ref": "#/$defs/subject" },
+        "receiptDigest": { "$ref": "#/$defs/digest" },
+        "verifiedSigner": { "$ref": "#/$defs/verifiedSigner" },
+        "verifiedPayloads": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "$ref": "#/$defs/verifiedPayload" } },
+        "blockers": {
+          "type": "array",
+          "prefixItems": [
+            { "const": "OCI_GRAPH_VERIFICATION_REQUIRED" },
+            { "const": "WORKLOAD_ADMISSION_REQUIRED" },
+            { "const": "SUPPORTED_HOST_ACCEPTANCE_REQUIRED" }
+          ],
+          "minItems": 3,
+          "maxItems": 3
+        }
+      }
+    }
+  }
+}

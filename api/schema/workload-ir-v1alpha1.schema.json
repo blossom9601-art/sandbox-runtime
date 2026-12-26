@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nulltechnology.io/sandbox/workload-ir-v1alpha1.schema.json",
+  "title": "Sandbox Workload IR v1alpha1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "intentDigest", "workload", "source", "hostCapability", "effective", "decision", "irDigest"],
+  "properties": {
+    "schema": { "const": "sandbox.nulltechnology.io/workload-ir/v1alpha1" },
+    "intentDigest": { "$ref": "#/$defs/digest" },
+    "workload": { "type": "object" },
+    "source": { "type": "object" },
+    "hostCapability": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["schema", "publicationId", "publicationDigest", "trustPolicyDigest", "bindingDigest", "envelope"],
+          "properties": {
+            "schema": { "const": "sandbox.verified-host-capability/v1" },
+            "publicationId": { "type": "string" },
+            "publicationDigest": { "$ref": "#/$defs/digest" },
+            "trustPolicyDigest": { "$ref": "#/$defs/digest" },
+            "bindingDigest": { "$ref": "#/$defs/digest" },
+            "envelope": { "$ref": "host-capability-publication-v1.schema.json" }
+          }
+        }
+      ]
+    },
+    "effective": { "type": "object" },
+    "decision": {
+      "type": "object",
+      "required": ["status", "requestedBackend", "selectedBackend", "securityDowngrade", "trace", "blockers"],
+      "if": { "properties": { "status": { "const": "ADMITTED" } } },
+      "then": { "properties": { "requestedBackend": { "$ref": "#/$defs/backend" }, "selectedBackend": { "$ref": "#/$defs/backend" } } },
+      "else": { "properties": { "selectedBackend": { "type": "null" } } },
+      "properties": {
+        "status": { "enum": ["ADMITTED", "DENIED"] },
+        "requestedBackend": { "oneOf": [{ "$ref": "#/$defs/backend" }, { "type": "null" }] },
+        "selectedBackend": { "oneOf": [{ "$ref": "#/$defs/backend" }, { "type": "null" }] },
+        "securityDowngrade": { "const": false },
+        "trace": { "type": "array" },
+        "blockers": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "irDigest": { "$ref": "#/$defs/digest" }
+  },
+  "$defs": {
+    "backend": { "enum": ["native-process", "native-container", "wasm-component"] },
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+  }
+}

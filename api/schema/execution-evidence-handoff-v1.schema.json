@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sandbox.stackliner.dev/schema/execution-evidence-handoff-v1.json",
+  "title": "Sandbox Execution Evidence Handoff Bundle v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "purpose", "chain", "files"],
+  "properties": {
+    "schema": { "const": "sandbox.execution-evidence-handoff/v1" },
+    "purpose": { "const": "offline-verification-handoff" },
+    "chain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["length", "headReceiptDigest", "keyId"],
+      "properties": {
+        "length": { "type": "integer", "minimum": 1 },
+        "headReceiptDigest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+        "keyId": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+      }
+    },
+    "files": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "mediaType", "bytes", "sha256"],
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^(?:public|chain|receipts)/[A-Za-z0-9._-]+$"
+          },
+          "mediaType": { "enum": ["application/json", "application/x-pem-file"] },
+          "bytes": { "type": "integer", "minimum": 0 },
+          "sha256": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+        }
+      }
+    }
+  }
+}

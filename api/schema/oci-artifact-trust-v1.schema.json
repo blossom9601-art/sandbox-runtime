@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nulltechnology.local/sandbox/oci-artifact-trust-v1.schema.json",
+  "title": "Sandbox OCI artifact trust contracts v1",
+  "oneOf": [
+    { "$ref": "#/$defs/trustPolicy" },
+    { "$ref": "#/$defs/receipt" },
+    { "$ref": "#/$defs/decision" }
+  ],
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "identifier": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$" },
+    "timestamp": { "type": "string", "format": "date-time", "pattern": "Z$" },
+    "repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["registry", "repository"],
+      "properties": {
+        "registry": { "type": "string", "minLength": 1, "maxLength": 260 },
+        "repository": { "type": "string", "minLength": 1, "maxLength": 512 }
+      }
+    },
+    "key": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["issuer", "keyId", "algorithm", "publicKeyPem", "notBefore", "notAfter", "status"],
+      "properties": {
+        "issuer": { "$ref": "#/$defs/identifier" },
+        "keyId": { "$ref": "#/$defs/identifier" },
+        "algorithm": { "const": "Ed25519" },
+        "publicKeyPem": { "type": "string", "pattern": "^-----BEGIN PUBLIC KEY-----" },
+        "notBefore": { "$ref": "#/$defs/timestamp" },
+        "notAfter": { "$ref": "#/$defs/timestamp" },
+        "status": { "const": "active" }
+      }
+    },
+    "requiredReferrer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "artifactTypes", "minimum", "maximum"],
+      "properties": {
+        "kind": { "enum": ["signature", "sbom", "provenance"] },
+        "artifactTypes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 3, "maxLength": 255 }
+        },
+        "minimum": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "maximum": { "type": "integer", "minimum": 1, "maximum": 8 }
+      }
+    },
+    "revocations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["keyIds", "digests"],
+      "properties": {
+        "keyIds": { "type": "array", "maxItems": 64, "uniqueItems": true, "items": { "$ref": "#/$defs/identifier" } },
+        "digests": { "type": "array", "maxItems": 1024, "uniqueItems": true, "items": { "$ref": "#/$defs/digest" } }
+      }
+    },
+    "trustPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "policyId", "product", "audience", "maxReceiptAgeSeconds", "clockSkewSeconds", "minimumSequence", "allowedRepositories", "requiredReferrers", "keys", "revocations"],
+      "properties": {
+        "schema": { "const": "sandbox.oci-artifact-trust-policy/v1" },
+        "policyId": { "$ref": "#/$defs/identifier" },
+        "product": { "const": "Sandbox" },
+        "audience": { "const": "sandbox.oci-artifact-trust" },
+        "maxReceiptAgeSeconds": { "type": "integer", "minimum": 60, "maximum": 604800 },
+        "clockSkewSeconds": { "type": "integer", "minimum": 0, "maximum": 120 },
+        "minimumSequence": { "type": "integer", "minimum": 1 },
+        "allowedRepositories": { "type": "array", "minItems": 1, "maxItems": 64, "uniqueItems": true, "items": { "$ref": "#/$defs/repository" } },
+        "requiredReferrers": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "$ref": "#/$defs/requiredReferrer" } },
+        "keys": { "type": "array", "minItems": 1, "maxItems": 16, "items": { "$ref": "#/$defs/key" } },
+        "revocations": { "$ref": "#/$defs/revocations" }
+      }
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reference", "digest", "size", "mediaType"],
+      "properties": {
+        "reference": { "type": "string", "pattern": "@sha256:[a-f0-9]{64}$", "maxLength": 2048 },
+        "digest": { "$ref": "#/$defs/digest" },
+        "size": { "type": "integer", "minimum": 1 },
+        "mediaType": { "type": "string", "minLength": 3, "maxLength": 255 }
+      }
+    },
+    "referrer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "digest", "size", "mediaType", "artifactType", "subjectDigest"],
+      "properties": {
+        "kind": { "enum": ["signature", "sbom", "provenance"] },
+        "digest": { "$ref": "#/$defs/digest" },
+        "size": { "type": "integer", "minimum": 1 },
+        "mediaType": { "type": "string", "minLength": 3, "maxLength": 255 },
+        "artifactType": { "type": "string", "minLength": 3, "maxLength": 255 },
+        "subjectDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "statement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["receiptId", "sequence", "issuer", "keyId", "issuedAt", "expiresAt", "audience", "referrersApi", "complete", "subject", "referrers"],
+      "properties": {
+        "receiptId": { "$ref": "#/$defs/identifier" },
+        "sequence": { "type": "integer", "minimum": 1 },
+        "issuer": { "$ref": "#/$defs/identifier" },
+        "keyId": { "$ref": "#/$defs/identifier" },
+        "issuedAt": { "$ref": "#/$defs/timestamp" },
+        "expiresAt": { "$ref": "#/$defs/timestamp" },
+        "audience": { "const": "sandbox.oci-artifact-trust" },
+        "referrersApi": { "const": "oci-distribution-spec-v1.1" },
+        "complete": { "const": true },
+        "subject": { "$ref": "#/$defs/subject" },
+        "referrers": { "type": "array", "minItems": 3, "maxItems": 64, "items": { "$ref": "#/$defs/referrer" } }
+      }
+    },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "keyId", "value"],
+      "properties": {
+        "algorithm": { "const": "Ed25519" },
+        "keyId": { "$ref": "#/$defs/identifier" },
+        "value": { "type": "string", "pattern": "^[A-Za-z0-9_-]{86}$" }
+      }
+    },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "statement", "signature"],
+      "properties": {
+        "schema": { "const": "sandbox.oci-referrer-trust-receipt/v1" },
+        "statement": { "$ref": "#/$defs/statement" },
+        "signature": { "$ref": "#/$defs/signature" }
+      }
+    },
+    "decisionSubject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reference", "digest", "size", "mediaType"],
+      "properties": {
+        "reference": { "type": "string" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "size": { "type": "integer", "minimum": 1 },
+        "mediaType": { "type": "string" }
+      }
+    },
+    "verifiedSigner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["issuer", "keyId", "policyId", "policyDigest"],
+      "properties": {
+        "issuer": { "$ref": "#/$defs/identifier" },
+        "keyId": { "$ref": "#/$defs/identifier" },
+        "policyId": { "$ref": "#/$defs/identifier" },
+        "policyDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "status", "promotion", "admission", "securityDowngrade", "subject", "verifiedSigner", "verifiedReferrers", "receiptDigest", "blockers"],
+      "properties": {
+        "schema": { "const": "sandbox.verified-oci-artifact-trust/v1" },
+        "status": { "const": "VERIFIED" },
+        "promotion": { "const": "NO_GO" },
+        "admission": { "const": false },
+        "securityDowngrade": { "const": false },
+        "subject": { "$ref": "#/$defs/decisionSubject" },
+        "verifiedSigner": { "$ref": "#/$defs/verifiedSigner" },
+        "verifiedReferrers": { "type": "array", "minItems": 3, "maxItems": 64, "items": { "$ref": "#/$defs/referrer" } },
+        "receiptDigest": { "$ref": "#/$defs/digest" },
+        "blockers": {
+          "type": "array",
+          "prefixItems": [
+            { "const": "OCI_GRAPH_VERIFICATION_REQUIRED" },
+            { "const": "WORKLOAD_ADMISSION_REQUIRED" },
+            { "const": "SUPPORTED_HOST_ACCEPTANCE_REQUIRED" }
+          ],
+          "minItems": 3,
+          "maxItems": 3
+        }
+      }
+    }
+  }
+}

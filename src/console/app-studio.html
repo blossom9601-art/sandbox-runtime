@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en-US" data-theme="light" data-product="sandbox">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>App Studio</title>
+  <link rel="icon" href="./assets/sandbox-mark.png" type="image/png" id="product-favicon">
+  <link rel="stylesheet" href="./app-studio.css">
+  <link rel="stylesheet" href="./runtime-studio.css?v=20261001-1">
+  <script src="./app-studio.js" defer></script>
+  <link rel="stylesheet" href="./app-studio-footer.css?v=20261019-1">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+  <div class="studio-shell">
+    <aside class="sidebar" id="navigation">
+      <a class="brand" href="#home"><img id="product-mark" src="./assets/sandbox-mark.png" alt=""><span><strong id="product-name">App Studio</strong><small data-i18n="studio">APP STUDIO</small></span></a>
+      <nav aria-label="Primary navigation" data-i18n-aria="navigation">
+        <a href="#home" data-nav="home"><img src="./assets/icons/dashboard.svg" alt=""><span data-i18n="home">Home</span></a>
+        <a href="#apps" data-nav="apps"><img src="./assets/icons/grid.svg" alt=""><span data-i18n="apps">My apps</span></a>
+        <a href="#targets" data-nav="targets"><img src="./assets/icons/service.svg" alt=""><span data-i18n="targets">Computers</span></a>
+      </nav>
+      <div class="sidebar-bottom"><a href="./" class="expert-link"><img src="./assets/icons/policy.svg" alt=""><span data-i18n="expertConsole">Expert console</span></a><p data-i18n="localFirst">Your apps. Your computer.</p></div>
+    </aside>
+    <div class="workspace">
+      <header class="scope-bar">
+        <button id="navigation-toggle" class="icon-button" aria-controls="navigation" aria-expanded="false" data-i18n-aria="menu"><img src="./assets/icons/menu.svg" alt=""></button>
+        <div class="scope"><span class="eyebrow" data-i18n="workspace">WORKSPACE</span><strong id="scope-name" data-i18n="thisComputer">This computer</strong></div>
+        <div class="toolbar">
+          <span class="connection" id="connection" role="status" data-i18n="checking">Checking</span>
+          <label class="language-label"><span class="sr-only" data-i18n="language">Language</span><select id="language"><option value="en-US">English</option><option value="ko-KR">한국어</option><option value="ja-JP">日本語</option><option value="zh-CN">简体中文</option><option value="fr-FR">Français</option><option value="de-DE">Deutsch</option><option value="es-ES">Español</option></select></label>
+          <button id="theme-toggle" class="quiet" data-i18n="darkMode">Dark appearance</button>
+          <div class="profile" id="profile"><img id="profile-portrait" src="./assets/profile/free-icon-bussiness-man.svg" alt=""><span id="profile-name" class="sr-only"></span></div>
+        </div>
+      </header>
+      <main id="main" tabindex="-1" aria-busy="true"></main>
+      <div id="announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+    </div>
+  </div>
+  <dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-description">
+    <form method="dialog"><h2 id="delete-title" data-i18n="deleteApp">Delete this app?</h2><p id="delete-description" data-i18n="deleteHelp">This removes the app. Stored files are not deleted by this action.</p><p class="delete-name" id="delete-name"></p><div class="dialog-actions"><button value="cancel" class="secondary" data-i18n="cancel">Cancel</button><button id="delete-confirm" value="delete" class="danger" data-i18n="delete">Delete app</button></div></form>
+  </dialog>
+</body>
+</html>

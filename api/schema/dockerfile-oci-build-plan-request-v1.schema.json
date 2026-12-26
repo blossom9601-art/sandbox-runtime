@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://null.technology/sandbox/schema/dockerfile-oci-build-plan-request-v1.schema.json",
+  "title": "Sandbox Dockerfile OCI external builder plan request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "builder", "output", "receipt"],
+  "properties": {
+    "schema": { "const": "sandbox.dockerfile-oci-build-plan-request/v1" },
+    "builder": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "network", "reproducible", "capabilities"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "version": { "$ref": "#/$defs/semver" },
+        "network": { "const": "disabled" },
+        "reproducible": { "const": true },
+        "capabilities": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "build-arguments-sha256-v1",
+              "context-sha256-manifest-v1",
+              "network-disabled",
+              "oci-layout-v1",
+              "reproducible-output",
+              "signed-receipt-v1"
+            ]
+          }
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ociLayoutPath", "repository", "platform"],
+      "properties": {
+        "ociLayoutPath": { "type": "string", "minLength": 3, "maxLength": 4096 },
+        "repository": { "type": "string", "pattern": "^(?!.*://)(?!.*[\\s@])[A-Za-z0-9][A-Za-z0-9._/:+-]{0,1900}$" },
+        "platform": { "$ref": "#/$defs/platform" }
+      }
+    },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["issuer", "keyId", "algorithm", "maxValiditySeconds"],
+      "properties": {
+        "issuer": { "$ref": "#/$defs/id" },
+        "keyId": { "$ref": "#/$defs/id" },
+        "algorithm": { "const": "Ed25519" },
+        "maxValiditySeconds": { "type": "integer", "minimum": 60, "maximum": 86400 }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$" },
+    "semver": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(?:[-+][0-9A-Za-z.-]+)?$" },
+    "platform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["os", "architecture"],
+      "properties": {
+        "os": { "const": "linux" },
+        "architecture": { "enum": ["amd64", "arm64"] }
+      }
+    }
+  }
+}

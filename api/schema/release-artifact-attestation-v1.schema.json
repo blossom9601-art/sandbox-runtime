@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://null.technology/sandbox/schema/release-artifact-attestation-v1.schema.json",
+  "title": "Sandbox signed release artifact attestation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "attestation", "signature"],
+  "properties": {
+    "schema": { "const": "sandbox.release-artifact-attestation/v1" },
+    "attestation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["attestationId", "sequence", "issuer", "keyId", "issuedAt", "audience", "kind", "candidateDigest", "subjectDigest"],
+      "properties": {
+        "attestationId": { "$ref": "#/$defs/id" }, "sequence": { "type": "integer", "minimum": 1 },
+        "issuer": { "$ref": "#/$defs/id" }, "keyId": { "$ref": "#/$defs/id" },
+        "issuedAt": { "type": "string", "format": "date-time" }, "audience": { "const": "sandbox.release-artifact" },
+        "kind": { "enum": ["package", "sbom", "provenance"] }, "candidateDigest": { "$ref": "#/$defs/digest" }, "subjectDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "signature": { "$ref": "#/$defs/signature" }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$" },
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "signature": { "type": "object", "additionalProperties": false, "required": ["algorithm", "keyId", "value"], "properties": { "algorithm": { "const": "Ed25519" }, "keyId": { "$ref": "#/$defs/id" }, "value": { "type": "string", "pattern": "^[A-Za-z0-9_-]{80,128}$" } } }
+  }
+}

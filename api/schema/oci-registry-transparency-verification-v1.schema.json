@@ -1,0 +1,262 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nulltechnology.local/sandbox/oci-registry-transparency-verification-v1.schema.json",
+  "title": "Sandbox offline OCI registry graph and transparency verification contracts v1",
+  "oneOf": [
+    { "$ref": "#/$defs/policy" },
+    { "$ref": "#/$defs/evidence" },
+    { "$ref": "#/$defs/decision" }
+  ],
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "timestamp": { "type": "string", "format": "date-time", "pattern": "Z$" },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reference", "digest", "size", "mediaType"],
+      "properties": {
+        "reference": { "type": "string", "minLength": 1, "maxLength": 2048 },
+        "digest": { "$ref": "#/$defs/digest" },
+        "size": { "type": "integer", "minimum": 1 },
+        "mediaType": { "type": "string", "minLength": 3, "maxLength": 255 }
+      }
+    },
+    "repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["registry", "repository"],
+      "properties": {
+        "registry": { "type": "string", "minLength": 3, "maxLength": 260 },
+        "repository": { "type": "string", "minLength": 1, "maxLength": 1024 }
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["authorityId", "keyId", "kind", "algorithm", "publicKeyPem", "notBefore", "notAfter", "status"],
+      "properties": {
+        "authorityId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "keyId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "kind": { "enum": ["sigstore-rekor-v0.3-subset", "notation-rfc3161-v1-subset"] },
+        "algorithm": { "const": "Ed25519" },
+        "publicKeyPem": { "type": "string", "minLength": 64, "maxLength": 4096 },
+        "notBefore": { "$ref": "#/$defs/timestamp" },
+        "notAfter": { "$ref": "#/$defs/timestamp" },
+        "status": { "const": "active" }
+      }
+    },
+    "revocations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["keyIds", "evidenceIds", "digests"],
+      "properties": {
+        "keyIds": { "type": "array", "maxItems": 128, "items": { "type": "string", "minLength": 3, "maxLength": 128 }, "uniqueItems": true },
+        "evidenceIds": { "type": "array", "maxItems": 128, "items": { "type": "string", "minLength": 3, "maxLength": 128 }, "uniqueItems": true },
+        "digests": { "type": "array", "maxItems": 128, "items": { "$ref": "#/$defs/digest" }, "uniqueItems": true }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "policyId", "product", "audience", "maxEvidenceAgeSeconds", "clockSkewSeconds", "minimumSequence", "allowedRepositories", "authorities", "revocations"],
+      "properties": {
+        "schema": { "const": "sandbox.oci-registry-transparency-policy/v1" },
+        "policyId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "product": { "const": "Sandbox" },
+        "audience": { "const": "sandbox.oci-registry-transparency" },
+        "maxEvidenceAgeSeconds": { "type": "integer", "minimum": 60, "maximum": 604800 },
+        "clockSkewSeconds": { "type": "integer", "minimum": 0, "maximum": 300 },
+        "minimumSequence": { "type": "integer", "minimum": 1 },
+        "allowedRepositories": { "type": "array", "minItems": 1, "maxItems": 32, "items": { "$ref": "#/$defs/repository" }, "uniqueItems": true },
+        "authorities": { "type": "array", "minItems": 1, "maxItems": 16, "items": { "$ref": "#/$defs/authority" } },
+        "revocations": { "$ref": "#/$defs/revocations" }
+      }
+    },
+    "referrer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "digest", "size", "mediaType", "artifactType", "subjectDigest"],
+      "properties": {
+        "kind": { "enum": ["signature", "sbom", "provenance"] },
+        "digest": { "$ref": "#/$defs/digest" },
+        "size": { "type": "integer", "minimum": 1 },
+        "mediaType": { "type": "string", "minLength": 3, "maxLength": 255 },
+        "artifactType": { "type": "string", "minLength": 3, "maxLength": 255 },
+        "subjectDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "registryGraph": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["api", "registry", "repository", "observedAt", "subject", "referrers", "graphDigest"],
+      "properties": {
+        "api": { "const": "oci-distribution-spec-v1.1" },
+        "registry": { "type": "string", "minLength": 3, "maxLength": 260 },
+        "repository": { "type": "string", "minLength": 1, "maxLength": 1024 },
+        "observedAt": { "$ref": "#/$defs/timestamp" },
+        "subject": { "$ref": "#/$defs/subject" },
+        "referrers": { "type": "array", "minItems": 3, "maxItems": 64, "items": { "$ref": "#/$defs/referrer" } },
+        "graphDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidateVersion", "candidateDigest", "subject", "registryGraphDigest", "receiptDigest", "payloadSetDigest", "payloadDecisionDigest"],
+      "properties": {
+        "candidateVersion": { "type": "string", "minLength": 5, "maxLength": 128 },
+        "candidateDigest": { "$ref": "#/$defs/digest" },
+        "subject": { "$ref": "#/$defs/subject" },
+        "registryGraphDigest": { "$ref": "#/$defs/digest" },
+        "receiptDigest": { "$ref": "#/$defs/digest" },
+        "payloadSetDigest": { "$ref": "#/$defs/digest" },
+        "payloadDecisionDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "checkpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["origin", "treeSize", "rootHash"],
+      "properties": {
+        "origin": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "treeSize": { "type": "integer", "minimum": 1 },
+        "rootHash": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "sigstoreProof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["format", "logIndex", "integratedTime", "bindingDigest", "leafHash", "checkpoint", "inclusionHashes", "signedEntryTimestamp"],
+      "properties": {
+        "format": { "const": "sigstore-rekor-bundle/v0.3-subset" },
+        "logIndex": { "type": "integer", "minimum": 0 },
+        "integratedTime": { "$ref": "#/$defs/timestamp" },
+        "bindingDigest": { "$ref": "#/$defs/digest" },
+        "leafHash": { "$ref": "#/$defs/digest" },
+        "checkpoint": { "$ref": "#/$defs/checkpoint" },
+        "inclusionHashes": { "type": "array", "maxItems": 64, "items": { "type": "string", "pattern": "^[a-f0-9]{64}$" } },
+        "signedEntryTimestamp": { "type": "string", "pattern": "^[A-Za-z0-9_-]{86}$" }
+      }
+    },
+    "notationProof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["format", "serialNumber", "genTime", "bindingDigest", "messageImprint", "timestampSignature"],
+      "properties": {
+        "format": { "const": "notation-timestamp/v1-subset" },
+        "serialNumber": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "genTime": { "$ref": "#/$defs/timestamp" },
+        "bindingDigest": { "$ref": "#/$defs/digest" },
+        "messageImprint": { "$ref": "#/$defs/digest" },
+        "timestampSignature": { "type": "string", "pattern": "^[A-Za-z0-9_-]{86}$" }
+      }
+    },
+    "statement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evidenceId", "sequence", "authorityId", "keyId", "kind", "issuedAt", "expiresAt", "audience", "binding", "registryGraph", "proof"],
+      "properties": {
+        "evidenceId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "sequence": { "type": "integer", "minimum": 1 },
+        "authorityId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "keyId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "kind": { "enum": ["sigstore-rekor-v0.3-subset", "notation-rfc3161-v1-subset"] },
+        "issuedAt": { "$ref": "#/$defs/timestamp" },
+        "expiresAt": { "$ref": "#/$defs/timestamp" },
+        "audience": { "const": "sandbox.oci-registry-transparency" },
+        "binding": { "$ref": "#/$defs/binding" },
+        "registryGraph": { "$ref": "#/$defs/registryGraph" },
+        "proof": { "oneOf": [{ "$ref": "#/$defs/sigstoreProof" }, { "$ref": "#/$defs/notationProof" }] }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "statement"],
+      "properties": {
+        "schema": { "const": "sandbox.oci-registry-transparency-evidence/v1" },
+        "statement": { "$ref": "#/$defs/statement" }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "digest"],
+      "properties": {
+        "version": { "type": "string", "minLength": 5, "maxLength": 128 },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "verifiedAuthority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["authorityId", "keyId", "kind", "policyId", "policyDigest"],
+      "properties": {
+        "authorityId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "keyId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "kind": { "enum": ["sigstore-rekor-v0.3-subset", "notation-rfc3161-v1-subset"] },
+        "policyId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "policyDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "verifiedPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "format", "descriptorDigest", "payloadDigest", "payloadSize"],
+      "properties": {
+        "kind": { "enum": ["signature", "sbom", "provenance"] },
+        "format": { "type": "string", "minLength": 3, "maxLength": 512 },
+        "descriptorDigest": { "$ref": "#/$defs/digest" },
+        "payloadDigest": { "$ref": "#/$defs/digest" },
+        "payloadSize": { "type": "integer", "minimum": 1, "maximum": 4194304 }
+      }
+    },
+    "verifiedProof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["format", "issuedAt", "expiresAt", "sequence"],
+      "properties": {
+        "format": { "enum": ["sigstore-rekor-bundle/v0.3-subset", "notation-timestamp/v1-subset"] },
+        "issuedAt": { "$ref": "#/$defs/timestamp" },
+        "expiresAt": { "$ref": "#/$defs/timestamp" },
+        "sequence": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "status", "promotion", "admission", "externalRegistryContact", "securityDowngrade", "candidate", "subject", "receiptDigest", "payloadSetDigest", "payloadDecisionDigest", "registryGraphDigest", "evidenceDigest", "verifiedAuthority", "verifiedReferrers", "verifiedPayloads", "proof", "blockers"],
+      "properties": {
+        "schema": { "const": "sandbox.verified-oci-registry-transparency/v1" },
+        "status": { "const": "SOURCE_VERIFIED_NO_GO" },
+        "promotion": { "const": "NO_GO" },
+        "admission": { "const": false },
+        "externalRegistryContact": { "const": false },
+        "securityDowngrade": { "const": false },
+        "candidate": { "$ref": "#/$defs/candidate" },
+        "subject": { "$ref": "#/$defs/subject" },
+        "receiptDigest": { "$ref": "#/$defs/digest" },
+        "payloadSetDigest": { "$ref": "#/$defs/digest" },
+        "payloadDecisionDigest": { "$ref": "#/$defs/digest" },
+        "registryGraphDigest": { "$ref": "#/$defs/digest" },
+        "evidenceDigest": { "$ref": "#/$defs/digest" },
+        "verifiedAuthority": { "$ref": "#/$defs/verifiedAuthority" },
+        "verifiedReferrers": { "type": "array", "minItems": 3, "maxItems": 64, "items": { "$ref": "#/$defs/referrer" } },
+        "verifiedPayloads": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "$ref": "#/$defs/verifiedPayload" } },
+        "proof": { "$ref": "#/$defs/verifiedProof" },
+        "blockers": {
+          "type": "array",
+          "prefixItems": [
+            { "const": "REAL_REGISTRY_ENUMERATION_REQUIRED" },
+            { "const": "PRODUCTION_SIGNER_CUSTODY_RECEIPT_REQUIRED" },
+            { "const": "OWNER_OPERATED_RECEIPT_REQUIRED" },
+            { "const": "WORKLOAD_ADMISSION_REQUIRED" },
+            { "const": "SUPPORTED_HOST_ACCEPTANCE_REQUIRED" }
+          ],
+          "minItems": 5,
+          "maxItems": 5
+        }
+      }
+    }
+  }
+}

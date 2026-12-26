@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "brand": {
+    "id": "sandbox-workspace",
+    "name": "Sandbox Workspace",
+    "designLanguage": "Precision Workspace",
+    "accent": "#6366F1"
+  },
+  "products": [
+    { "id": "aurora-vdi", "name": "Aurora VDI", "shortName": "Aurora", "icon": "A.svg", "accent": "#6366F1", "statusEndpoint": "/health/ready", "environment": "Production", "helpRoute": "/AuroraVDI/", "permissions": ["AURORA_ACCESS"], "navigation": ["dashboard", "desktops", "sessions", "pools", "images", "gateway", "settings"] },
+    { "id": "calyx-systems", "name": "Calyx Systems", "shortName": "Calyx", "icon": "C.svg", "accent": "#2878FF", "statusEndpoint": "/health/ready", "environment": "Production", "helpRoute": "/CalyxSystems/", "permissions": ["CALYX_ACCESS"], "navigation": ["dashboard", "inventory", "services", "topology", "rack", "maintenance", "settings"] },
+    { "id": "dehlia-fabric", "name": "Dehlia Fabric", "shortName": "Dehlia", "icon": "D.svg", "accent": "#0891B2", "statusEndpoint": "/health/ready", "environment": "Production", "helpRoute": "/DehliaFabric/", "permissions": ["DEHLIA_ACCESS"], "navigation": ["dashboard", "users", "organizations", "roles", "policies", "approvals", "audit", "settings"] },
+    { "id": "fidelia-access", "name": "Fidelia Access", "shortName": "Fidelia", "icon": "F.svg", "accent": "#6366F1", "statusEndpoint": "/health/ready", "environment": "Production", "helpRoute": "/FideliaAccess/", "permissions": ["FIDELIA_ACCESS"], "navigation": ["dashboard", "requests", "approvals", "sessions", "terminal", "vault", "audit", "settings"] },
+    { "id": "virelia-security", "name": "Virelia Security", "shortName": "Virelia", "icon": "V.svg", "accent": "#059669", "statusEndpoint": "/health/ready", "environment": "Production", "helpRoute": "/VireliaSecurity/", "permissions": ["VIRELIA_ACCESS"], "navigation": ["dashboard", "events", "vulnerabilities", "findings", "incidents", "responses", "audit", "settings"] },
+    { "id": "lumetria-observability", "name": "Lumetria Observability", "shortName": "Lumetria", "icon": "L.svg", "accent": "#D97706", "statusEndpoint": "/health/ready", "environment": "Production", "helpRoute": "/LumetriaObservability/", "permissions": ["LUMETRIA_ACCESS"], "navigation": ["dashboard", "services", "metrics", "traces", "logs", "alerts", "topology", "settings"] },
+    { "id": "elowen-endpoint", "name": "Elowen Endpoint", "shortName": "Elowen", "icon": "E.svg", "accent": "#0F766E", "statusEndpoint": "/health/ready", "environment": "Production", "helpRoute": "/ElowenEndpoint/", "permissions": ["ELOWEN_ACCESS"], "navigation": ["dashboard", "devices", "users", "policies", "software", "dlp", "audit", "settings"] },
+    { "id": "blossom-chat", "name": "Blossom Chat", "shortName": "Blossom", "icon": "B.svg", "accent": "#DB2777", "statusEndpoint": "/health/ready", "environment": "Production", "helpRoute": "/BlossomChat/", "permissions": ["BLOSSOM_ACCESS"], "navigation": ["dashboard", "users", "rooms", "projects", "tickets", "compliance", "audit", "settings"], "migrationPolicy": "minimal-admin-shell-only" },
+    { "id": "stackliner", "name": "Stackliner", "shortName": "Stackliner", "icon": "S.svg", "accent": "#0E7490", "statusEndpoint": "/health/ready", "environment": "Production", "helpRoute": "/Stackliner/", "permissions": ["STACKLINER_ACCESS"], "navigation": ["dashboard", "commands", "workloads", "wasm", "gateways", "fleet", "security", "settings"] },
+    { "id": "sandbox-runtime", "name": "Sandbox Runtime", "shortName": "Sandbox", "icon": "S.svg", "accent": "#6366F1", "statusEndpoint": "/health/ready", "environment": "Production", "helpRoute": "/Sandbox/", "permissions": ["SANDBOX_ACCESS"], "navigation": ["dashboard", "runtimes", "artifacts", "oci", "wasm", "settings"] }
+  ]
+}

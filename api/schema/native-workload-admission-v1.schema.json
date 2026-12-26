@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nulltechnology.io/sandbox/native-workload-admission-v1.schema.json",
+  "title": "Sandbox Native Workload Admission v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "nonce", "irDigest", "workloadIr"],
+  "properties": {
+    "schema": { "const": "sandbox.native.workload-admission/v1" },
+    "nonce": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{15,127}$" },
+    "irDigest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "workloadIr": { "$ref": "workload-ir-v1alpha1.schema.json" }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://null.technology/sandbox/schema/supported-host-acceptance-observation-v1.schema.json",
+  "title": "Unsigned Sandbox supported-host acceptance observation",
+  "description": "An operator runner output. It is not promotion evidence until transformed into an owner-signed receipt and finalized.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "campaignId", "planDigest", "backend", "candidate", "bindings", "plannedHost", "observedHost", "startedAt", "finishedAt", "status", "promotion", "checks", "artifacts"],
+  "properties": {
+    "schema": { "const": "sandbox.supported-host-acceptance-observation/v1" },
+    "campaignId": { "type": "string" },
+    "planDigest": { "type": "string" },
+    "backend": { "enum": ["linux-crun", "windows-hcs"] },
+    "candidate": { "type": "object" },
+    "bindings": { "type": "object" },
+    "plannedHost": { "type": "object" },
+    "observedHost": { "type": "object" },
+    "startedAt": { "type": "string" },
+    "finishedAt": { "type": "string" },
+    "status": { "enum": ["NOT_RUN", "PASSED", "FAILED"] },
+    "promotion": { "const": "NO_GO" },
+    "checks": { "type": "array" },
+    "artifacts": { "type": "array" }
+  }
+}

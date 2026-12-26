@@ -1,0 +1,257 @@
+{
+  "schema_version": 2,
+  "downloaded_at": "2026-09-20",
+  "provider": "Flaticon",
+  "license": "Flaticon License",
+  "functional_icon_policy": {
+    "collection": "UIcons Interface Icons",
+    "style": "Regular Rounded",
+    "source": "https://www.flaticon.com/uicons/interface-icons",
+    "runtime": "local SVG only",
+    "remote_cdn": false,
+    "icon_font": false
+  },
+  "packs": {
+    "uicons-3.3.1-regular-rounded": {
+      "name": "Flaticon UIcons",
+      "style": "Regular Rounded",
+      "author": "Freepik Company",
+      "source": "https://www.flaticon.com/uicons/interface-icons",
+      "package": "https://registry.npmjs.org/@flaticon/flaticon-uicons/-/flaticon-uicons-3.3.1.tgz",
+      "license": "https://www.flaticon.com/uicons/get-started#license-summary",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "archive_sha256": "2C7B6E3725241D3F00AD6345E6EED66B5B3625FF201FBB5BD14ACBC057ACC05F",
+      "transformation": "Original glyph outlines exported unchanged to standalone SVG; font is not shipped or loaded at runtime"
+    }
+  },
+  "icons": {
+    "alert": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-triangle-warning",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "c643f905eb0d043bbc1080928467d03c74dd9ebd74659368f6456921bd427683"
+    },
+    "approval": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-badge-check",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "d97e0f2c8063787417b6779560c01640f91da227534871d5cf2733807ecd985f"
+    },
+    "arrow": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-angle-right",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "ad62320fde146352f303b267ca52cf502f145e940f28af903028ae883a606747"
+    },
+    "audit": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-list",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "8bb1c48876a636b09b9a33e8ca1007f4d79b4026ee037d65219763841e8fc311"
+    },
+    "bell": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-bell",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "fc827c1c311b0e5eb96d52ee87d5b03a5ff5daebf7f06d82692746abaa2ec380"
+    },
+    "brand": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-cube",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "8a6069a4384251d3cdacb7a43ea77d5903229ca67dc891e07155df73219cd7fe"
+    },
+    "briefcase": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-briefcase",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "50b009d5f65d0a341b12049655fc5d272fcc2ddafcdb0330f9f17300a74b2a71"
+    },
+    "check": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-check",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "5f8b07a1b3d80b871b69f309beee4e890b1859f841f4bd2d1b641c7ab6ccb1db"
+    },
+    "checklist": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-list-check",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "83957bf621bd3af08958fb5c3e067c1cb5113bbfe9a36aa3e892a76f6dffa0aa"
+    },
+    "chevron": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-angle-small-down",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "7c80c825e32210556f9f1844dac007e4f998347023b0faa37e330af9a4371b4f"
+    },
+    "close": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-cross-small",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "5e75c3582bf5611978f09be26b67a04dc5ac3ea64313915fdeccb76a2b93edc6"
+    },
+    "dashboard": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-home",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "a84804d7c17aeb750db4fdbcf1e71b8a5ed0b4287d61d5a6bf1f7a24ef4fde68"
+    },
+    "download": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-download",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "c6c9f48b1ff39e3ee76c376c50a8de1c123e0b28ea8dfd4b4555a1308f05d51d"
+    },
+    "edit": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-pencil",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "cbb0805d4545f0880361696c513c4f073b427acd528f50684cb504adeacdaeec"
+    },
+    "eye": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-eye",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "b7a27d3961a68d1610ffaafaae43669f3156cf02bc302e3abab02466dbc2209b"
+    },
+    "file": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-document",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "68c72eb675e2935e2298a8d8877fa5fde44c3ce146b0f9f65123b04df6e08b1f"
+    },
+    "filter": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-filter",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "6c33ab77a597bee8fa7ae2a42a8496bf488656b9e5a3c98f8883d016df893898"
+    },
+    "grid": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-apps",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "ef9bc21579c9df17494c82e20d04a7a1cfd3a8e029f234cdb5f1af0922cc977b"
+    },
+    "health": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-pulse",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "2fafce82a616e518fa4e9191b174b66e5d7d2448973062a347c727f99ad24b0a"
+    },
+    "key": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-key",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "3571d6149d352e30711a62913aa54647e0aff5fb4ba9e2040d3126f778f93ca0"
+    },
+    "link": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-link",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "c60cb5989e6f5c7586e5654e3d63b58cba6ed69588428aff9c47b6c44adcc91f"
+    },
+    "logout": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-sign-out-alt",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "3b233884f38cb063956a725400dcc9a95f2c0ddb611d24f45e8624e0770c9d91"
+    },
+    "menu": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-menu-burger",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "610c34d52276792b66d180175ccc4738a76c07b67502e9724d8b4cb06e6e1f46"
+    },
+    "message": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-comment",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "2680e50d9cfa2d90baed8272e21b8d2bd4e6bdc49837b23d42aec7c5ed1a0d71"
+    },
+    "organization": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-sitemap",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "f28c92a2c75f5c44c9fbad8f5804a2706baa1638e04e471970172d9bd9cd1c86"
+    },
+    "plus": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-plus",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "228023acebcc60595217e1922df1fc6a1308e65cc9c9d2a9ccdb9db053397c45"
+    },
+    "policy": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-settings-sliders",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "d943ed57833366184653e13e4d6dbad7296b3e1bf4aeab545f15f350bad145d2"
+    },
+    "project": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-folder",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "9a4b4155c3b545e1a735019baccf7f2a7cdd990129823acb33c652834586a2af"
+    },
+    "refresh": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-refresh",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "68d1c6b968552586053c0fa772d55e5e221ab2659d732308fbcc9587f5d06037"
+    },
+    "search": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-search",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "91f2cf2a87e6e0f18d2c44836e6d4d5bd511acdeac4cc49673bfd3bf27bdac66"
+    },
+    "service": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-computer",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "0667fa5a9943e888965a8a89eb3e9cfd2582678cdc7f901d476456510369017c"
+    },
+    "shield": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-shield-check",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "9b7e3c4fb8dfcff09efd3cca76bb0ae7e4f15ef5a7925472884f139e24c34002"
+    },
+    "sort": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-bars-sort",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "e19c6f812dad06beeab779f876c67ccc23ff742119eaa7707de2ae2a266d2a70"
+    },
+    "ticket": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-ticket",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "875e721bfe6273c526ef1e13533e555238830c8697809d8eadaa89020d2283f1"
+    },
+    "trash": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-trash",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "62678f533bc85ff50a6b9fefdf945942650346bee84f62e31a22a38420117653"
+    },
+    "upload": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-upload",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "b481d409154f94ec04eb9e9ce149f613d867b3805ee03023c48ad31cf2483c59"
+    },
+    "users": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-users",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "87515a67abc6f26a9b2ffcfc1397e522dfb186e1c4eb69bde2aa41d694b412f3"
+    },
+    "sidebar": {
+      "pack": "uicons-3.3.1-regular-rounded",
+      "class": "fi-rr-sidebar",
+      "source_file": "css/uicons-regular-rounded-KDJ23353.woff",
+      "sha256": "bf89edf5e2e2ecac018cdbc54f7957c1125c7387cb0cbe4ba4b0b440a33e494a"
+    }
+  }
+}

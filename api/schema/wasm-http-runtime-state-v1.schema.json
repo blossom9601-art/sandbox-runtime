@@ -1,0 +1,296 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sandbox.stackliner.dev/schema/wasm-http-runtime-state-v1.json",
+  "title": "Sandbox durable WebAssembly HTTP Function runtime state",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "revision",
+    "updatedAt",
+    "functions",
+    "deletedFunctions",
+    "pools",
+    "invocations",
+    "requestIndex",
+    "idempotencyIndex"
+  ],
+  "properties": {
+    "schema": { "const": "sandbox.wasm.http-runtime-state/v1" },
+    "revision": { "type": "integer", "minimum": 0 },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "functions": {
+      "type": "array",
+      "maxItems": 256,
+      "items": { "$ref": "#/$defs/functionRecord" }
+    },
+    "deletedFunctions": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": { "$ref": "#/$defs/functionTombstone" }
+    },
+    "pools": {
+      "type": "array",
+      "maxItems": 256,
+      "items": { "$ref": "#/$defs/pool" }
+    },
+    "invocations": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": { "$ref": "#/$defs/invocation" }
+    },
+    "requestIndex": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": { "$ref": "#/$defs/requestIndex" }
+    },
+    "idempotencyIndex": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": { "$ref": "#/$defs/idempotencyIndex" }
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9._:-]{0,126}[A-Za-z0-9])?$"
+    },
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "headers": {
+      "type": "object",
+      "maxProperties": 64,
+      "propertyNames": {
+        "minLength": 1,
+        "maxLength": 128,
+        "pattern": "^[!#$%&'*+.^_`|~0-9a-z-]+$",
+        "not": { "enum": ["__proto__", "connection", "constructor", "content-length", "host", "prototype", "transfer-encoding", "upgrade"] }
+      },
+      "additionalProperties": { "type": "string", "maxLength": 8192, "pattern": "^[^\\r\\n]*$" }
+    },
+    "function": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "functionId", "revision", "route", "artifactDigest", "limits", "maxConcurrency", "idleTtlMs"],
+      "properties": {
+        "schema": { "const": "sandbox.wasm.http-function/v1" },
+        "functionId": { "type": "string", "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,126}[a-z0-9])?$" },
+        "revision": { "type": "integer", "minimum": 1 },
+        "route": { "$ref": "#/$defs/route" },
+        "artifactDigest": { "$ref": "#/$defs/digest" },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["requestBytes", "responseBytes", "timeoutMs"],
+          "properties": {
+            "requestBytes": { "type": "integer", "minimum": 0, "maximum": 1048576 },
+            "responseBytes": { "type": "integer", "minimum": 1024, "maximum": 1048576 },
+            "timeoutMs": { "type": "integer", "minimum": 1, "maximum": 300000 }
+          }
+        },
+        "maxConcurrency": { "type": "integer", "minimum": 1, "maximum": 64 },
+        "idleTtlMs": { "type": "integer", "minimum": 1000, "maximum": 3600000 }
+      }
+    },
+    "route": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["host", "pathPrefix", "methods"],
+      "properties": {
+        "host": { "type": "string", "minLength": 1, "maxLength": 255 },
+        "pathPrefix": { "type": "string", "minLength": 1, "maxLength": 256, "pattern": "^/[!$&'()*+,\\-./0-9:;=@A-Z_a-z~]*$" },
+        "methods": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 7,
+          "uniqueItems": true,
+          "items": { "enum": ["DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT"] }
+        }
+      }
+    },
+    "functionRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["definition", "registeredAt"],
+      "properties": {
+        "definition": { "$ref": "#/$defs/function" },
+        "registeredAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "functionTombstone": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "functionId", "functionRevision", "definitionDigest", "requestedAt", "deletedAt", "reason", "state"],
+      "properties": {
+        "schema": { "const": "sandbox.wasm.http-function-tombstone/v1" },
+        "functionId": { "type": "string", "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,126}[a-z0-9])?$" },
+        "functionRevision": { "type": "integer", "minimum": 1 },
+        "definitionDigest": { "$ref": "#/$defs/digest" },
+        "requestedAt": { "type": "string", "format": "date-time" },
+        "deletedAt": { "type": ["string", "null"], "format": "date-time" },
+        "reason": { "const": "control-plane-delete" },
+        "state": { "enum": ["draining", "deleted"] }
+      }
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "requestId", "idempotencyKey", "scheme", "authority", "pathWithQuery", "method", "headers", "bodyBase64", "deadlineAt"],
+      "properties": {
+        "schema": { "const": "sandbox.wasm.http-invocation-request/v1" },
+        "requestId": { "$ref": "#/$defs/identifier" },
+        "idempotencyKey": { "type": "string", "minLength": 1, "maxLength": 256, "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9._:-]{0,254}[A-Za-z0-9])?$" },
+        "scheme": { "enum": ["http", "https"] },
+        "authority": { "type": "string", "minLength": 1, "maxLength": 255 },
+        "pathWithQuery": { "type": "string", "minLength": 1, "maxLength": 8192, "pattern": "^/[^#\\\\]*$" },
+        "method": { "enum": ["DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT"] },
+        "headers": { "$ref": "#/$defs/headers" },
+        "bodyBase64": { "type": "string", "maxLength": 1398104, "contentEncoding": "base64" },
+        "deadlineAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["statusCode", "headers", "bodyBase64"],
+      "properties": {
+        "statusCode": { "type": "integer", "minimum": 100, "maximum": 599 },
+        "headers": { "$ref": "#/$defs/headers" },
+        "bodyBase64": { "type": "string", "maxLength": 1398104, "contentEncoding": "base64" }
+      }
+    },
+    "failure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "retryable"],
+      "properties": {
+        "code": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{0,127}$" },
+        "retryable": { "type": "boolean" }
+      }
+    },
+    "recovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reason", "detectedAt"],
+      "properties": {
+        "reason": { "enum": ["owner-restart-running-state-ambiguous", "invoker-result-ambiguous"] },
+        "detectedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "invocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "invocationId",
+        "functionId",
+        "functionRevision",
+        "request",
+        "requestDigest",
+        "state",
+        "queuedAt",
+        "startedAt",
+        "finishedAt",
+        "attempt",
+        "coldStart",
+        "completionAmbiguous",
+        "recovery",
+        "response",
+        "failure"
+      ],
+      "properties": {
+        "schema": { "const": "sandbox.wasm.http-invocation/v1" },
+        "invocationId": { "$ref": "#/$defs/identifier" },
+        "functionId": { "type": "string", "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,126}[a-z0-9])?$" },
+        "functionRevision": { "type": "integer", "minimum": 1 },
+        "request": { "$ref": "#/$defs/request" },
+        "requestDigest": { "$ref": "#/$defs/digest" },
+        "state": { "enum": ["queued", "running", "succeeded", "failed", "timed_out", "cancelled"] },
+        "queuedAt": { "type": "string", "format": "date-time" },
+        "startedAt": { "type": ["string", "null"], "format": "date-time" },
+        "finishedAt": { "type": ["string", "null"], "format": "date-time" },
+        "attempt": { "type": "integer", "minimum": 0 },
+        "coldStart": { "type": ["boolean", "null"] },
+        "completionAmbiguous": { "type": "boolean" },
+        "recovery": { "oneOf": [{ "$ref": "#/$defs/recovery" }, { "type": "null" }] },
+        "response": { "oneOf": [{ "$ref": "#/$defs/response" }, { "type": "null" }] },
+        "failure": { "oneOf": [{ "$ref": "#/$defs/failure" }, { "type": "null" }] }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["submitted", "admitted", "coldStarts", "warmStarts", "succeeded", "failed", "timedOut", "cancelled", "scaleToZero", "ambiguousRecoveries"],
+      "properties": {
+        "submitted": { "type": "integer", "minimum": 0 },
+        "admitted": { "type": "integer", "minimum": 0 },
+        "coldStarts": { "type": "integer", "minimum": 0 },
+        "warmStarts": { "type": "integer", "minimum": 0 },
+        "succeeded": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 0 },
+        "timedOut": { "type": "integer", "minimum": 0 },
+        "cancelled": { "type": "integer", "minimum": 0 },
+        "scaleToZero": { "type": "integer", "minimum": 0 },
+        "ambiguousRecoveries": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "pool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "functionId",
+        "functionRevision",
+        "maxConcurrency",
+        "idleTtlMs",
+        "status",
+        "queuedInvocationIds",
+        "runningInvocationIds",
+        "ambiguousInvocationIds",
+        "admissionBlockedReason",
+        "warmSince",
+        "lastUsedAt",
+        "idleExpiresAt",
+        "metrics"
+      ],
+      "properties": {
+        "schema": { "const": "sandbox.wasm.http-pool/v1" },
+        "functionId": { "type": "string", "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,126}[a-z0-9])?$" },
+        "functionRevision": { "type": "integer", "minimum": 1 },
+        "maxConcurrency": { "type": "integer", "minimum": 1, "maximum": 64 },
+        "idleTtlMs": { "type": "integer", "minimum": 1000, "maximum": 3600000 },
+        "status": { "enum": ["zero", "warm"] },
+        "queuedInvocationIds": { "type": "array", "maxItems": 10000, "uniqueItems": true, "items": { "$ref": "#/$defs/identifier" } },
+        "runningInvocationIds": { "type": "array", "maxItems": 64, "uniqueItems": true, "items": { "$ref": "#/$defs/identifier" } },
+        "ambiguousInvocationIds": { "type": "array", "maxItems": 64, "uniqueItems": true, "items": { "$ref": "#/$defs/identifier" } },
+        "admissionBlockedReason": { "enum": [null, "ambiguous-running-after-owner-restart", "ambiguous-invoker-result", "delete-draining"] },
+        "warmSince": { "type": ["string", "null"], "format": "date-time" },
+        "lastUsedAt": { "type": ["string", "null"], "format": "date-time" },
+        "idleExpiresAt": { "type": ["string", "null"], "format": "date-time" },
+        "metrics": { "$ref": "#/$defs/metrics" }
+      }
+    },
+    "requestIndex": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requestId", "requestDigest", "invocationId"],
+      "properties": {
+        "requestId": { "$ref": "#/$defs/identifier" },
+        "requestDigest": { "$ref": "#/$defs/digest" },
+        "invocationId": { "$ref": "#/$defs/identifier" }
+      }
+    },
+    "idempotencyIndex": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["functionId", "idempotencyKey", "requestDigest", "invocationId"],
+      "properties": {
+        "functionId": { "type": "string", "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,126}[a-z0-9])?$" },
+        "idempotencyKey": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "requestDigest": { "$ref": "#/$defs/digest" },
+        "invocationId": { "$ref": "#/$defs/identifier" }
+      }
+    }
+  }
+}

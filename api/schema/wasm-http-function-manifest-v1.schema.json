@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sandbox.stackliner.dev/schema/wasm-http-function-manifest-v1.json",
+  "title": "Sandbox Wasm HTTP Function Manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "name", "component", "trigger", "limits", "capabilities"],
+  "properties": {
+    "schema": { "const": "sandbox.wasm.http-function-manifest/v1" },
+    "name": { "type": "string", "pattern": "^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$" },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["world", "handler"],
+      "properties": {
+        "world": { "const": "wasi:http/proxy@0.2" },
+        "handler": { "const": "wasi:http/incoming-handler@0.2" }
+      }
+    },
+    "trigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocol", "methods", "path"],
+      "properties": {
+        "protocol": { "const": "http" },
+        "methods": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 9,
+          "uniqueItems": true,
+          "items": { "enum": ["DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT"] }
+        },
+        "path": { "type": "string", "pattern": "^/[^?#\\u0000-\\u001F\\u007F]{0,2047}$" }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["deadlineMs", "memoryBytes", "fuel", "maxRequestHeaders", "maxRequestHeaderBytes", "maxRequestBodyBytes", "maxResponseHeaders", "maxResponseHeaderBytes", "maxResponseBodyBytes"],
+      "properties": {
+        "deadlineMs": { "type": "integer", "minimum": 1, "maximum": 30000 },
+        "memoryBytes": { "type": "integer", "minimum": 1048576, "maximum": 4294967296 },
+        "fuel": { "type": "integer", "minimum": 1000, "maximum": 9007199254740991 },
+        "maxRequestHeaders": { "type": "integer", "minimum": 0, "maximum": 128 },
+        "maxRequestHeaderBytes": { "type": "integer", "minimum": 0, "maximum": 32768 },
+        "maxRequestBodyBytes": { "type": "integer", "minimum": 0, "maximum": 1048576 },
+        "maxResponseHeaders": { "type": "integer", "minimum": 0, "maximum": 128 },
+        "maxResponseHeaderBytes": { "type": "integer", "minimum": 0, "maximum": 32768 },
+        "maxResponseBodyBytes": { "type": "integer", "minimum": 1024, "maximum": 16777216 }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["outboundNetwork", "environment", "secrets", "filesystem"],
+      "properties": {
+        "outboundNetwork": { "const": "deny" },
+        "environment": { "const": "none" },
+        "secrets": { "const": "none" },
+        "filesystem": { "const": "none" }
+      }
+    }
+  }
+}

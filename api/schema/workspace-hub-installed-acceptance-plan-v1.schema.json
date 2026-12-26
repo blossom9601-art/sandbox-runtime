@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://null.technology/sandbox/schema/workspace-hub-installed-acceptance-plan-v1.schema.json",
+  "title": "Sandbox Workspace Hub installed browser acceptance plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "campaignId", "status", "promotion", "candidate", "installation", "browser", "hub", "requiredChecks", "execution", "planDigest"],
+  "properties": {
+    "schema": { "const": "sandbox.workspace-hub-installed-acceptance-plan/v1" },
+    "campaignId": { "$ref": "#/$defs/id" },
+    "status": { "const": "NOT_RUN" },
+    "promotion": { "const": "NO_GO" },
+    "candidate": { "$ref": "#/$defs/candidate" },
+    "installation": { "$ref": "#/$defs/installation" },
+    "browser": { "$ref": "#/$defs/browser" },
+    "hub": { "$ref": "#/$defs/hub" },
+    "requiredChecks": {
+      "type": "array",
+      "minItems": 9,
+      "maxItems": 9,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "required"],
+        "properties": { "id": { "$ref": "#/$defs/id" }, "required": { "const": true } }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "explicitConfirmation", "shellEvaluation", "installMutationAllowed", "networkMutationAllowed"],
+      "properties": {
+        "mode": { "const": "external-authenticated-installed-browser" },
+        "explicitConfirmation": { "const": "EXECUTE-SANDBOX-WORKSPACE-HUB-ACCEPTANCE" },
+        "shellEvaluation": { "const": false },
+        "installMutationAllowed": { "const": false },
+        "networkMutationAllowed": { "const": false }
+      }
+    },
+    "planDigest": { "$ref": "#/$defs/digest" }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$" },
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "candidate": {
+      "type": "object", "additionalProperties": false,
+      "required": ["product", "version", "digest"],
+      "properties": { "product": { "const": "Sandbox Runtime" }, "version": { "type": "string" }, "digest": { "$ref": "#/$defs/digest" } }
+    },
+    "installation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["applicationId", "channel", "bundleDigest"],
+      "properties": { "applicationId": { "const": "sandbox-runtime" }, "channel": { "enum": ["stable", "candidate"] }, "bundleDigest": { "$ref": "#/$defs/digest" } }
+    },
+    "browser": {
+      "type": "object", "additionalProperties": false,
+      "required": ["engine", "version", "os", "arch"],
+      "properties": { "engine": { "$ref": "#/$defs/id" }, "version": { "$ref": "#/$defs/id" }, "os": { "$ref": "#/$defs/id" }, "arch": { "$ref": "#/$defs/id" } }
+    },
+    "hub": {
+      "type": "object", "additionalProperties": false,
+      "required": ["origin", "authentication", "authorizationAudience"],
+      "properties": { "origin": { "type": "string", "format": "uri" }, "authentication": { "enum": ["dehlia-sso", "standalone-local"] }, "authorizationAudience": { "const": "sandbox-runtime" } }
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://null.technology/sandbox/schema/workspace-hub-installed-acceptance-receipt-v1.schema.json",
+  "title": "Owner-signed Sandbox Workspace Hub installed browser acceptance receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "receipt", "signature"],
+  "properties": {
+    "schema": { "const": "sandbox.workspace-hub-installed-acceptance-receipt/v1" },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["receiptId", "sequence", "issuer", "keyId", "issuedAt", "audience", "planDigest", "campaignId", "candidate", "installation", "browser", "hub", "authorizationRevision", "checks", "artifacts", "status"],
+      "properties": {
+        "receiptId": { "$ref": "#/$defs/id" },
+        "sequence": { "type": "integer", "minimum": 1 },
+        "issuer": { "$ref": "#/$defs/id" },
+        "keyId": { "$ref": "#/$defs/id" },
+        "issuedAt": { "type": "string", "format": "date-time" },
+        "audience": { "const": "sandbox.workspace-hub-installed-acceptance" },
+        "planDigest": { "$ref": "#/$defs/digest" },
+        "campaignId": { "$ref": "#/$defs/id" },
+        "candidate": { "$ref": "workspace-hub-installed-acceptance-plan-v1.schema.json#/$defs/candidate" },
+        "installation": { "$ref": "workspace-hub-installed-acceptance-plan-v1.schema.json#/$defs/installation" },
+        "browser": { "$ref": "workspace-hub-installed-acceptance-plan-v1.schema.json#/$defs/browser" },
+        "hub": { "$ref": "workspace-hub-installed-acceptance-plan-v1.schema.json#/$defs/hub" },
+        "authorizationRevision": { "$ref": "#/$defs/id" },
+        "checks": {
+          "type": "array", "minItems": 9, "maxItems": 9,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["id", "status", "evidenceDigest"],
+            "properties": { "id": { "$ref": "#/$defs/id" }, "status": { "const": "PASSED" }, "evidenceDigest": { "$ref": "#/$defs/digest" } }
+          }
+        },
+        "artifacts": {
+          "type": "array", "minItems": 1, "maxItems": 16,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["name", "kind", "digest"],
+            "properties": { "name": { "$ref": "#/$defs/id" }, "kind": { "enum": ["screenshot", "trace", "audit", "accessibility"] }, "digest": { "$ref": "#/$defs/digest" } }
+          }
+        },
+        "status": { "const": "PASSED" }
+      }
+    },
+    "signature": {
+      "type": "object", "additionalProperties": false,
+      "required": ["algorithm", "keyId", "value"],
+      "properties": { "algorithm": { "const": "Ed25519" }, "keyId": { "$ref": "#/$defs/id" }, "value": { "type": "string", "pattern": "^[A-Za-z0-9_-]{80,128}$" } }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$" },
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+  }
+}

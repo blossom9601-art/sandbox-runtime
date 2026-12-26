@@ -1,0 +1,18 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"urn:sandbox:app-studio:capability:v1",
+  "type":"object",
+  "required":["apiVersion","productVersion","profiles","os","arch","artifactAccess"],
+  "properties":{
+    "apiVersion":{"const":"app-studio/v1"},
+    "productVersion":{"type":"string"},
+    "os":{"type":"string"},"arch":{"type":"string"},
+    "artifactAccess":{"type":"array","items":{"enum":["bundled","upload"]}},
+    "profiles":{"type":"array","items":{"type":"object","required":["id","available","enabled","experimental","interfaces","features","artifactKinds"],"properties":{
+      "id":{"type":"string"},"available":{"type":"boolean"},"enabled":{"type":"boolean"},"experimental":{"type":"boolean"},
+      "engineVersion":{"type":["string","null"]},"features":{"type":"array","items":{"type":"string"}},
+      "artifactKinds":{"type":"array","items":{"enum":["component","oci"]}},
+      "interfaces":{"type":"array","items":{"type":"object","required":["name","version","direction"],"additionalProperties":false,"properties":{"name":{"type":"string"},"version":{"type":"string"},"direction":{"enum":["import","export"]}}}
+    }}}
+  }
+}

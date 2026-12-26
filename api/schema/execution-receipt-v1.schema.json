@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sandbox.stackliner.dev/schema/execution-receipt-v1.json",
+  "title": "Sandbox Execution Receipt v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "receiptId", "invocationId", "startedAt", "finishedAt", "durationMs", "artifactDigest", "engine", "engineVersion", "wasi", "isolationClass", "outcome", "exitCode", "stdout", "stderr", "outputTruncated", "policyDigest", "limits", "capabilitiesGranted", "importInventory", "containment", "evidence"],
+  "properties": {
+    "schema": { "const": "sandbox.execution-receipt/v1" },
+    "receiptId": { "type": "string", "minLength": 1 },
+    "invocationId": { "type": "string", "format": "uuid" },
+    "startedAt": { "type": "string", "format": "date-time" },
+    "finishedAt": { "type": "string", "format": "date-time" },
+    "durationMs": { "type": "integer", "minimum": 0 },
+    "artifactDigest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "engine": { "const": "wasmtime-embedded" },
+    "engineVersion": { "type": "string" },
+    "wasi": { "const": "0.2" },
+    "isolationClass": { "type": "string" },
+    "outcome": { "enum": ["succeeded", "failed", "timed_out", "fuel_exhausted", "resource_exhausted", "rejected", "cancelled"] },
+    "exitCode": { "type": "integer" },
+    "reason": { "type": ["string", "null"] },
+    "stdout": { "type": "string" },
+    "stderr": { "type": "string" },
+    "outputTruncated": { "type": "boolean" },
+    "policyDigest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "limits": { "type": "object" },
+    "capabilitiesGranted": { "type": "array", "items": { "type": "string" } },
+    "workloadKind": { "enum": ["command", "function"] },
+    "executionStarted": { "type": "boolean" },
+    "httpFunction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["world", "handler", "manifestDigest", "requestMetadataDigest", "hostStatus", "hostCode", "adapter", "response"],
+      "properties": {
+        "world": { "const": "wasi:http/proxy@0.2" },
+        "handler": { "const": "wasi:http/incoming-handler@0.2" },
+        "manifestDigest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+        "requestMetadataDigest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+        "hostStatus": { "const": "blocked" },
+        "hostCode": { "const": "WASI_HTTP_HOST_DEPENDENCY_UNAVAILABLE" },
+        "adapter": { "const": "none" },
+        "response": { "type": "null" }
+      }
+    },
+    "audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "eventId", "occurredAt", "type", "subject", "outcome", "code", "policyDigest"],
+      "properties": {
+        "schema": { "const": "sandbox.audit-event/v1" },
+        "eventId": { "type": "string", "minLength": 1 },
+        "occurredAt": { "type": "string", "format": "date-time" },
+        "type": { "const": "wasm.http-function.blocked" },
+        "subject": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["invocationId", "artifactDigest", "manifestDigest", "requestMetadataDigest"],
+          "properties": {
+            "invocationId": { "type": "string", "format": "uuid" },
+            "artifactDigest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+            "manifestDigest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+            "requestMetadataDigest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+          }
+        },
+        "outcome": { "const": "rejected" },
+        "code": { "const": "WASI_HTTP_HOST_DEPENDENCY_UNAVAILABLE" },
+        "policyDigest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+      }
+    },
+    "importInventory": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["schema", "decision", "imports", "denied"],
+          "properties": {
+            "schema": { "const": "sandbox.wasm.import-inventory/v1" },
+            "decision": { "enum": ["allow", "deny"] },
+            "imports": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "kind", "disposition"],
+                "properties": {
+                  "name": { "type": "string", "minLength": 1 },
+                  "kind": { "type": "string", "minLength": 1 },
+                  "implements": { "type": "string", "minLength": 1 },
+                  "disposition": { "enum": ["allowed", "denied"] }
+                }
+              }
+            },
+            "denied": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+          }
+        }
+      ]
+    },
+    "evidence": { "$ref": "execution-evidence-v1.schema.json" },
+    "containment": {
+      "type": ["object", "null"],
+      "properties": {
+        "schema": { "const": "sandbox.wasm.containment/v1" },
+        "platform": { "enum": ["windows", "linux"] },
+        "applied": { "const": true },
+        "controls": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "processMemoryBytes": { "type": ["integer", "null"], "minimum": 1 }
+      },
+      "required": ["schema", "platform", "applied", "controls", "processMemoryBytes"],
+      "additionalProperties": false
+    }
+  }
+}

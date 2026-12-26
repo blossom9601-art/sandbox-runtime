@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sandbox.stackliner.dev/schema/runtime-event-v1.json",
+  "title": "Sandbox Runtime Event v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "eventId", "requestId", "correlationId", "workloadId", "invocationId", "sequence", "type", "occurredAt", "payload"],
+  "properties": {
+    "schema": { "const": "sandbox.runtime-event/v1" },
+    "eventId": { "type": "string" },
+    "requestId": { "type": "string" },
+    "correlationId": { "type": "string" },
+    "workloadId": { "type": "string" },
+    "invocationId": { "type": "string" },
+    "sequence": { "type": "integer", "minimum": 1 },
+    "type": { "type": "string" },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "payload": { "type": "object" }
+  }
+}

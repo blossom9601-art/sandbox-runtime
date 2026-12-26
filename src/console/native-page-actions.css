@@ -1,0 +1,1109 @@
+/* Keep the Runtime-specific shell overlays outside the shared inventory component. */
+html[data-sw-product][data-native-parity] body #native-login-root .login-card h1 { margin:0 0 14px!important; font-size:26px!important; }
+html[data-sw-product][data-native-parity] body .native-page-heading .topbar-title { grid-area:auto!important; grid-column:1; grid-row:1; }
+html[data-sw-product][data-native-parity] body .native-page-heading .page-context-actions { grid-area:auto!important; grid-column:2; grid-row:1; }
+html[data-sw-product][data-native-parity] body .native-page-heading > .top-actions:empty { display:none!important; }
+html[data-sw-product][data-native-parity] body .native-page-heading .command-tabs { grid-area:auto!important; grid-column:1/-1; grid-row:2; }
+html[data-sw-product][data-native-parity] body #native-login-root .login-mark { margin:0 0 16px!important; padding:0!important; border:0!important; border-radius:0!important; background:transparent!important; box-shadow:none!important; }
+html[data-sw-product][data-native-parity] body #page #page-title { font-size:22px!important; line-height:28px!important; font-weight:650!important; }
+html[data-sw-product][data-native-parity] body #runtime-welcome .login-card::after { display:none!important; content:none!important; }
+html[data-sw-product][data-native-parity] body #page > .page-heading { min-height:70px!important; }
+html[data-sw-product][data-native-parity] body #runtime-dashboard { padding:0 14px 14px!important; min-height:0!important; background:#fff!important; }
+html[data-sw-product][data-native-parity] body #runtime-dashboard > .runtime-dashboard-heading { box-sizing:border-box; min-height:70px; margin:0 -14px 14px!important; padding:10px 14px!important; border-bottom:1px solid #cbd5e1; gap:14px!important; background:#fff!important; }
+html[data-sw-product][data-native-parity] body #runtime-dashboard .runtime-dashboard-heading h1 { font-size:22px!important; line-height:28px!important; font-weight:650!important; margin:0!important; }
+html[data-sw-product][data-native-parity] body #runtime-dashboard .runtime-dashboard-freshness { margin:3px 0 0!important; font-size:11px!important; line-height:18px!important; }
+html[data-sw-product][data-native-parity] body #runtime-dashboard .runtime-dashboard-heading > button { display:inline-flex!important; align-items:center; justify-content:center; width:30px!important; height:30px!important; min-height:30px!important; padding:6px!important; border:0!important; border-radius:4px!important; background:transparent!important; box-shadow:none!important; font-size:0!important; }
+html[data-sw-product][data-native-parity] body #runtime-dashboard .runtime-dashboard-heading > button img { width:18px!important; height:18px!important; filter:none!important; }
+html[data-sw-product][data-native-parity] body #runtime-dashboard .runtime-dashboard-severity:not(.sw-status-pill) { border:0!important; border-radius:0!important; background:transparent!important; padding:0!important; box-shadow:none!important; }
+html[data-sw-product][data-native-parity] body .sidebar-mode-expanded #primaryNavigation .nav-item:has(> .ops-inventory-count) { grid-template-columns:18px minmax(0,1fr) auto!important; }
+/* Explicit full-page settings actions. Dialog and authentication flows retain their scope. */
+.app-shell { --native-page-action-left: 212px; }
+.app-shell.sidebar-mode-compact { --native-page-action-left: 48px; }
+html[data-sidebar="collapsed"] .app-shell { --native-page-action-left: 48px; }
+html[data-sw-product][data-native-parity] body :is(#settings-surface,#panel-settings).native-page-has-actions { padding-bottom: 45px !important; }
+html[data-sw-product][data-native-parity] body .native-page-action-footer {
+  position: fixed; left: var(--native-page-action-left); right: 0; bottom: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+  box-sizing: border-box; height: 45px; min-height: 45px; margin: 0; padding: 4px 10px;
+  border: 0; border-top: 1px solid #cdd5e1; border-radius: 0; background: var(--surface, #fff);
+  box-shadow: none;
+}
+.native-page-action-footer .settings-actions { display: flex; justify-content: flex-end; margin: 0; padding: 0; gap: 8px; }
+.native-page-action-footer button { height: 30px !important; min-height: 30px !important; margin: 0 !important; padding-block: 4px !important; }
+@media (max-width: 760px) {
+  .app-shell { --native-page-action-left: 0px; }
+}
+
+/* Geometry must change together with the fixed action/footer bar. */
+html[data-sw-product][data-native-parity] body .app-shell > .sidebar,
+html[data-sw-product][data-native-parity] body .app-shell .sw-console-nav-footer {
+  transition-property: background-color, color, border-color !important;
+}
+
+/* A transformed page would contain a fixed descendant during entrance animation. */
+html[data-sw-product][data-native-parity] body :is(#settings-surface,#panel-settings).native-page-has-actions {
+  animation: none !important;
+  transform: none !important;
+}
+
+/* Sandbox Runtime only. Give the shell, lists and split workspaces one footer baseline. */
+html[data-sw-product="sandbox-runtime"][data-native-parity] #appShell {
+  --rt-line: #dbe1ea;
+  --rt-panel: #fff;
+  --rt-canvas: #f6f8fb;
+  --rt-ink: #17243a;
+  --rt-soft: #526480;
+  --rt-faint: #f1f4fa;
+  --rt-accent: #6366F1;
+  --rt-selected: #eef0ff;
+  --rt-active: #4147bd;
+  --rt-gutter: clamp(16px, 1.6vw, 28px);
+}
+html[data-sw-product="sandbox-runtime"][data-theme="dark"][data-native-parity] #appShell {
+  --rt-line: #334056;
+  --rt-panel: #182131;
+  --rt-canvas: #111927;
+  --rt-ink: #edf2fb;
+  --rt-soft: #b4c2da;
+  --rt-faint: #212d41;
+  --rt-selected: #2b315b;
+  --rt-active: #c5c8ff;
+}
+html[data-sw-product="sandbox-runtime"][data-native-parity] #appShell #product-sidebar {
+  padding-inline: 0 !important;
+  background:var(--rt-panel)!important;
+  border-right:1px solid var(--rt-line)!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #primaryNavigation {
+  box-sizing:border-box; display:flex!important; flex-direction:column;
+  width:100%!important; min-height:0!important; max-height:none!important;
+  margin:0!important; padding:12px 9px!important; gap:2px!important;
+  flex:1 1 0!important; overflow:auto!important; scrollbar-width:none;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #primaryNavigation > p {
+  padding:0 9px!important; margin:10px 0 6px!important; color:var(--rt-soft)!important;
+  font-weight:600!important; font-size:11px!important; line-height:16px!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #primaryNavigation > .nav-item {
+  box-sizing:border-box; width:100%!important; max-width:100%!important; min-width:0!important;
+  display:grid!important; grid-template-columns:16px minmax(0,1fr) auto!important;
+  align-items:center!important; gap:8px!important; margin:0!important; padding:6px 9px!important;
+  flex:0 0 auto!important; min-height:34px!important; height:auto!important; border:0!important;
+  border-radius:7px!important; color:var(--rt-ink)!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #primaryNavigation .nav-item > img {
+  width:16px!important; height:16px!important; margin:0!important; padding:0!important;
+  transform:none!important; object-fit:contain;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #primaryNavigation .nav-item > span:not(.ops-inventory-count) {
+  min-width:0!important; white-space:normal!important; overflow-wrap:anywhere; line-height:17px!important;
+  text-align:left!important; font-size:12px!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #primaryNavigation .ops-inventory-count {
+  margin:0!important; color:var(--rt-soft)!important; font-size:11px!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #primaryNavigation .nav-item:hover {
+  background:var(--rt-faint)!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #primaryNavigation .nav-item.active {
+  background:var(--rt-selected)!important; color:var(--rt-active)!important;
+  font-weight:600!important; box-shadow:inset 3px 0 var(--rt-accent)!important;
+}
+html[data-sw-product="sandbox-runtime"][data-sidebar="collapsed"] #appShell #primaryNavigation {
+  padding:12px 0!important; align-items:center!important; gap:4px!important;
+}
+html[data-sw-product="sandbox-runtime"][data-sidebar="collapsed"] #appShell #primaryNavigation :is(p,.nav-item > span) {
+  display:none!important;
+}
+html[data-sw-product="sandbox-runtime"][data-sidebar="collapsed"] #appShell #primaryNavigation > .nav-item {
+  width:36px!important; height:36px!important; min-height:36px!important; flex:0 0 36px!important;
+  padding:0!important; margin:0 auto!important; gap:0!important; display:flex!important; justify-content:center!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #product-sidebar .sidebar-foot {
+  height:45px!important; flex:0 0 45px!important; border-top:1px solid var(--rt-line)!important; background:var(--rt-panel)!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #page:not(.hidden) {
+  display:flex!important; flex-flow:column nowrap!important; flex:1 1 0%!important;
+  position:relative!important; min-height:0!important; height:auto!important; max-height:none!important;
+  margin:0!important; padding:0!important; gap:0!important; overflow:hidden!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #page > .data-panel {
+  flex:1 1 0%!important; min-height:0!important; margin:0!important; padding:0!important;
+  border:0!important; overflow:hidden!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #page .table-wrap {
+  flex:1 1 0%!important; min-height:0!important; max-height:none!important; overflow:auto!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #page :is(.table-footer,.ops-pager),
+html[data-sw-product="sandbox-runtime"] #appShell #settings-surface > .native-page-action-footer {
+  position:static!important; flex:0 0 45px!important; box-sizing:border-box!important;
+  height:45px!important; min-height:45px!important; max-height:45px!important; margin:0!important;
+  padding:0 14px!important; width:100%!important; border:0!important; border-top:1px solid var(--rt-line)!important;
+  background:var(--rt-panel)!important; color:var(--rt-soft)!important; align-items:center!important;
+  flex-wrap:nowrap!important; white-space:nowrap; overflow-x:auto!important; overflow-y:hidden!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #page .table-footer #list-page-size {
+  width:66px!important; padding:0 23px 0 8px!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell :is(#page > .page-heading,.settings-heading,.runtime-dashboard-heading) {
+  position:static!important; box-sizing:border-box!important; min-height:70px!important; flex:0 0 auto!important;
+  padding:12px var(--rt-gutter)!important; margin:0!important; border-bottom:1px solid var(--rt-line)!important;
+  background:var(--rt-panel)!important; color:var(--rt-ink)!important; gap:4px!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell :is(.page-heading,.settings-heading,.runtime-dashboard-heading) h1 {
+  margin:0!important; font-size:21px!important; line-height:26px!important; letter-spacing:-.4px!important;
+  font-weight:650!important; color:var(--rt-ink)!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell :is(.settings-heading,.page-heading) .breadcrumbs {
+  color:var(--rt-soft)!important; font-size:11px!important; margin:0 0 4px!important; line-height:15px!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #page .heading-actions {
+  position:absolute!important; bottom:59px!important; right:14px!important; top:auto!important; left:auto!important;
+  z-index:5!important; display:flex!important; gap:4px!important; flex-wrap:nowrap!important;
+  background:var(--rt-panel)!important; border:1px solid var(--rt-line); border-radius:8px;
+  padding:3px!important; box-shadow:0 3px 10px rgb(28 46 78 / 8%);
+}
+html[data-sw-product="sandbox-runtime"] #appShell #page .heading-actions button:not(.hidden):hover,
+html[data-sw-product="sandbox-runtime"] #appShell #page .ops-tools .ops-icon-action:hover { background:var(--rt-selected)!important }
+html[data-sw-product="sandbox-runtime"] #appShell #page .table-wrap::after {content:""; display:block; height:66px}
+html[data-sw-product="sandbox-runtime"] #appShell #page .ops-summary {
+  flex:0 0 44px!important; min-height:44px!important; height:44px!important; flex-wrap:nowrap!important;
+  overflow:auto!important; padding:0 12px!important; background:var(--rt-panel)!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #page .ops-summary > button {flex:none; white-space:nowrap}
+html[data-sw-product="sandbox-runtime"] #appShell #page .ops-workspace > :is(.ops-detail,.ops-grid) {min-height:0!important}
+html[data-sw-product="sandbox-runtime"] #appShell #page .ops-tools {
+  display:flex!important; flex:0 0 62px!important; min-height:62px!important; padding:0!important;
+  justify-content:flex-end!important; align-items:center!important; flex-wrap:nowrap!important; gap:4px!important;
+  border:0!important; border-top:1px solid var(--rt-line)!important; background:var(--rt-panel)!important;
+  overflow:auto!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #page .ops-tools > * { flex:none; white-space:nowrap }
+html[data-sw-product="sandbox-runtime"] #appShell #page .ops-task-toggle {margin-right:auto!important; border-radius:6px!important}
+html[data-sw-product="sandbox-runtime"] #appShell #page .ops-selection {order:-1; margin:0 8px 0 0!important}
+html[data-sw-product="sandbox-runtime"] #appShell #page .ops-tools .ops-icon-action {
+  height:34px!important; width:32px!important; border-radius:6px!important;
+}
+@media (max-width:990px) {
+  html[data-sw-product="sandbox-runtime"] #appShell #page .ops-tools {justify-content:safe end!important;}
+}
+
+/* Settings use the same pane and content edge as the inventory. Only the inner body scrolls. */
+html[data-sw-product="sandbox-runtime"][data-native-parity] #appShell :is(#settings-surface,#resources-surface):not(.hidden) {
+  display:flex!important; flex-direction:column!important; flex:1 1 0%!important;
+  width:100%!important; max-width:none!important; min-height:0!important; overflow:hidden!important;
+  margin:0!important; padding:0!important; gap:0!important; color:var(--rt-ink)!important; background:var(--rt-canvas)!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell .settings-heading { display:block!important; width:100%!important }
+html[data-sw-product="sandbox-runtime"] #appShell :is(.settings-heading > p,.settings-section > p:not(.settings-preference-note)) {display:none!important}
+html[data-sw-product="sandbox-runtime"] #appShell :is(#settings-surface .settings-grid,#resource-users-panel) {
+  display:block!important; min-height:0!important; flex:1 1 0%!important; width:100%!important; max-width:none!important;
+  overflow:auto!important; padding:var(--rt-gutter)!important; margin:0!important; box-sizing:border-box!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #settings-surface .settings-card {
+  display:block!important; background:none!important; max-width:1120px!important; margin:0!important;
+  padding:0!important; box-shadow:none!important; border:0!important; width:100%!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #settings-surface .settings-sections {
+  display:grid!important; grid-template-columns:minmax(240px, 0.78fr) minmax(330px,1.22fr)!important;
+  align-items:stretch!important; gap:18px!important; min-height:0!important; padding:0!important; margin:0!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #settings-surface .settings-section,
+html[data-sw-product="sandbox-runtime"] #appShell #resource-users-panel dl {
+  display:flex!important; flex-direction:column!important; align-items:stretch!important; min-width:0!important;
+  justify-content:flex-start!important; gap:0!important; padding:22px 24px!important; margin:0!important;
+  border:1px solid var(--rt-line)!important; border-radius:12px!important; background:var(--rt-panel)!important;
+  box-shadow:0 2px 5px rgb(21 43 77 / 3%)!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #settings-surface .settings-eyebrow {
+  margin:0 0 6px!important; font-size:11px!important; font-weight:600!important; color:var(--rt-active)!important;
+  line-height:16px!important; letter-spacing:.05em!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell :is(#settings-surface,#resource-users-panel) h2 {
+  margin:0 0 16px!important; color:var(--rt-ink)!important; line-height:24px!important;
+  font-size:18px!important; font-weight:620!important; letter-spacing:-.3px!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #settings-surface .settings-control-grid {
+  display:block!important; width:100%!important; padding:0!important; margin:0!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #settings-surface .settings-field {
+  display:grid!important; grid-template-columns:minmax(0,1fr)!important;
+  margin:0!important; padding:10px 0!important; gap:8px!important; align-items:center!important;
+  min-width:0!important; color:var(--rt-ink)!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #settings-surface .settings-control-grid .settings-field {
+  grid-template-columns:minmax(0,1fr) minmax(150px,48%)!important; border-top:1px solid var(--rt-line)!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #settings-surface .settings-field > span {
+  margin:0!important; color:var(--rt-ink)!important; font-size:13px!important; font-weight:500!important;
+  line-height:19px!important; overflow-wrap:anywhere;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #settings-surface .settings-field > select {
+  min-width:0!important; width:100%!important; max-width:100%!important; box-sizing:border-box!important;
+  padding:0 30px 0 11px!important; height:36px!important; min-height:36px!important; border-radius:7px!important;
+  color:var(--rt-ink)!important; font-size:13px!important; border:1px solid var(--rt-line)!important;
+  background-color:var(--rt-panel)!important; appearance:none!important; background-image:url('./assets/icons/chevron.svg')!important;
+  background-size:13px!important; background-position:right 10px center!important; background-repeat:no-repeat!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #settings-surface .settings-field > select:focus-visible {
+  outline:2px solid var(--rt-accent)!important; outline-offset:2px;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #settings-surface .language-meta {
+  display:grid!important; grid-template-columns:1fr minmax(0,auto)!important; align-items:center!important;
+  gap:16px 8px!important; padding:16px!important; margin:12px 0 0!important; border:0!important;
+  background:var(--rt-canvas)!important; border-radius:8px!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #settings-surface .language-meta > * {
+  display:block!important; color:var(--rt-soft)!important; border:0!important; margin:0!important; padding:0!important;
+  font-size:12px!important; line-height:18px!important; overflow-wrap:anywhere;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #settings-surface .language-meta strong {
+  text-align:right!important; color:var(--rt-ink)!important; font-weight:600!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #settings-surface .settings-preference-note,
+html[data-sw-product="sandbox-runtime"] #appShell #resource-users-panel p {
+  display:block!important; font-size:12px!important; color:var(--rt-soft)!important;
+  line-height:19px!important; margin:12px 0 0!important; padding:0!important; border:0!important; background:none!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #settings-surface .settings-actions {
+  display:flex!important; align-items:center!important; gap:8px!important; justify-content:flex-end!important;
+  margin:0!important; padding:0!important; border:0!important; height:auto!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #settings-surface .settings-actions button {
+  width:auto!important; height:31px!important; min-height:31px!important; padding:0 14px!important;
+  font-size:13px!important; border-radius:6px!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #settings-surface .settings-actions .primary {
+  color:#fff!important; background:#6366F1!important; border-color:#6366F1!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #resources-surface .resource-tabs {
+  margin:0!important; padding:0 var(--rt-gutter)!important; flex:0 0 44px!important; height:44px!important;
+  background:var(--rt-panel)!important; border-bottom:1px solid var(--rt-line)!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell .resource-tabs button {
+  padding:0 12px!important; height:44px!important; color:var(--rt-active)!important; border-bottom-color:var(--rt-accent)!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #resource-users-panel h2 {display:none!important}
+html[data-sw-product="sandbox-runtime"] #appShell #resource-users-panel > p:first-of-type {margin:0 0 14px!important}
+html[data-sw-product="sandbox-runtime"] #appShell #resource-users-panel dl {
+  max-width:1000px!important; padding:4px 22px!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #resource-users-panel dl > div {
+  padding:18px 0; border-bottom:1px solid var(--rt-line); grid-template-columns:minmax(160px,28%) 1fr; align-items:center;
+  color:var(--rt-ink); font-size:13px;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #resource-users-panel dl > div:last-child {border:0}
+html[data-sw-product="sandbox-runtime"] #appShell #resource-users-panel dt {color:var(--rt-soft);font-weight:500}
+@media(max-width:1000px) {
+  html[data-sw-product="sandbox-runtime"] #appShell #settings-surface .settings-sections {grid-template-columns:minmax(0,1fr)!important}
+  html[data-sw-product="sandbox-runtime"] #appShell #settings-surface .settings-section {padding:18px!important}
+}
+
+html[data-sw-product="sandbox-runtime"] #appShell #page .ops-workspace > .ops-pager { order:3; }
+html[data-sw-product="sandbox-runtime"] #appShell #page .ops-workspace > .ops-tasks:empty { display:none!important }
+html[data-sw-product="sandbox-runtime"] #appShell #page .ops-workspace .ops-tools .ops-selection { order:0; }
+html[data-sw-product="sandbox-runtime"] #appShell #page .ops-grid th,
+html[data-sw-product="sandbox-runtime"] #appShell #page .data-table th {
+  background:var(--rt-canvas)!important; color:var(--rt-soft)!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #page .ops-grid th button {color:inherit!important}
+html[data-sw-product="sandbox-runtime"] #appShell #page .ops-grid th[aria-sort]:not([aria-sort=none]) button {color:var(--rt-active)!important}
+html[data-sw-product="sandbox-runtime"] #toast-stack {top:58px!important; bottom:auto!important; right:14px!important; pointer-events:none;}
+html[data-sw-product="sandbox-runtime"] #toast-stack button {pointer-events:auto;}
+html[data-sw-product="sandbox-runtime"] #appShell #settings-surface .language-meta > * {min-height:0!important;height:auto!important}
+html[data-sw-product="sandbox-runtime"] #appShell #page .data-panel {border-radius:0!important}
+
+/* Size against the visible panel, including narrow windows and open task history. */
+html[data-sw-product="sandbox-runtime"] #appShell #page .heading-actions {
+  width:max-content!important; min-width:0!important; max-width:none!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #page .heading-actions button.hidden {display:none!important}
+html[data-sw-product="sandbox-runtime"] #appShell #page .ops-grid .ops-empty,
+html[data-sw-product="sandbox-runtime"] #appShell #page .ops-detail .ops-empty {
+  padding:12px!important; min-height:0!important; height:auto!important; margin:0!important;
+  display:flex!important; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+  color:var(--rt-soft)!important; text-align:center;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #page .ops-grid .ops-empty {height:calc(100% - 34px)!important}
+html[data-sw-product="sandbox-runtime"] #appShell #page .ops-detail > .ops-empty:only-child {height:100%!important}
+html[data-sw-product="sandbox-runtime"] #appShell #page .ops-empty::before {margin:0!important; width:24px!important; height:24px!important}
+html[data-sw-product="sandbox-runtime"] #appShell #page #wasm-notice:not(.hidden) {
+  position:absolute!important; top:10px!important; right:var(--rt-gutter)!important;
+  max-width:calc(100% - 240px)!important; padding:6px 10px!important; gap:8px!important;
+  box-shadow:none!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #page #wasm-notice-title {overflow-wrap:anywhere; line-height:16px}
+html[data-sw-product="sandbox-runtime"] #appShell #page #wasm-notice > div:nth-child(2) {min-width:0!important}
+html[data-sw-product="sandbox-runtime"] #appShell #page .ops-summary button[aria-selected=false] {color:var(--rt-soft)!important}
+html[data-sw-product="sandbox-runtime"] #appShell #runtime-dashboard:not([hidden]) {
+  --dash-ink:var(--rt-ink); --dash-muted:var(--rt-soft); --dash-blue:var(--rt-active);
+  --dash-border:var(--rt-line); --dash-canvas:var(--rt-canvas); --dash-panel:var(--rt-panel);
+  min-height:0!important; flex:1 1 0%!important; overflow:auto!important;
+  padding:0 var(--rt-gutter) var(--rt-gutter)!important; background:var(--rt-canvas)!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #runtime-dashboard .runtime-dashboard-heading {
+  margin:0 calc(-1 * var(--rt-gutter)) var(--rt-gutter)!important; width:auto!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #runtime-dashboard :is(.runtime-dashboard-panel,.runtime-dashboard-panel table,.runtime-dashboard-runtime,.runtime-dashboard-metrics,.runtime-dashboard-panel tbody tr,.runtime-dashboard-link,.runtime-dashboard-metric) {
+  background:var(--rt-panel)!important; color:var(--rt-ink)!important; border-color:var(--rt-line)!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #runtime-dashboard :is(.runtime-dashboard-panel h2,.runtime-dashboard-panel th) {
+  background:var(--rt-faint)!important; color:var(--rt-ink)!important; border-color:var(--rt-line)!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #runtime-dashboard :is(.runtime-dashboard-link,.runtime-dashboard-metric):hover {background:var(--rt-selected)!important}
+html[data-sw-product="sandbox-runtime"] #appShell #runtime-dashboard :is(.runtime-dashboard-freshness,.runtime-dashboard-empty,small,.runtime-dashboard-metric span) {
+  color:var(--rt-soft)!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #runtime-dashboard .runtime-dashboard-metric strong {
+  color:var(--rt-active)!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #header-search {align-self:center!important; margin-block:0!important; position:relative!important; top:auto!important}
+html[data-sw-product="sandbox-runtime"] #appShell :is(#header-search-scope,#list-page-size,.ops-pager select) {
+  appearance:none!important; background:var(--rt-panel) url('./assets/icons/chevron.svg') no-repeat right 9px center/13px!important;
+  color:var(--rt-ink)!important; padding-right:26px!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #header-search-scope {width:144px!important;max-width:40%!important}
+html[data-sw-product="sandbox-runtime"] #appShell #page .ops-pager select {width:122px!important}
+html[data-sw-product="sandbox-runtime"] #appShell #page .list-page-size {color:var(--rt-soft)!important}
+html[data-sw-product="sandbox-runtime"][data-theme="dark"] #appShell :is(.native-global-topbar,.top-actions button,.topbar-actions .icon-button,#header-search,#global-search,#header-search kbd,.sidebar-toggle,.ops-task-toggle,#settings-cancel,.ops-grid,.ops-detail,.ops-tools,.ops-grid td,.ops-tasks,.table-wrap,.data-table td,.table-footer .resource-pager button,.ops-pager button) {
+  background-color:var(--rt-panel)!important; color:var(--rt-ink)!important; border-color:var(--rt-line)!important;
+}
+html[data-sw-product="sandbox-runtime"][data-theme="dark"] #appShell .native-global-topbar .brand strong,
+html[data-sw-product="sandbox-runtime"][data-theme="dark"] #appShell :is(.sidebar-toggle-label,.ops-pager span,.ops-selection,#list-page-size-label,.ops-summary button[aria-selected=false]) {
+  color:var(--rt-soft)!important;
+}
+html[data-sw-product="sandbox-runtime"][data-theme="dark"] #appShell :is(#primaryNavigation,.heading-actions,.ops-workspace,.page-heading,.native-global-topbar,.runtime-dashboard-heading,.resource-pager,.table-wrap) img[src*="/icons/"] {
+  filter:brightness(0) invert(92%)!important;
+}
+html[data-sw-product="sandbox-runtime"][data-theme="dark"] #appShell :is(.settings-field,#header-search,.list-page-size,.ops-pager) select {
+  background-color:var(--rt-panel)!important; color:var(--rt-ink)!important; color-scheme:dark;
+  background-image:url('./assets/icons/chevron.svg'),linear-gradient(90deg,transparent calc(100% - 29px),#bac6df calc(100% - 29px))!important;
+  background-size:13px,100% 100%!important; background-position:right 8px center,center!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #page .ops-grid th.ops-numeric,
+html[data-sw-product="sandbox-runtime"] #appShell #page #data-table :is(td,th).runtime-number {text-align:right!important;font-variant-numeric:tabular-nums}
+
+html[data-sw-product="sandbox-runtime"] #appShell #page .ops-tools .ops-selection[hidden] {display:none!important}
+html[data-sw-product="sandbox-runtime"] #appShell #page .data-table :is(td,th):not(.runtime-number),
+html[data-sw-product="sandbox-runtime"] #appShell #page .ops-grid :is(td,th)[data-column=revision] {text-align:left!important}
+html[data-sw-product="sandbox-runtime"] #appShell #page .data-table .row-actions {justify-content:flex-start!important}
+html[data-sw-product="sandbox-runtime"] #appShell #page .ops-grid th:is([data-column=cpu],[data-column=memory],[data-column=disk],[data-column=duration]) button {
+  justify-content:flex-end!important; text-align:right!important; width:100%!important; padding-right:5px!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell :is(#header-search,#appShell .topbar-actions) {align-self:center!important;}
+html[data-sw-product="sandbox-runtime"] #appShell #header-search {height:34px!important;min-height:34px!important}
+html[data-sw-product="sandbox-runtime"] #appShell #settings-surface .settings-section:first-child > p {
+  display:block!important; padding:0!important; margin:0!important; color:var(--rt-soft)!important; font-size:12px!important;
+  line-height:19px!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #settings-surface .settings-section:first-child .settings-field {
+  margin-top:10px!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #settings-surface .settings-control-grid .settings-field span {min-width:0}
+html[data-sw-product="sandbox-runtime"] #appShell #page .data-panel .table-wrap:has(#data-table.hidden)::after {display:none!important}
+
+/* Native WebView2 also has a legacy label chevron and uses text-fill on metric cards. */
+html[data-sw-product="sandbox-runtime"] #appShell #settings-surface .settings-field:has(>select)::after {content:none!important;display:none!important}
+html[data-sw-product="sandbox-runtime"] #appShell #runtime-dashboard :is(.runtime-dashboard-freshness,.runtime-dashboard-metric span,.runtime-dashboard-metric small) {
+  opacity:1!important; color:var(--rt-soft)!important; -webkit-text-fill-color:var(--rt-soft)!important;
+}
+html[data-sw-product="sandbox-runtime"][data-theme=light] #appShell #runtime-dashboard :is(.runtime-dashboard-freshness,.runtime-dashboard-metric span,.runtime-dashboard-metric small) {
+  color:#465671!important; -webkit-text-fill-color:#465671!important;
+}
+
+
+/* Desktop console. Dense readable tables and a quiet, solid workspace. */
+html[data-sw-product] {
+ --desk-bg:#f4f6fa;--desk-paper:#fff;--desk-raised:#f8f9fc;--desk-input:#f3f5f9;
+ --desk-ink:#17243b;--desk-sub:#506079;--desk-line:#dce2ec;--desk-rule:#e9edf4;
+ --desk-accent:#6366F1;--desk-focus:#4147b5;--desk-tint:#edf0ff;--desk-hover:#f1f4fd;
+ --desk-pad:clamp(14px,1.25vw,22px);--desk-shadow:0 1px 2px #12275309;
+ --desk-dark:#192740;--desk-eclipse:#263b63;--desk-nighttext:#c8d6ef;
+}
+html[data-sw-product][data-theme=dark] {
+ color-scheme:dark;--desk-bg:#101623;--desk-paper:#182133;--desk-raised:#202c40;--desk-input:#121c2c;
+ --desk-ink:#edf3ff;--desk-sub:#b8c5dc;--desk-line:#36445d;--desk-rule:#2b384f;
+ --desk-focus:#c3caff;--desk-tint:#303967;--desk-hover:#24334d;
+ --desk-dark:#1d2941;--desk-eclipse:#28395c;--desk-shadow:none;
+}
+html[data-sw-product][data-native-parity] :is(#appShell,#app-shell) {
+ --rt-line:var(--desk-line);--rt-panel:var(--desk-paper);--rt-canvas:var(--desk-bg);--rt-ink:var(--desk-ink);
+ --rt-soft:var(--desk-sub);--rt-faint:var(--desk-raised);--rt-selected:var(--desk-tint);--rt-active:var(--desk-focus);
+ --ops-surface:var(--desk-paper);--ops-background:var(--desk-raised);--ops-border:var(--desk-line);
+ --ops-ink:var(--desk-ink);--ops-muted:var(--desk-sub);--ops-selected:var(--desk-tint);
+ color:var(--desk-ink);background:var(--desk-paper);font-variant-numeric:tabular-nums;
+}
+/* Solid modal veils. Do not change security masking on protected fields. */
+html[data-sw-product] body :is(.native-global-topbar,.sidebar,.topbar,.drawer-backdrop,.command-palette,.palette-backdrop,.status-ribbon,.toast,.ops-tools),
+html[data-sw-product] body dialog::backdrop {backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-sw-product] body dialog::backdrop,html[data-sw-product] body :is(.drawer-backdrop,.palette-backdrop){background:rgb(11 21 43 / .29)!important}
+html[data-sw-product][data-theme=dark] body dialog::backdrop,html[data-sw-product][data-theme=dark] body :is(.drawer-backdrop,.palette-backdrop){background:rgb(2 6 15 / .48)!important}
+html[data-sw-product] body :is(dialog:not(.login-shell),.drawer){
+ background-color:var(--desk-paper)!important;color:var(--desk-ink)!important;border-color:var(--desk-line)!important;
+ box-shadow:0 14px 46px rgb(8 25 52 / .16),0 2px 7px rgb(8 25 52 / .07)!important;
+}
+html[data-sw-product] body dialog[open] {border-radius:13px!important;max-height:calc(100dvh - 28px)!important;max-width:calc(100vw - 32px)!important}
+html[data-sw-product] body dialog :is(header,footer,.dialog-actions,.dialog-header,.dialog-footer),html[data-sw-product] body :is(.drawer-header,.drawer-footer){
+ color:var(--desk-ink)!important;background:var(--desk-paper)!important;border-color:var(--desk-line)!important}
+html[data-sw-product] body dialog :is(h2,h3),html[data-sw-product] body .drawer-header h2 {color:var(--desk-ink)!important;letter-spacing:-.025em}
+html[data-sw-product] body :is(#toast-region,#toast-stack) {pointer-events:none!important}
+html[data-sw-product] body :is(#toast-region,#toast-stack) .toast {
+ pointer-events:auto; background:var(--desk-paper)!important;border:1px solid var(--desk-line)!important;
+ padding:12px 14px!important; border-radius:10px!important; box-shadow:0 6px 18px rgb(16 32 64 / .1)!important;
+ color:var(--desk-ink)!important;min-height:0!important;overflow-wrap:anywhere;
+}
+html[data-sw-product] body :is(#toast-region,#toast-stack) .toast small:empty{display:none}
+html[data-sw-product] :is(#appShell,#app-shell) .native-global-topbar {
+ background:var(--desk-paper)!important;border-color:var(--desk-line)!important;box-shadow:none!important;align-items:center!important
+}
+html[data-sw-product] :is(#appShell,#app-shell) #header-search {
+ border:1px solid var(--desk-line)!important;background:var(--desk-input)!important;border-radius:8px!important;
+ box-shadow:none!important;align-self:center!important;margin-block:0!important;top:auto!important;
+}
+html[data-sw-product] :is(#appShell,#app-shell) #header-search:focus-within{
+ border-color:var(--desk-accent)!important;box-shadow:0 0 0 2px var(--desk-tint)!important}
+html[data-sw-product] :is(#appShell,#app-shell) #header-search :is(input,#header-search-scope){
+ background-color:transparent!important;border-radius:0!important;color:var(--desk-ink)!important;box-shadow:none!important;
+}
+html[data-sw-product] :is(#appShell,#app-shell) #header-search #header-search-scope{
+ border:0!important;border-right:1px solid var(--desk-line)!important;min-width:136px!important;font-size:12px!important;font-weight:600!important
+}
+html[data-sw-product] :is(#appShell,#app-shell) #header-search input::placeholder{color:var(--desk-sub)!important}
+html[data-sw-product] :is(#appShell,#app-shell) .native-global-topbar :is(.topbar-actions,.workspace-user-actions) > button{
+ border-radius:7px!important;background-color:transparent!important;box-shadow:none!important;border:1px solid transparent!important
+}
+html[data-sw-product] :is(#appShell,#app-shell) .native-global-topbar .topbar-actions >button:hover{background:var(--desk-hover)!important}
+html[data-sw-product] :is(#appShell,#app-shell) #primaryNavigation{scroll-padding-block:10px}
+html[data-sw-product] :is(#appShell,#app-shell) #primaryNavigation>p{font-size:10px!important;letter-spacing:.08em!important;font-weight:650!important}
+html[data-sw-product] :is(#appShell,#app-shell) #primaryNavigation :is(.nav-item,.app-studio-entry) {transition:background-color 100ms ease}
+html[data-sw-product]:not([data-sidebar=collapsed]) :is(#appShell,#app-shell) #primaryNavigation :is(.nav-item,.app-studio-entry),
+html[data-sw-product]:not([data-sidebar=collapsed]) :is(#appShell,#app-shell) #primaryNavigation .nav-item>span:not(.ops-inventory-count){font-size:13px!important}
+html[data-sw-product] :is(#appShell,#app-shell) #primaryNavigation .ops-inventory-count:not(:empty){font-variant-numeric:tabular-nums;padding:0 5px!important;line-height:18px;border-radius:5px;background:var(--desk-input)}
+html[data-sw-product] :is(#appShell,#app-shell) #primaryNavigation .nav-item:is(.is-active,.active){color:var(--desk-focus)!important;background-color:var(--desk-tint)!important}
+html[data-sw-product] :is(#appShell,#app-shell) .page-heading {background:var(--desk-paper)!important;border-color:var(--desk-line)!important}
+html[data-sw-product] :is(#appShell,#app-shell) :is(.page-heading,.settings-heading,.runtime-dashboard-heading,.resource-page-heading) h1{
+ font-size:21px!important;letter-spacing:-.025em!important;line-height:1.28!important;color:var(--desk-ink)!important;font-weight:680!important}
+html[data-sw-product] :is(#appShell,#app-shell) :is(.breadcrumbs,.breadcrumbs span,.breadcrumb,.breadcrumb span){font-size:11px!important;color:var(--desk-sub)!important}
+html[data-sw-product] :is(#appShell,#app-shell) :is(.ops-summary,.command-tabs,.detail-tabs,.ops-detail [role=tablist]){background:var(--desk-paper)!important;border-color:var(--desk-line)!important}
+html[data-sw-product] :is(#appShell,#app-shell) :is(.ops-summary,.command-tabs,.detail-tabs,.ops-detail [role=tablist]) button[role=tab]{
+ font-size:13px!important;font-weight:550!important;color:var(--desk-sub)!important;background:transparent!important;
+ white-space:nowrap!important;min-width:max-content!important
+}
+html[data-sw-product] :is(#appShell,#app-shell) :is(.ops-summary,.command-tabs,.detail-tabs,.ops-detail [role=tablist]) button[aria-selected=true]{
+ color:var(--desk-focus)!important;font-weight:650!important;box-shadow:inset 0 -2px var(--desk-accent)!important;border-bottom-color:transparent!important}
+html[data-sw-product] :is(#appShell,#app-shell) :is(table,.ops-grid table) :is(th,td) {border-color:var(--desk-rule)!important}
+html[data-sw-product] :is(#appShell,#app-shell) :is(.ops-grid,.table-wrap,.resource-table,.runtime-dashboard-panel,.table-card) th {
+ font-size:12px!important;font-weight:600!important;text-transform:none!important;letter-spacing:0!important;
+ background:var(--desk-raised)!important;color:var(--desk-sub)!important;border-bottom-color:var(--desk-line)!important
+}
+html[data-sw-product] :is(#appShell,#app-shell) :is(.ops-grid,.table-wrap,.resource-table,.runtime-dashboard-panel,.table-card) td{color:var(--desk-ink)!important;font-size:13px!important}
+html[data-sw-product] :is(#appShell,#app-shell) :is(.ops-grid,.table-wrap,.resource-table,.runtime-dashboard-panel,.table-card) tbody tr:not(.is-selected):hover td{background-color:var(--desk-hover)!important}
+html[data-sw-product] :is(#appShell,#app-shell) :is(.ops-name,.name-detail-link){color:var(--desk-focus)!important;font-weight:550!important}
+html[data-sw-product] :is(#appShell,#app-shell) :is(.ops-name,.name-detail-link):hover{text-decoration:underline;text-underline-offset:3px}
+html[data-sw-product] :is(#appShell,#app-shell) .ops-workspace .ops-pager,html[data-sw-product] :is(#appShell,#app-shell) :is(.sw-console-table-footer,.native-page-action-footer,.resource-users-pagination){
+ background:var(--desk-paper)!important;border-color:var(--desk-line)!important;color:var(--desk-sub)!important;font-size:12px!important;box-shadow:none!important
+}
+html[data-sw-product] :is(#appShell,#app-shell) .ops-workspace .ops-detail header{background:var(--desk-raised)!important;border-color:var(--desk-line)!important}
+html[data-sw-product] :is(#appShell,#app-shell) .ops-workspace .ops-detail header h2{background:transparent!important;color:var(--desk-ink)!important;font-size:15px!important;font-weight:650!important}
+html[data-sw-product] :is(#appShell,#app-shell) .ops-detail :is(.ops-properties,dd,dt){border-color:var(--desk-rule)!important}
+html[data-sw-product] :is(#appShell,#app-shell) .ops-detail .ops-properties dd{color:var(--desk-ink)!important}
+html[data-sw-product] :is(#appShell,#app-shell) .ops-detail .ops-properties dt{color:var(--desk-sub)!important}
+html[data-sw-product] :is(#appShell,#app-shell) .ops-workspace .ops-detail:not(:has(header)):has(.ops-empty),
+html[data-sw-product] :is(#appShell,#app-shell) .ops-workspace:has(.ops-detail>.ops-empty) .ops-separator{display:none!important}
+html[data-sw-product] :is(#appShell,#app-shell) .ops-workspace:has(.ops-detail>.ops-empty) .ops-grid {display:block!important;flex:1 1 0!important;height:auto!important;max-height:none!important}
+html[data-sw-product] :is(#appShell,#app-shell) .ops-grid .ops-empty{color:var(--desk-sub)!important;font-size:13px!important}
+html[data-sw-product] :is(#appShell,#app-shell) .ops-workspace .ops-tools .ops-icon-action {border-radius:7px!important}
+html[data-sw-product] :is(#appShell,#app-shell) :is(.table-wrap,.ops-grid,.ops-detail,.ops-tasks,.panel) {scrollbar-width:thin;scrollbar-color:var(--desk-line) transparent;scroll-padding-bottom:8px}
+html[data-sw-product] :is(#appShell,#app-shell,dialog,.drawer) :is(button,a,input,select,textarea,[tabindex]):focus-visible {outline:2px solid #6366F1!important;outline-offset:1px}
+html[data-sw-product] :is(#appShell,#app-shell,dialog,.drawer) select{appearance:none!important;background-image:url("./assets/icons/chevron.svg")!important;background-repeat:no-repeat!important;background-position:right 10px center!important;background-size:11px!important;padding-right:28px!important}
+html[data-sw-product][data-theme=dark] :is(#appShell,#app-shell,dialog,.drawer) select {color-scheme:dark;background-color:var(--desk-input)!important;color:var(--desk-ink)!important;border-color:var(--desk-line)!important}
+html[data-sw-product][data-theme=dark] :is(#appShell,#app-shell,dialog,.drawer) select option{background:var(--desk-paper)!important;color:var(--desk-ink)!important}
+html[data-sw-product][data-theme=dark] :is(#appShell,#app-shell,dialog,.drawer) img[src*="/icons/"]:not([src*="status"]){filter:brightness(0) invert(.92)!important}
+html[data-sw-product][data-theme=dark] :is(#appShell,#app-shell) .topbar-actions button img[src*="/profile/"]{filter:none!important}
+html[data-sw-product][data-theme=dark] :is(#appShell,#app-shell) .sw-status-pill{background:white!important;color:#243449!important;border-color:#d7dfec!important}
+html[data-sw-product][data-theme=dark] :is(#appShell,#app-shell) .sw-status-pill *{color:#243449!important}
+@media(prefers-reduced-motion:reduce){html[data-sw-product] body :is(#primaryNavigation button,.drawer,dialog,.ops-workspace button,.toast){transition:none!important;animation:none!important}}
+
+html[data-sw-product] :is(#appShell,#app-shell) #header-search kbd {color:var(--desk-sub)!important;background:var(--desk-paper)!important;border-color:var(--desk-line)!important;box-shadow:none!important}
+html[data-sw-product] :is(#appShell,#app-shell) .ops-workspace .ops-summary button[aria-selected=true],
+html[data-sw-product] :is(#appShell,#app-shell) .ops-workspace :is(.ops-tab,.ops-tabs button).active {color:var(--desk-focus)!important}
+html[data-sw-product][data-theme=dark] :is(#appShell,#app-shell,dialog,.drawer) :is(select, #header-search #header-search-scope){
+ background-image:url("./assets/icons/chevron.svg"),linear-gradient(90deg,transparent calc(100% - 29px),#a9b8d1 0)!important;
+ background-size:11px,100% 100%!important;background-position:right 9px center,center!important}
+html[data-sw-product][data-theme=dark] :is(#appShell,#app-shell,dialog,.drawer) button:is(.secondary,.quiet,.button.secondary):not(:disabled){
+ color:var(--desk-ink)!important;-webkit-text-fill-color:var(--desk-ink)!important;border-color:var(--desk-line)!important;background:var(--desk-raised)!important}
+html[data-sw-product] :is(#appShell,#app-shell) .ops-workspace:has(.ops-empty) .ops-grid{min-height:0}
+
+/* Forms use the same readable surfaces as the surrounding workspace. */
+html[data-sw-product][data-theme=dark] body :is(dialog[open],.drawer[aria-hidden=false]) :is(label>span:not(.toggle),label strong,.field span,.sw-command-search span,legend){color:var(--desk-ink)!important;-webkit-text-fill-color:var(--desk-ink)!important}
+html[data-sw-product][data-theme=dark] body :is(dialog[open],.drawer[aria-hidden=false]) :is(.eyebrow,.dialog-copy,label small,.field small,.field-help){color:var(--desk-sub)!important;-webkit-text-fill-color:var(--desk-sub)!important}
+html[data-sw-product] body :is(dialog[open],.drawer[aria-hidden=false]) :is(input:not([type=checkbox],[type=radio],[type=file],[type=range],[type=hidden],[type=submit],[type=button]),textarea){
+ background:var(--desk-input)!important;color:var(--desk-ink)!important;-webkit-text-fill-color:var(--desk-ink)!important;border:1px solid var(--desk-line)!important;border-radius:6px!important}
+html[data-sw-product] body :is(dialog[open],.drawer[aria-hidden=false]) :is(input,textarea)::placeholder{color:var(--desk-sub)!important;-webkit-text-fill-color:var(--desk-sub)!important;opacity:1}
+html[data-sw-product] body :is(dialog[open],.drawer[aria-hidden=false]) :is(input,textarea)[aria-invalid=true]{border-color:#d34352!important}
+html[data-sw-product] body :is(dialog[open],.drawer[aria-hidden=false]) [role=tablist]{background-color:var(--desk-raised)!important;border-color:var(--desk-line)!important}
+html[data-sw-product] body :is(dialog[open],.drawer[aria-hidden=false]) [role=tab]:not(:disabled){color:var(--desk-sub)!important}
+html[data-sw-product] body :is(dialog[open],.drawer[aria-hidden=false]) [role=tab][aria-selected=true]{color:var(--desk-focus)!important;border-bottom-color:var(--desk-accent)!important}
+
+/* Runtime dashboard: emphasize actual counts without hiding collection state. */
+html[data-sw-product] #appShell #runtime-dashboard .runtime-dashboard-metrics:not([hidden]){
+ background:linear-gradient(108deg,var(--desk-dark),var(--desk-eclipse))!important;
+ border:1px solid #32466b!important;border-radius:12px!important;gap:0!important;overflow:hidden!important;
+}
+html[data-sw-product] #appShell #runtime-dashboard .runtime-dashboard-metrics:not([hidden]) .runtime-dashboard-metric{
+ background:transparent!important;border:0!important;border-radius:0!important;padding:15px 20px!important;
+ box-shadow:none!important;text-align:left!important;cursor:pointer;min-height:104px!important
+}
+html[data-sw-product] #appShell #runtime-dashboard .runtime-dashboard-metrics:not([hidden]) .runtime-dashboard-metric+.runtime-dashboard-metric{border-left:1px solid #ffffff28!important}
+html[data-sw-product] #appShell #runtime-dashboard .runtime-dashboard-metrics:not([hidden]) .runtime-dashboard-metric:is(:hover,:focus-visible){background-color:#ffffff0f!important;outline-offset:-3px!important}
+html[data-sw-product] #appShell #runtime-dashboard .runtime-dashboard-metrics:not([hidden]) .runtime-dashboard-metric :is(span,small){
+ color:var(--desk-nighttext)!important;-webkit-text-fill-color:var(--desk-nighttext)!important;font-size:12px!important
+}
+html[data-sw-product] #appShell #runtime-dashboard .runtime-dashboard-metrics:not([hidden]) .runtime-dashboard-metric strong{font-size:27px!important;line-height:1.2!important;font-weight:660!important;color:#fff!important;-webkit-text-fill-color:#fff!important;letter-spacing:-.02em}
+html[data-sw-product] #appShell #runtime-dashboard .runtime-dashboard-metric::after {filter:brightness(0) invert(1)!important;opacity:.8!important}
+html[data-sw-product] #appShell #runtime-dashboard .runtime-dashboard-panel{box-shadow:var(--desk-shadow)!important;border-radius:11px!important}
+html[data-sw-product] #appShell #runtime-dashboard .runtime-dashboard-panel>h2{
+ padding:0 14px!important;min-height:42px!important;font-size:14px!important;font-weight:650!important;letter-spacing:-.01em;
+ background:var(--desk-paper)!important;border-bottom:1px solid var(--desk-line)!important
+}
+html[data-sw-product] #appShell #runtime-dashboard .runtime-dashboard-panel p{color:var(--desk-sub)!important;opacity:1!important}
+html[data-sw-product] #appShell #runtime-dashboard .runtime-dashboard-panel button{color:var(--desk-focus)!important;background:var(--desk-tint)!important;
+ border-radius:6px!important;padding:3px 9px!important;font-size:12px!important;font-weight:600!important}
+html[data-sw-product] #appShell #runtime-dashboard :is(.runtime-dashboard-runtime,.runtime-dashboard-bar) {padding-inline:14px!important}
+html[data-sw-product] #appShell #runtime-dashboard .runtime-dashboard-runtime>*{font-size:13px!important}
+html[data-sw-product] #appShell #runtime-dashboard .runtime-dashboard-bar :is(meter,progress){height:7px!important}
+html[data-sw-product] #appShell #page .ops-workspace .ops-tools button.ops-icon-action,
+html[data-sw-product] #appShell #page .heading-actions button:not(.hidden):not([hidden]){
+ width:34px!important;height:34px!important;min-width:34px!important;display:inline-flex!important;align-items:center!important;
+ justify-content:center!important;padding:0!important;border:1px solid var(--desk-line)!important;background:var(--desk-raised)!important;
+ border-radius:7px!important;box-shadow:none!important;
+}
+html[data-sw-product] #appShell #page .heading-actions{background:transparent!important;border:0!important;box-shadow:none!important;gap:5px!important;padding:0!important}
+html[data-sw-product] #appShell #page .heading-actions :is(#create-button,#wasm-run-button):not(.hidden){background:var(--desk-accent)!important;border-color:var(--desk-accent)!important}
+html[data-sw-product] #appShell #page .heading-actions :is(#create-button,#wasm-run-button) img{filter:brightness(0) invert(1)!important}
+html[data-sw-product] #appShell #page .heading-actions button[hidden],
+html[data-sw-product] #appShell #page .ops-workspace .ops-tools .ops-icon-action[hidden]{display:none!important}
+html[data-sw-product] #appShell #page .ops-workspace .ops-tools button.ops-icon-action:hover,
+html[data-sw-product] #appShell #page .heading-actions button:enabled:hover:not(#create-button,#wasm-run-button){border-color:var(--desk-accent)!important;background-color:var(--desk-tint)!important}
+html[data-sw-product] #appShell #page .data-panel .table-wrap{scroll-padding-bottom:62px}
+html[data-sw-product] #appShell #page .data-panel .table-wrap:has(#data-table:not(.hidden)) {padding-bottom:60px!important;box-sizing:border-box}
+html[data-sw-product] #appShell #page .ops-workspace .ops-detail header{min-height:42px;padding-inline:14px}
+html[data-sw-product] #appShell #page .ops-workspace .ops-detail .ops-properties{padding-inline:4px}
+html[data-sw-product] #appShell #page .ops-workspace .ops-tools{box-shadow:none!important}
+html[data-sw-product] #appShell #settings-surface .settings-section,html[data-sw-product] #appShell #resources-surface dl{
+ box-shadow:var(--desk-shadow)!important;border:1px solid var(--desk-line)!important;border-radius:12px!important}
+html[data-sw-product] #appShell #settings-surface .settings-section h2{font-weight:650!important;letter-spacing:-.02em}
+html[data-sw-product] #appShell #settings-surface .settings-section .settings-field select {min-height:36px!important;border-radius:7px!important}
+html[data-sw-product] #appShell #header-search #header-search-scope option {color:var(--desk-ink);background:var(--desk-paper)}
+html[data-sw-product] #appShell #header-search:has(input:disabled) :is(input,kbd){visibility:hidden}
+html[data-sw-product] #appShell #header-search:has(input:disabled){background:var(--desk-paper)!important;border-color:transparent!important}
+html[data-sw-product] #appShell #header-search:has(input:disabled) #header-search-scope{border:1px solid var(--desk-line)!important;border-radius:7px!important}
+html[data-sw-product] #appShell #header-search:has(input:disabled) img{visibility:hidden}
+html[data-sw-product] body:has(.drawer[aria-hidden=false]) #toast-stack{right:auto!important;left:16px!important;max-width:min(340px,38vw)!important}
+
+html[data-sw-product] #appShell #page :is(.table-footer,#page-indicator,.page-indicator) :is(b,strong),
+html[data-sw-product] #appShell #page :is(.metric-card small,small[id^="metric-label-"]){color:var(--desk-sub)!important}
+html[data-sw-product] #appShell #page .heading-actions :is(#create-button,#wasm-run-button):enabled:hover{background-color:var(--desk-accent)!important;box-shadow:0 0 0 3px var(--desk-tint)!important}
+
+/* Background collection notices must not cover task controls. */
+html[data-sw-product] body:has(.drawer[aria-hidden=false]) #appShell #wasm-notice:not(.hidden){visibility:hidden!important;pointer-events:none!important}
+html[data-sw-product] body:has(.drawer[aria-hidden=false]) #toast-stack{max-width:clamp(180px,calc(100vw - 692px),340px)!important}
+
+/* A dynamically mounted action has the same centre and hit area as the fixed actions. */
+html[data-sw-product] #appShell #page .heading-actions button:not([hidden]):not(.hidden){
+ align-items:center!important;justify-content:center!important;gap:0!important;min-width:34px!important;line-height:1!important}
+html[data-sw-product] #appShell #page .heading-actions button img.ui-icon{margin:0!important;flex:0 0 17px!important;width:17px!important;height:17px!important;position:static!important}
+
+/* The single shell search doubles as the draggable desktop caption. */
+html[data-sw-product="sandbox-runtime"] #appShell #runtime-titlebar {
+  display:grid!important; grid-template-columns:minmax(184px,1fr) minmax(300px,560px) minmax(184px,1fr)!important;
+  gap:10px!important; align-items:center!important; padding-inline:14px!important;
+  border-top:none!important; border-bottom:1px solid var(--desk-line)!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #runtime-titlebar .brand {
+  width:auto!important; height:44px!important; min-height:0!important; padding:0!important; margin:0!important; justify-self:start;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #runtime-titlebar #header-search {
+  grid-column:2; width:100%!important; min-width:0!important; max-width:none!important;
+  margin:0!important; justify-self:center!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #global-search { min-width:0!important; }
+html[data-runtime-caption] #appShell #runtime-titlebar { -webkit-app-region:drag; app-region:drag; user-select:none; }
+html[data-runtime-caption] #appShell #header-search,
+html[data-runtime-caption] #appShell #header-search * { -webkit-app-region:no-drag; app-region:no-drag; }
+html[data-sw-product="sandbox-runtime"] #appShell #product-sidebar {
+  display:flex!important; flex-direction:column!important; gap:0!important;
+  min-height:0!important; padding-block:0!important; overflow:visible!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #product-sidebar .sidebar-utilities {
+  display:flex!important; align-items:center!important; justify-content:center!important; gap:10px!important;
+  position:relative!important; inset:auto!important; margin:0!important; padding:10px 4px!important;
+  height:auto!important; width:100%!important; flex:0 0 auto!important; box-sizing:border-box;
+  border-top:1px solid var(--desk-line); background:var(--desk-paper); overflow:visible!important;
+}
+html[data-sw-product="sandbox-runtime"][data-sidebar=collapsed] #appShell #product-sidebar .sidebar-utilities {
+  flex-direction:column!important; gap:5px!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #product-sidebar .sidebar-utilities :is(.icon-button,#account-button) {
+  position:relative!important; inset:auto!important; display:inline-flex!important; justify-content:center!important;
+  align-items:center!important; width:34px!important; min-width:34px!important; height:34px!important;
+  flex:0 0 34px!important; padding:0!important; border-radius:8px!important;
+  background:transparent!important; border:1px solid transparent!important; overflow:visible!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #product-sidebar .sidebar-utilities :is(.icon-button,#account-button):is(:hover,:focus-visible,.active,[aria-expanded=true]) {
+  background:var(--desk-tint)!important; border-color:var(--desk-line)!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #product-sidebar #account-portrait {height:26px!important;width:26px!important}
+html[data-sw-product="sandbox-runtime"] #appShell #product-sidebar #notification-count:not(.hidden) {
+  position:absolute!important; inset:-3px -4px auto auto!important; max-width:33px; font-size:10px!important;
+}
+html[data-sw-product="sandbox-runtime"][data-theme=dark] #appShell #product-sidebar .sidebar-utilities button .ui-icon {
+  filter:brightness(0) invert(.92)!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #product-sidebar .console-account {position:static!important}
+html[data-sw-product="sandbox-runtime"] #appShell #product-sidebar #account-panel:not([hidden]) {
+  position:fixed!important; inset:auto auto 105px 10px!important; z-index:1000!important;
+  background:var(--desk-paper)!important; color:var(--desk-ink)!important; border:1px solid var(--desk-line)!important;
+  border-radius:10px; width:min(275px,90vw)!important; overflow-wrap:anywhere;
+}
+html[data-sw-product="sandbox-runtime"][data-sidebar=collapsed] #appShell #product-sidebar #account-panel:not([hidden]) {
+  bottom:54px!important; left:54px!important;
+}
+/* One non-wrapping row above the pager. No estimated width or absolute overlays. */
+html[data-sw-product="sandbox-runtime"] #appShell #page .ops-workspace > .inventory-dock {
+  display:flex; align-items:flex-end; flex:0 0 62px; order:2; box-sizing:border-box;
+  width:100%; min-width:0; height:62px; padding:10px 14px 13px; gap:5px;
+  background:var(--rt-panel); border-top:1px solid var(--rt-line);
+}
+html[data-sw-product="sandbox-runtime"] #appShell #page .inventory-dock .ops-tools {
+  position:static!important; display:flex!important; flex:1 1 auto!important; align-items:center!important;
+  min-width:0!important; width:auto!important; height:36px!important; min-height:0!important;
+  margin:0!important; padding:0!important; border:0!important; gap:5px!important;
+  justify-content:safe end!important; overflow-x:auto!important; overflow-y:hidden!important; scrollbar-width:thin;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #page .inventory-dock .heading-actions {
+  position:static!important; flex:0 0 auto!important; height:36px!important;
+  align-items:center!important; margin:0!important; transform:none!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #page .inventory-dock .ops-tools :is(.ops-selection,.ops-task-toggle) {
+  min-width:0!important; flex-shrink:1!important; overflow:hidden; text-overflow:ellipsis;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #page .inventory-dock .ops-tools .ops-task-toggle { min-width:70px!important; }
+html[data-sw-product="sandbox-runtime"] #appShell #page .inventory-dock .ops-tools .ops-selection { margin:0 4px!important; }
+
+html[data-sw-product="sandbox-runtime"] #appShell #product-sidebar .sidebar-foot {
+  margin:0!important; width:100%!important; box-sizing:border-box!important;
+}
+html[data-runtime-caption] #runtime-welcome:not([hidden]) .welcome-brand { -webkit-app-region:drag; app-region:drag; }
+html[data-runtime-caption] #runtime-welcome:not([hidden]) .welcome-brand :is(a,button) { -webkit-app-region:no-drag; app-region:no-drag; }
+
+/* Retain all navigation targets above the utilities on a short desktop. */
+@media (max-height:710px) {
+  html[data-sw-product="sandbox-runtime"][data-sidebar=collapsed] #appShell #primaryNavigation {
+    gap:2px!important; padding-block:6px!important;
+  }
+  html[data-sw-product="sandbox-runtime"][data-sidebar=collapsed] #appShell #primaryNavigation > .nav-item {
+    height:33px!important; min-height:33px!important; flex-basis:33px!important;
+  }
+  html[data-sw-product="sandbox-runtime"]:not([data-sidebar=collapsed]) #appShell #primaryNavigation {
+    gap:1px!important; padding-block:6px!important;
+  }
+  html[data-sw-product="sandbox-runtime"]:not([data-sidebar=collapsed]) #appShell #primaryNavigation > p {
+    padding-block:3px!important; margin-block:3px!important;
+  }
+}
+
+html[data-sw-product="sandbox-runtime"][data-native-parity] body[data-login-layout="sylvara"] #runtime-welcome.runtime-welcome:not([hidden]) .welcome-panel.login-panel {
+  background:var(--desk-paper)!important; color:var(--desk-ink)!important;
+}
+html[data-sw-product="sandbox-runtime"][data-native-parity] #runtime-welcome .welcome-panel .welcome-card h2 {
+  color:var(--desk-ink)!important;
+}
+html[data-sw-product="sandbox-runtime"][data-native-parity] #runtime-welcome .welcome-panel .welcome-account {
+  color:var(--desk-sub)!important;
+}
+html[data-sw-product="sandbox-runtime"][data-theme=dark] #appShell #runtime-titlebar #header-search-scope {
+  background-image:url('./assets/icons/chevron.svg'),linear-gradient(90deg,transparent calc(100% - 29px),#b9c6dc calc(100% - 29px))!important;
+  background-size:13px,100% 100%!important;
+}
+html[data-sw-product="sandbox-runtime"] #appShell #runtime-titlebar #global-search:focus {
+  box-shadow:none!important; outline:none!important; border-color:transparent!important;
+}
+
+/* Window controls are native siblings of WebView2. Never put a web close
+   control in the same hit zone, even for top-layer dialogs. */
+html[data-runtime-caption][data-sw-product="sandbox-runtime"] {
+  --runtime-caption-height:46px;
+  --runtime-work-height:calc(100dvh - var(--runtime-caption-height));
+}
+html[data-runtime-caption][data-sw-product="sandbox-runtime"] body dialog[open] {
+  top:var(--runtime-caption-height)!important;
+  max-height:calc(var(--runtime-work-height) - 14px)!important;
+}
+html[data-runtime-caption][data-sw-product="sandbox-runtime"] body :is(
+  dialog.resource-detail-dialog[open],dialog.console-inspector[open],dialog.container-detail-drawer[open],
+  .drawer,#command-palette,#drawer-backdrop) {
+  top:var(--runtime-caption-height)!important; bottom:0!important; box-sizing:border-box!important;
+  height:var(--runtime-work-height)!important; max-height:var(--runtime-work-height)!important;
+}
+html[data-runtime-caption][data-sw-product="sandbox-runtime"] body dialog[open]::backdrop {
+  top:var(--runtime-caption-height)!important;
+}
+html[data-runtime-caption][data-sw-product="sandbox-runtime"] #command-palette .cli-workspace {
+  height:100%!important; max-height:100%!important; min-height:0!important;
+}
+
+/* Stackflow desktop layout. Single scrolling navigation and a fixed command row. */
+html[data-sf] {
+ --sf-size:246px; --sf-bar:#283b83; --sf-end:#344e91; --sf-deep:#1c2c65;
+ --sf-light:#f3f6fb; --sf-ink:#142945; --sf-muted:#526885; --sf-sel:#e2e7fb;
+ --sf-rule:#dbe3ee; --sf-paper:#fff; --sf-accent:#6366F1; --sf-safe:14px;
+}
+html[data-sf][data-sw-product="stackliner"] { --sf-bar:#192f50; --sf-end:#18566b; --sf-deep:#102841; --sf-sel:#dceeee; }
+html[data-sf][data-theme=dark] {--sf-light:#151f30;--sf-paper:#0f1827;--sf-ink:#e8effb;--sf-muted:#a5bad6;--sf-sel:#2a3a58;--sf-rule:#304159;--sf-deep:#0c1930}
+html[data-sf][data-sidebar=collapsed] { --sf-size:48px; }
+html[data-sf][data-runtime-caption] { --sf-safe:148px; }
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) {
+ display:grid!important;grid-template-columns:var(--sf-size) minmax(0,1fr)!important;grid-template-rows:46px minmax(0,1fr)!important;
+ width:100%!important;height:100vh!important;height:100dvh!important;max-height:100dvh!important;min-height:0!important;
+ margin:0!important;padding:0!important;overflow:hidden!important;gap:0!important;box-sizing:border-box!important;
+}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .main-content {grid-area:2 / 2!important;padding-top:0!important;min-height:0!important;min-width:0!important;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;margin:0!important;align-self:stretch!important;}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) {grid-area:1/1/2/-1!important;position:relative!important;inset:auto!important;display:flex!important;flex-flow:row nowrap!important;align-items:center!important;justify-content:start!important;gap:5px!important;height:46px!important;min-height:46px!important;max-height:46px!important;margin:0!important;padding:0 var(--sf-safe) 0 0!important;border:0!important;box-shadow:none!important;background:linear-gradient(108deg,var(--sf-deep),var(--sf-bar) 33%,var(--sf-end))!important;color:white!important;box-sizing:border-box!important;z-index:40!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) .brand {display:flex!important;align-items:center!important;justify-content:center!important;width:48px!important;flex:0 0 48px!important;margin:0!important;padding:0!important;border:0!important;background:none!important;min-width:0!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) .brand > :not(img) {display:none!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) .brand img.brand-mark {display:block!important;width:25px!important;height:25px!important;filter:none!important;object-fit:contain}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) :is(.sf-switch,.sf-switch *,#header-search,#header-search *,#refresh-button) {-webkit-app-region:no-drag;app-region:no-drag}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) .sf-switch {display:flex;align-items:stretch;flex:0 1 auto;height:100%;min-width:0;overflow-x:auto;scrollbar-width:none;margin-right:clamp(10px,3vw,58px)}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) .sf-link {background:none!important;border:0!important;border-radius:0!important;color:#e6efff!important;padding:0 clamp(9px,1.05vw,17px)!important;height:100%!important;width:auto!important;flex:none!important;font-size:13px!important;font-weight:500!important;letter-spacing:0!important;white-space:nowrap!important;cursor:pointer}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) .sf-link:is([aria-pressed=true],:hover) {background:rgba(255,255,255,.105)!important;color:white!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) .sf-link[aria-pressed=true] {box-shadow:inset 0 -3px 0 #a9c9ff!important;font-weight:650!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) #header-search {position:relative!important;inset:auto!important;transform:none!important;flex:0 1 clamp(260px,35vw,520px)!important;min-width:185px!important;width:auto!important;max-width:520px!important;height:32px!important;min-height:32px!important;padding:0 8px!important;background:#ffffff15!important;color:white!important;border:1px solid #ffffff59!important;border-radius:6px!important;margin:0!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:8px!important;overflow:visible!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) #header-search:focus-within {box-shadow:0 0 0 2px #b8d8ff!important;background:#ffffff20!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) #header-search :is(input,select) {color:white!important;border:0!important;background-color:transparent!important;font-size:12.5px!important;box-shadow:none!important;height:28px!important;min-height:0!important;padding-block:0!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) #header-search input {min-width:40px!important;flex:1 1 auto!important;padding:0!important;width:0!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) #header-search input::placeholder {color:#e3eafa!important;opacity:1}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) #header-search #header-search-scope {flex:0 1 140px!important;max-width:35%!important;min-width:0!important;border-right:1px solid #ffffff35!important;border-radius:0!important;padding-left:2px!important;padding-right:25px!important;cursor:pointer}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) #header-search option {background:var(--sf-paper);color:var(--sf-ink)}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) #header-search kbd {color:white!important;background:none!important;border:1px solid #ffffff5c!important;line-height:17px!important;height:18px!important;padding:0 5px!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) #refresh-button {display:grid!important;place-items:center!important;background:transparent!important;width:32px!important;min-width:32px!important;height:32px!important;border:none!important;padding:0!important;margin:0!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) #refresh-button:hover {background-color:#ffffff26!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) :is(#header-search,#refresh-button) img {filter:brightness(0) invert(1)!important;flex-shrink:0}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) :is(#product-sidebar,.sidebar)[data-sf-rail] {position:relative!important;grid-area:2/1!important;inset:auto!important;align-self:stretch!important;display:grid!important;grid-template-columns:48px minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) auto 45px!important;width:var(--sf-size)!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;padding:0!important;margin:0!important;gap:0!important;background:linear-gradient(90deg,transparent 48px,var(--sf-light) 48px),linear-gradient(var(--sf-deep),var(--sf-end))!important;border:none!important;box-shadow:inset -1px 0 var(--sf-rule)!important;overflow:visible!important;z-index:32!important;box-sizing:border-box!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) :is(#product-sidebar,.sidebar)[data-sf-rail] #primaryNavigation {grid-area:1 / 1!important;min-height:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;overflow:auto!important;scrollbar-width:none;width:48px!important;min-width:0!important;max-width:48px!important;height:auto!important;inset:auto!important;position:relative!important;gap:3px!important;padding:8px 0!important;margin:0!important;border:0!important;background:none!important;box-sizing:border-box!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) :is(#product-sidebar,.sidebar)[data-sf-rail] #primaryNavigation > :not(button):not(a) {display:none!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) :is(#product-sidebar,.sidebar)[data-sf-rail] #primaryNavigation :is(a,button):not([hidden]):not(.is-hidden), html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) :is(#product-sidebar,.sidebar)[data-sf-rail] .topbar-actions :is(#account-button,#header-signals,#notification-button):not([hidden]) {position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:0!important;flex:none!important;box-sizing:border-box!important;width:36px!important;height:35px!important;min-width:36px!important;min-height:35px!important;max-width:36px!important;max-height:none!important;border:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;border-radius:7px!important;font-size:0!important;margin:0!important;padding:0!important;color:white!important;cursor:pointer}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) :is(#product-sidebar,.sidebar)[data-sf-rail] #primaryNavigation :is(button,a)::before,html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) :is(#product-sidebar,.sidebar)[data-sf-rail] #primaryNavigation :is(button,a)::after,html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) :is(#product-sidebar,.sidebar)[data-sf-rail] #primaryNavigation :is(button,a) > :not(img) {display:none!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) :is(#product-sidebar,.sidebar)[data-sf-rail] #primaryNavigation :is(a,button) img, html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) :is(#product-sidebar,.sidebar)[data-sf-rail] .topbar-actions :is(#header-signals,#notification-button) img {position:static!important;margin:0!important;width:18px!important;height:18px!important;transform:none!important;filter:brightness(0) invert(1)!important;opacity:.94!important;display:block!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) :is(#product-sidebar,.sidebar)[data-sf-rail] #primaryNavigation :is(a,button):hover,html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) :is(#product-sidebar,.sidebar)[data-sf-rail] .topbar-actions button:not(:disabled):hover {background:#ffffff21!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) :is(#product-sidebar,.sidebar)[data-sf-rail] #primaryNavigation :is(a.nav-item,button.nav-item):is(.active,.is-active,[aria-current=page]) {background:#f6f9ff!important;box-shadow:0 1px 3px #0e1c4726!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) :is(#product-sidebar,.sidebar)[data-sf-rail] #primaryNavigation :is(a,button):is(.active,.is-active,[aria-current=page]) img {filter:brightness(.42) saturate(1.4)!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) :is(#product-sidebar,.sidebar)[data-sf-rail] .sf-sections {grid-area:1/2/3/3;min-width:0;overflow:auto;scrollbar-width:thin;padding:14px 8px 16px 9px;color:var(--sf-ink)}
+html[data-sf][data-sidebar=collapsed] :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) :is(#product-sidebar,.sidebar)[data-sf-rail] .sf-sections {display:none!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) :is(#product-sidebar,.sidebar)[data-sf-rail] .sf-heading {display:block;padding:2px 9px 14px;font-size:15px;font-weight:650;letter-spacing:-.02em;overflow-wrap:anywhere;color:var(--sf-ink)}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) :is(#product-sidebar,.sidebar)[data-sf-rail] .sf-link {display:flex!important;align-items:center!important;justify-content:space-between!important;line-height:18px!important;width:100%!important;max-width:100%!important;margin:0 0 2px!important;gap:6px!important;white-space:normal!important;text-align:left!important;padding:8px 9px!important;height:auto!important;min-height:34px!important;border-radius:5px!important;border:0!important;box-shadow:none!important;background:transparent!important;color:var(--sf-ink)!important;font-size:13px!important;font-weight:450!important;cursor:pointer}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) :is(#product-sidebar,.sidebar)[data-sf-rail] .sf-link:hover {background:var(--sf-paper)!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) :is(#product-sidebar,.sidebar)[data-sf-rail] .sf-link[aria-current=page] {background:var(--sf-sel)!important;font-weight:650!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) :is(#product-sidebar,.sidebar)[data-sf-rail] .sf-name {min-width:0;overflow-wrap:anywhere}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) :is(#product-sidebar,.sidebar)[data-sf-rail] .sf-count {color:var(--sf-muted);font-size:11px;font-variant-numeric:tabular-nums}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) :is(#product-sidebar,.sidebar)[data-sf-rail] .topbar-actions {grid-area:2/1!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-end!important;gap:5px!important;width:48px!important;height:auto!important;min-height:0!important;max-width:none!important;margin:0!important;padding:5px 0 8px!important;background:none!important;border:0!important;position:static!important;overflow:visible!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) :is(#product-sidebar,.sidebar)[data-sf-rail] .topbar-actions .console-account {position:static!important;margin:0!important;padding:0!important;width:auto!important;overflow:visible!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) :is(#product-sidebar,.sidebar)[data-sf-rail] .topbar-actions #account-button img {height:26px!important;width:26px!important;filter:none!important;border-radius:50%;box-shadow:0 0 0 1px #ffffff80}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) :is(#product-sidebar,.sidebar)[data-sf-rail] .topbar-actions #account-panel:not([hidden]) {position:fixed!important;inset:auto auto 48px 51px!important;max-height:calc(100dvh - 105px)!important;overflow-y:auto!important;z-index:100!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) :is(#product-sidebar,.sidebar)[data-sf-rail] .sw-console-nav-footer {grid-area:3/1/4/3!important;display:flex!important;position:relative!important;inset:auto!important;width:100%!important;height:45px!important;min-height:45px!important;padding:0!important;margin:0!important;background:none!important;border-top:1px solid var(--sf-rule)!important;box-sizing:border-box!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) :is(#product-sidebar,.sidebar)[data-sf-rail] #sidebar-toggle {display:flex!important;align-items:center!important;justify-content:start!important;gap:23px!important;height:44px!important;width:100%!important;margin:0!important;padding:0 15px!important;background:transparent!important;color:var(--sf-muted)!important;font-size:12px!important;border:0!important;box-shadow:none!important;white-space:normal!important;text-align:left!important;overflow:hidden!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) :is(#product-sidebar,.sidebar)[data-sf-rail] #sidebar-toggle img {filter:brightness(0) invert(1)!important;width:18px!important;height:18px!important;flex:none!important;margin:0!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) :is(.sf-link,#primaryNavigation button,#sidebar-toggle):focus-visible {outline:2px solid #94baff!important;outline-offset:-2px!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) .main-content :is(.native-page-heading,.command-tabs) {background:var(--sf-paper)!important;box-shadow:none!important;border-color:var(--sf-rule)!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) .main-content table thead th {background:var(--sf-light)!important;color:var(--sf-muted)!important;font-weight:600!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) .main-content table tbody tr:hover td {background-color:var(--sf-light)}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) .main-content :is(.ops-panel,.workspace-panel,.section-card,.card) {box-shadow:none;border-color:var(--sf-rule)}
+@media(max-width:1120px) {
+ html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) .sf-switch {margin-right:4px}
+ html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) .sf-link {font-size:12px!important;padding:0 8px!important}
+ html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) #header-search {flex-basis:346px!important}
+}
+@media(max-width:920px) {
+ html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) #header-search {flex-basis:318px!important}
+ html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) #header-search kbd {display:none!important}
+ html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) .sf-link {padding:0 6px!important}
+}
+
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) :is(#product-sidebar,.sidebar)[data-sf-rail] .sf-sections .sf-link[aria-current=page] {box-shadow:inset 3px 0 var(--sf-accent)!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) #panel-overview .command-tabs {min-height:44px}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) .command-tabs .command-tab {height:100%!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) .brand img.brand-mark {border-radius:6px}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) #primaryNavigation [hidden] {display:none!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) .main-content img[src$="/eye.svg"] {content:url('./assets/icons/comment-info.svg')}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) .main-content .command-tabs {align-self:end;height:44px!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) .main-content .native-page-heading:has(.command-tabs:not([hidden])) {padding-bottom:0!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) .main-content .native-page-heading:has(.command-tabs:not([hidden])) .command-tabs{margin-bottom:0!important}
+
+html[data-sf] body :is(#app-shell,#appShell) :is(.brand .brand-mark,.brand img,.brand,.brand-mark,.brand-icon) {background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) .brand img.brand-mark {background:transparent!important;border-radius:0!important;border:none!important;padding:0!important;box-shadow:none!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) #header-search select#header-search-scope {color-scheme:dark;max-width:37%!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) .main-content .command-tab {min-height:42px!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) .main-content .page-heading:has(.command-tabs:not([hidden])) {grid-template-rows:auto 44px!important;height:auto!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) .main-content .command-tabs button {margin-bottom:0!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) :is(.ops-tools,.inventory-dock,.ops-task-toggle) {backdrop-filter:none!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) :is(#product-sidebar,.sidebar)[data-sf-rail] #primaryNavigation :is(button,a)[aria-current=page] {background:#f6f9ff!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) .main-content img[src$="/eye.svg"] {content:url('./assets/icons/comment-info.svg')!important}
+
+html[data-sf] body :is(#login-shell,#runtime-welcome) :is(.login-mark,.brand-mark,.brand,.login-mark img,img[src*="-mark.png"]) {background:transparent!important;box-shadow:none!important;border:0!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) #header-search #header-search-scope {background-color:transparent!important;background-image:none!important;padding-right:5px!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) #header-search:has(select:not([hidden])):before {display:block;order:1;content:"";pointer-events:none;width:11px;height:11px;flex:none;margin-left:-25px;margin-right:6px;background:center/10px no-repeat url('./assets/icons/chevron.svg');filter:brightness(0) invert(1)}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) #header-search :is(img,input,kbd){order:2}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) #header-search select#header-search-scope {padding-right:23px!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) .main-content :is(.ops-workspace,.panel,.ops-pager,.panel.is-active) {animation:none!important;transform:none!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) :is(#product-sidebar,.sidebar)[data-sf-rail] #sidebar-toggle:hover {background:#ffffff14!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) :is(#product-sidebar,.sidebar)[data-sf-rail] .sf-sections .sf-heading {border-bottom:1px solid var(--sf-rule);margin:0 4px 9px;padding-left:5px}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) .main-content .command-tabs button {cursor:pointer}
+
+/* Stackflow desktop menus. Page handlers and permissions remain product owned. */
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) :is(#product-sidebar,.sidebar)[data-sf-rail] #primaryNavigation { display:none!important }
+html[data-sf] :is(#appShell,#app-shell) .sidebar[data-sf-rail] #sf-rail.sf-rail {
+ grid-area:1 / 1; width:48px; display:flex; flex-direction:column; align-items:center; gap:8px!important; justify-content:flex-start!important;align-items:center!important;margin:0!important;min-width:48px!important;
+ min-height:0; overflow:auto; scrollbar-width:none; padding:12px 0!important; box-sizing:border-box;
+}
+html[data-sf] :is(#appShell,#app-shell) .sidebar[data-sf-rail] #sf-rail.sf-rail .sf-group {
+ display:grid!important;place-items:center!important;flex:0 0 36px!important;align-self:center!important;max-width:36px!important;box-sizing:border-box!important;padding:0!important;margin:0!important;width:36px!important;
+ min-height:36px!important;min-width:0!important;border:none!important;box-shadow:none!important;
+ border-radius:9px!important;cursor:pointer; background:transparent!important;
+}
+html[data-sf] :is(#appShell,#app-shell) .sidebar[data-sf-rail] #sf-rail.sf-rail .sf-group:hover { background:#ffffff25!important }
+html[data-sf] :is(#appShell,#app-shell) .sidebar[data-sf-rail] #sf-rail.sf-rail .sf-group[aria-pressed=true] {background:#f7faff!important;box-shadow:0 1px 4px #10204524!important}
+html[data-sf] :is(#appShell,#app-shell) .sidebar[data-sf-rail] #sf-rail.sf-rail .sf-symbol {display:block!important;opacity:1!important;filter:brightness(0) invert(1)!important;width:19px!important;height:19px!important;object-fit:contain!important}
+html[data-sf] :is(#appShell,#app-shell) .sidebar[data-sf-rail] #sf-rail.sf-rail [aria-pressed=true] .sf-symbol { filter:brightness(.45)!important }
+html[data-sf] :is(#app-shell,#appShell) .sf-menu#sf-commands {
+ position:fixed!important; display:block; width:max-content;min-width:min(255px,95vw);max-width:min(342px,96vw);
+ box-sizing:border-box;max-height:calc(100dvh - 65px);overflow-y:auto;z-index:95;padding:5px;
+ color:var(--sf-ink);background:var(--sf-paper);border:1px solid var(--sf-rule);
+ border-radius:9px;box-shadow:0 12px 36px #001b401c,0 2px 7px #001b4012;
+ font-size:13px;text-align:left;-webkit-app-region:no-drag;app-region:no-drag;
+}
+html[data-sf] #sf-commands[hidden] {display:none!important}
+html[data-sf] #sf-commands :is(.sf-action,.sf-instruction) {
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ min-height:33px!important; height:auto!important; width:100%!important;
+ font:inherit!important; letter-spacing:0!important; line-height:1.4!important; gap:25px;
+ color:var(--sf-ink)!important;background:transparent!important; text-align:left!important;
+ border:0!important;border-radius:5px!important;box-shadow:none!important;padding:7px 11px!important;
+ margin:0!important;white-space:normal!important;box-sizing:border-box;overflow-wrap:anywhere;
+}
+html[data-sf] #sf-commands .sf-action:is(:hover,:focus-visible) {background:var(--sf-sel)!important;cursor:pointer}
+html[data-sf] #sf-commands .sf-action:focus-visible {outline:2px solid var(--sf-accent);outline-offset:-2px}
+html[data-sf] #sf-commands .sf-instruction {color:var(--sf-muted)!important}
+html[data-sf] #sf-commands .sf-caption {border-top:1px solid var(--sf-rule);padding:10px 11px 4px;margin-top:5px;font-size:11px;font-weight:650;color:var(--sf-muted)}
+html[data-sf] #sf-commands .sf-caption:first-child {border:0;margin:0}
+html[data-sf] #sf-commands .sf-kbd {background:none;border:0;box-shadow:none;padding:0;white-space:nowrap;color:var(--sf-muted);font:12px system-ui}
+html[data-sf][data-row-size=compact] :is(#app-shell,#appShell) .main-content table tbody :is(td,th) {padding-block:3px!important;height:27px!important}
+html[data-sf][data-row-size=compact] :is(#app-shell,#appShell) .main-content table tbody tr {height:auto!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) .brand img.brand-mark {width:35px!important;height:35px!important;max-height:35px!important;max-width:35px!important;background:transparent!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) .sf-switch {flex:0 0 auto!important;align-items:center;gap:1px;margin:0 clamp(5px,2.4vw,45px) 0 2px;scrollbar-width:none}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) .sf-link {height:33px!important;padding-inline:clamp(7px,1vw,15px)!important; border-radius:5px!important;font-weight:550!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) .sf-link[aria-expanded=true] {background:#ffffff27!important;color:white!important}
+@media(max-width:1050px){html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) .sf-link {padding-inline:7px!important;font-size:12px!important}html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) .sf-switch{margin:0}}
+@media(max-width:900px){html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) .sf-link{padding-inline:5px!important} html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) #header-search{min-width:115px!important} html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) #header-search kbd{display:none!important}}
+@media(max-width:760px){html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) .sf-switch{flex-shrink:1!important}html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) .sf-link{padding-inline:4px!important}html[data-sw-product][data-sf] body :is(#appShell,#app-shell):not(.is-hidden):not([hidden]) > .native-global-topbar:is(#runtime-titlebar,.native-global-topbar) #header-search{flex-basis:140px!important}}
+
+/* Native CLI workspace. Two isolated output panes, one local host bridge. */
+html[data-sf][data-sw-product="sandbox-runtime"] #command-palette {
+ --paper:#fff; --sub:#f6f7fa; --stroke:#dee2e9; --ink:#202536; --weak:#5c6376;
+ --violet:#474ac6; --tint:#e9ebff; --good:#087356; --error:#b6243d; --warn:#945a06;
+ --mono-cli:"Cascadia Mono","SFMono-Regular",Consolas,monospace;
+ --cli-filter:none;
+ z-index:60; top:var(--runtime-caption-height,46px); height:calc(100dvh - var(--runtime-caption-height,46px));
+ padding:0; width:100%; grid-template:minmax(0,1fr)/minmax(0,1fr);
+ border-radius:0; box-shadow:none; background:var(--paper); color:var(--ink);
+}
+html[data-sf][data-sw-product="sandbox-runtime"][data-theme=dark] #command-palette {
+ --paper:#141519; --sub:#1c1d23; --stroke:#303139; --ink:#efeff3; --weak:#a5a8b8;
+ --violet:#b4b8ff; --tint:#2d2f51; --good:#7bd5b5; --error:#ff94a4; --warn:#f8c679;
+ --cli-filter:brightness(0) invert(.91);
+}
+
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette *, html[data-sf][data-sw-product="sandbox-runtime"] #command-palette *::before, html[data-sf][data-sw-product="sandbox-runtime"] #command-palette *::after {box-sizing:border-box}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-workspace {display:grid;grid-template-rows:50px minmax(0,1fr) 30px;width:100%;height:100%;min-width:0;min-height:0;background:var(--paper);border:0;box-shadow:none;color:var(--ink)}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-workspace-header {display:flex;align-items:center;gap:12px;min-height:0;flex-wrap:nowrap;padding:0 14px;background:var(--sub);border-bottom:1px solid var(--stroke)}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .term-brand, html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .term-modes, html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-tool {display:flex;align-items:center;gap:8px}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .term-brand {font-size:14px;white-space:nowrap;letter-spacing:-.2px}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .term-brand img {width:18px;height:18px}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .term-modes {margin-inline-start:auto;gap:1px;padding:2px;border:1px solid var(--stroke);border-radius:8px;background:var(--paper)}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-tool {justify-content:center;padding:0 8px;background:transparent;color:var(--weak);height:30px;min-height:0;min-width:32px;border-radius:6px;border:none;cursor:pointer;font:600 12px var(--ui-font);box-shadow:none}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-tool[aria-pressed=true], html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-tool:not(:disabled):hover {color:var(--violet);background:var(--tint)}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-tool:disabled {opacity:.45;cursor:default}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-tool img {width:16px;height:16px}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .ui-icon {filter:var(--cli-filter)!important}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette #cli-rows img {transform:rotate(90deg)}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-workspace-body {display:grid;min-height:0;min-width:0;grid-template-columns:clamp(245px,21vw,322px) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-workspace-body[data-library=false] {grid-template-columns:minmax(0,1fr)}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette [data-library=false] .cli-library, html[data-sf][data-sw-product="sandbox-runtime"] #command-palette [hidden] {display:none!important}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-library {display:grid;grid-template-rows:54px auto minmax(0,1fr);background:var(--sub);border-right:1px solid var(--stroke);min-height:0}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-library-search {height:32px;margin:12px 12px 10px;padding:0 10px;background:var(--paper);border:1px solid var(--stroke);border-radius:6px;gap:7px}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette #palette-input, html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-command-form input {min-width:0;box-shadow:none!important;outline:none!important;border:0!important;background:transparent!important;color:var(--ink)!important;padding:0!important}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette #palette-input {height:28px;min-height:0;font-size:12px}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette #palette-input::placeholder {color:var(--weak)}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .palette-heading {display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;min-height:32px;padding:4px 14px 8px;gap:4px;background:transparent;color:var(--weak);font-size:11px;letter-spacing:.1px}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .palette-heading strong {color:var(--violet);font-size:11px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .palette-results {display:block;min-height:0;overflow:auto;padding:0 7px 12px;color:var(--weak)}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-library .palette-results>button {display:flex;align-items:center;justify-content:space-between;width:100%;gap:6px;min-height:38px;height:auto;margin:0;padding:10px 8px;border:0;border-radius:6px;background:transparent;color:var(--ink);text-align:left;cursor:pointer}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-library .palette-results>button:hover {background:var(--tint)}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .palette-results button span {display:grid;gap:5px;min-width:0}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .palette-results strong {color:var(--ink);font:600 12.5px var(--ui-font);overflow-wrap:anywhere}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-library .palette-results button code {color:var(--weak);font:12px/1.5 var(--mono-cli);overflow-wrap:anywhere;white-space:normal}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-library .palette-results>button>.ui-icon {width:14px;height:14px;opacity:.65}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette #cli-panes {display:grid;min-width:0;min-height:0;overflow:hidden;grid-template:minmax(0,1fr)/minmax(0,1fr);background:var(--stroke)}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette #cli-panes[data-mode=cols] {grid-template-columns:minmax(0,calc(var(--division) - 3px)) 6px minmax(0,1fr)}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette #cli-panes[data-mode=rows] {grid-template-rows:minmax(0,calc(var(--division) - 3px)) 6px minmax(0,1fr)}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .term-divider {display:grid;place-items:center;touch-action:none;cursor:col-resize;background:var(--sub);border-inline:1px solid var(--stroke);user-select:none}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .term-divider::before {content:"";background:var(--weak);width:2px;height:28px;border-radius:2px;opacity:.65}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette [data-mode=rows] .term-divider {cursor:row-resize;border-inline:none;border-block:1px solid var(--stroke)}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette [data-mode=rows] .term-divider::before {height:2px;width:28px}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .term-divider:is(:focus-visible,:hover) {background:#6366F1;outline:0}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-terminal {min-width:0;min-height:0;display:grid;grid-template-rows:40px minmax(0,1fr) 60px;container-type:inline-size;background:var(--paper);color:var(--ink);overflow:hidden}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-terminal-toolbar {justify-content:flex-start;display:flex;gap:9px;align-items:center;min-width:0;padding:0 10px 0 16px;border-bottom:1px solid var(--stroke);background:var(--paper);font-size:12px;font-weight:600;color:var(--weak)}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .term-active .cli-terminal-toolbar {box-shadow:inset 0 2px #6366F1;color:var(--ink)}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-terminal-toolbar .term-index {padding:2px 6px;color:var(--weak);background:var(--sub);border-radius:4px;font:600 12px var(--mono-cli);margin:0}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .term-active .term-index {background:var(--tint);color:var(--violet)}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-terminal-toolbar code {margin-inline-start:auto;color:var(--good);font:600 11px var(--ui-font);letter-spacing:0}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-terminal-toolbar code.running {color:var(--warn)}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-terminal-toolbar .cli-tool img {height:14px;width:14px}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-output {min-width:0;overflow:auto;padding:0 18px 12px;scrollbar-color:var(--stroke) transparent;outline-offset:-3px}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-welcome {margin:clamp(10px,5vh,56px) auto 0;max-width:520px;background:none;text-align:center;border:0;padding:10px 0}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-welcome strong {font:600 18px var(--ui-font);color:var(--ink);letter-spacing:-.4px}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-welcome p {margin:5px 0 16px;color:var(--weak);font:13px/1.5 var(--ui-font)}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .term-starters {display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .term-starters button {border-radius:6px;border:1px solid var(--stroke);padding:6px 9px;cursor:pointer;background:var(--sub);color:var(--violet)}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .term-starters button:hover {background:var(--tint);border-color:#6366F1}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .term-starters code {font:12px var(--mono-cli);color:inherit}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-record {padding:13px 0 10px;margin:0;border:0;border-bottom:1px solid var(--stroke)}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-record header {display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;color:var(--ink)}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-record header code {font:600 13px/1.5 var(--mono-cli);color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-record header code span {color:var(--violet)}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-record header div {display:flex;align-items:center;flex-wrap:wrap;gap:8px;color:var(--weak);font:11px var(--ui-font)}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-record header :is(time,em) {color:var(--weak);font:inherit}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-record header b {color:var(--good);font:600 11px var(--ui-font);border-radius:4px}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-record.failed header b, html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-record .stderr {color:var(--error)}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-record.running header b {color:var(--warn)}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-record pre {font:13px/1.62 var(--mono-cli)!important;padding:0;margin:9px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;background:transparent;border:0;color:var(--ink);tab-size:4}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-record .muted {color:var(--weak)}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-command-form {margin:4px 12px 12px;min-width:0;grid-template-columns:14px minmax(0,1fr) auto;gap:6px;padding:0 5px 0 12px;border-radius:8px;background:var(--sub);border:1px solid var(--stroke);box-shadow:none}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-command-form input {height:36px;font:14px var(--mono-cli)!important;caret-color:var(--violet)}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-command-form:focus-within, html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-library-search:focus-within {border-color:#6366F1;box-shadow:0 0 0 2px var(--tint)}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-prompt {color:var(--violet);font:700 15px var(--mono-cli)}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-run-button {min-width:38px;height:32px;gap:5px;padding:0 11px;border:0;border-radius:5px;background:color-mix(in srgb,#6366F1 80%,#191c38);color:white;font:600 12px var(--ui-font)}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-run-button span {color:#fff!important}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-run-button .ui-icon {filter:brightness(0) invert(1)!important}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-run-button:hover:not(:disabled) {background:#6366F1}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .term-hints {background:var(--sub);border-top:1px solid var(--stroke);color:var(--weak);display:flex;justify-content:flex-start;padding:0 14px;gap:16px;font:11px var(--ui-font);white-space:nowrap;overflow:hidden}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .term-hints span:first-child {margin-right:auto}
+ html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .term-hints kbd {font:11px var(--mono-cli);color:var(--ink);margin-right:3px}
+ @container (max-width:360px) {
+   html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-run-button span {display:none}
+   html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-terminal-toolbar {gap:4px;padding:0 4px}
+   html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-output {padding-inline:9px}
+ }
+ @media(max-width:850px) {
+   html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-workspace-body {grid-template-columns:208px minmax(0,1fr)}
+   html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .term-hints span:nth-child(2), html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .term-hints span:nth-child(4) {display:none}
+ }
+ @media(max-height:700px) {
+   html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-welcome {margin-top:4px}
+   html[data-sf][data-sw-product="sandbox-runtime"] #command-palette [data-mode=rows] .cli-welcome p {display:none}
+ }
+
+html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-output:not(.wrap-lines) pre {
+  white-space:pre; overflow-wrap:normal; word-break:normal; max-width:100%; overflow-x:auto;
+  scrollbar-width:thin; scrollbar-color:var(--weak) transparent; padding-bottom:4px;
+}
+html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .term-wrap {
+  font-size:11px; min-width:0; min-height:25px; height:auto; padding:3px 5px;
+}
+@container (max-width:285px) {
+  html[data-sf][data-sw-product="sandbox-runtime"] #command-palette .cli-terminal-toolbar [data-word="8"] {display:none}
+}
+
+/* Execution state follows the stable API value, independently of the locale. */
+html[data-sw-product][data-sf] {
+  --signal-good:#09634f; --signal-work:#1a5ba7; --signal-wait:#855000;
+  --signal-bad:#b12340; --signal-end:#455978; --signal-quiet:#566780;
+  --signal-surface:#fff; --signal-stroke:#d5deea;
+}
+html[data-sw-product][data-sf][data-theme=dark] {
+  --signal-good:#60dfbe; --signal-work:#93c5ff; --signal-wait:#ffcb78;
+  --signal-bad:#ff97a7; --signal-end:#c2cfea; --signal-quiet:#afc0d9;
+  --signal-surface:transparent; --signal-stroke:transparent;
+}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell) :is(.ops-status,.stk-chip,.sw-status-pill) {
+  --signal-color:var(--signal-quiet); --signal-img:url("./assets/icons/audit.svg");
+  display:inline-flex!important; flex-flow:row nowrap!important; align-items:center!important;
+  justify-content:flex-start!important; gap:5px!important; vertical-align:middle!important;
+  width:fit-content!important; min-width:0!important; max-width:100%!important;
+  min-height:22px!important; height:auto!important; box-sizing:border-box!important;
+  padding:1px 8px 1px 6px!important; margin:0!important; border-radius:7px!important;
+  font-size:12px!important; font-weight:600!important; line-height:18px!important;
+  text-transform:none!important; letter-spacing:normal!important; white-space:nowrap!important;
+  border:1px solid var(--signal-stroke)!important; background:var(--signal-surface)!important;
+  color:var(--signal-color)!important; box-shadow:none!important;
+}
+html[data-sw-product][data-sf][data-theme=dark] body :is(#appShell,#app-shell) :is(.ops-status,.stk-chip,.sw-status-pill) {
+  background:color-mix(in srgb,var(--signal-color) 9%,transparent)!important;
+  border-color:color-mix(in srgb,var(--signal-color) 25%,transparent)!important;
+}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell) :is(.ops-status,.stk-chip,.sw-status-pill)::before {
+  content:""!important; display:block!important; position:static!important; flex:0 0 13px!important;
+  width:13px!important; height:13px!important; border:0!important; border-radius:0!important;
+  margin:0!important; padding:0!important; background:currentColor!important;
+  mask:var(--signal-img) center/contain no-repeat!important;
+}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell) .sw-status-pill>.sw-status-pill__icon {display:none!important}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell) .sw-status-pill>.sw-status-pill__label {
+  font:inherit!important; color:inherit!important; min-width:0; overflow:hidden; text-overflow:ellipsis;
+}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell) :is(.ops-status,.stk-chip,.sw-status-pill):is([data-status-kind="success"],[data-status="ready" i],[data-status="healthy" i],[data-status="success" i],[data-status="verified" i],[data-status="available" i],[data-status="ok" i]) {
+  --signal-color:var(--signal-good); --signal-img:url("./assets/icons/check.svg");
+}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell) :is(.ops-status,.stk-chip,.sw-status-pill):is([data-status-kind="progress"],[data-status="running" i],[data-status="active" i],[data-status="executing" i]) {
+  --signal-color:var(--signal-work); --signal-img:url("./assets/icons/health.svg");
+}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell) :is(.ops-status,.stk-chip,.sw-status-pill):is([data-status-kind="pending"],[data-status="pending" i],[data-status="starting" i],[data-status="queued" i],[data-status="recovering" i],[data-status="installing" i],[data-status="waiting" i],[data-status="loading" i]) {
+  --signal-color:var(--signal-wait); --signal-img:url("./assets/icons/refresh.svg");
+}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell) :is(.ops-status,.stk-chip,.sw-status-pill):is([data-status-kind="warning"],[data-status="draining" i],[data-status="warning" i],[data-status="degraded" i],[data-status="expired" i],[data-status="stale" i]) {
+  --signal-color:var(--signal-wait); --signal-img:url("./assets/icons/alert.svg");
+}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell) :is(.ops-status,.stk-chip,.sw-status-pill):is([data-status-kind="danger"],[data-status="critical" i],[data-status="error" i],[data-status="failed" i],[data-status="dead" i],[data-status="isolated" i],[data-status="unavailable" i],[data-status="revoked" i]) {
+  --signal-color:var(--signal-bad); --signal-img:url("./assets/icons/alert.svg");
+}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell) :is(.ops-status,.stk-chip,.sw-status-pill):is([data-status="stopped" i],[data-status="cancelled" i],[data-status="canceled" i],[data-status="paused" i]) {
+  --signal-color:var(--signal-end); --signal-img:url("./assets/icons/close.svg");
+}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell) :is(.ops-status,.stk-chip,.sw-status-pill):is([data-status="exited" i],[data-status="terminated" i]) {
+  --signal-color:var(--signal-end); --signal-img:url("./assets/icons/arrow.svg");
+}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell) :is(.ops-status,.stk-chip,.sw-status-pill):is([data-status="complete" i],[data-status="completed" i],[data-status="succeeded" i]) {
+  --signal-color:var(--signal-good); --signal-img:url("./assets/icons/approval.svg");
+}
+html[data-sw-product][data-sf] body :is(#appShell,#app-shell) :is(.ops-status,.stk-chip,.sw-status-pill):is([data-status="unknown" i],[data-status="unconfirmed" i],[data-status="not_collected" i]) {
+  --signal-color:var(--signal-quiet); --signal-img:url("./assets/icons/audit.svg");
+}
+
+html[data-sf] #appShell .runtime-dashboard-runtime {grid-template-columns:minmax(80px,1fr) auto auto;gap:14px;align-items:center}
+html[data-sf] #appShell .runtime-dashboard-bar {grid-template-columns:minmax(90px,auto) minmax(30px,1fr) 30px}
+html[data-sf][data-theme=dark] #appShell .runtime-dashboard-track {background:#2d405a!important}
+html[data-sf] #appShell .runtime-dashboard-bar[data-state=failed] i {background:var(--signal-bad)!important}
+html[data-sf] #appShell .runtime-dashboard-bar[data-state=running] i {background:var(--signal-work)!important}
+html[data-sf] #appShell .runtime-dashboard-middle+div td {height:34px}
+
+html[data-sf] #appShell .runtime-ledgers section:first-child :is(th,td):nth-child(1){width:27%!important}
+html[data-sf] #appShell .runtime-ledgers section:first-child :is(th,td):nth-child(2){width:30%!important;padding-inline:6px!important}
+html[data-sf] #appShell .runtime-ledgers section:first-child :is(th,td):last-child{width:20%}
+html[data-sf] #appShell .runtime-dashboard-runtime .ops-status{justify-self:start}
+html[data-sf] #appShell .runtime-dashboard-runtime .sw-status-pill__label{white-space:normal!important}
+html[data-sf] #appShell .runtime-dashboard-middle .runtime-dashboard-runtime{height:auto!important;min-height:44px}
+html[data-sf] #appShell .runtime-dashboard-bar{grid-template-columns:100px minmax(20px,1fr) 30px}
+@media(max-width:1310px){html[data-sf] #appShell .runtime-ledgers{grid-template-columns:minmax(0,1fr)!important}}
+
+html[data-sf] body :is(#app-shell,#appShell) .ops-properties .ops-status{vertical-align:middle}
+html[data-sf] body :is(#app-shell,#appShell) .ops-properties dd:has(.ops-status){min-height:24px}
+html[data-sf] body :is(#app-shell,#appShell) .ops-status[data-status="unknown" i] {font-weight:500!important}

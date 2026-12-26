@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nulltechnology.example/sandbox/oci-workload-trust-admission-v1.schema.json",
+  "title": "Sandbox OCI Workload Trust Admission Decision v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "status", "promotion", "admitted", "securityDowngrade", "workload", "trust", "blockers", "bindingDigest"],
+  "properties": {
+    "schema": { "const": "sandbox.oci-workload-trust-admission/v1" },
+    "status": { "const": "BOUND_NO_GO" },
+    "promotion": { "const": "NO_GO" },
+    "admitted": { "const": false },
+    "securityDowngrade": { "const": false },
+    "workload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "irDigest", "intentDigest", "selectedBackend", "source"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}/[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$" },
+        "irDigest": { "$ref": "#/$defs/digest" },
+        "intentDigest": { "$ref": "#/$defs/digest" },
+        "selectedBackend": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["reference", "digest"],
+          "properties": {
+            "reference": { "type": "string", "minLength": 73, "maxLength": 512 },
+            "digest": { "$ref": "#/$defs/digest" }
+          }
+        }
+      }
+    },
+    "trust": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decisionDigest", "receiptId", "receiptDigest", "sequence", "issuer", "keyId", "policyId", "policyDigest", "referrerDigests"],
+      "properties": {
+        "decisionDigest": { "$ref": "#/$defs/digest" },
+        "receiptId": { "$ref": "#/$defs/identifier" },
+        "receiptDigest": { "$ref": "#/$defs/digest" },
+        "sequence": { "type": "integer", "minimum": 1 },
+        "issuer": { "$ref": "#/$defs/identifier" },
+        "keyId": { "$ref": "#/$defs/identifier" },
+        "policyId": { "$ref": "#/$defs/identifier" },
+        "policyDigest": { "$ref": "#/$defs/digest" },
+        "referrerDigests": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "digest"],
+            "properties": {
+              "kind": { "enum": ["provenance", "sbom", "signature"] },
+              "digest": { "$ref": "#/$defs/digest" }
+            }
+          }
+        }
+      }
+    },
+    "blockers": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "EXTERNAL_OWNER_TRUST_RECEIPT_REQUIRED",
+          "REGISTRY_REFERRER_ENUMERATION_REQUIRED",
+          "OCI_REFERRER_PAYLOAD_VERIFICATION_REQUIRED",
+          "DURABLE_REPLAY_LEDGER_REQUIRED",
+          "CLEAN_HOST_ACCEPTANCE_REQUIRED"
+        ]
+      },
+      "allOf": [
+        { "contains": { "const": "EXTERNAL_OWNER_TRUST_RECEIPT_REQUIRED" } },
+        { "contains": { "const": "REGISTRY_REFERRER_ENUMERATION_REQUIRED" } },
+        { "contains": { "const": "OCI_REFERRER_PAYLOAD_VERIFICATION_REQUIRED" } },
+        { "contains": { "const": "CLEAN_HOST_ACCEPTANCE_REQUIRED" } }
+      ],
+      "uniqueItems": true,
+      "minItems": 4,
+      "maxItems": 5
+    },
+    "bindingDigest": { "$ref": "#/$defs/digest" }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "identifier": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$" }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://null.technology/sandbox/schema/clean-host-release-acceptance-plan-v1.schema.json",
+  "title": "Sandbox clean-host release acceptance plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "campaignId", "status", "promotion", "candidate", "host", "macPolicy", "artifacts", "bindings", "requiredChecks", "execution", "planDigest"],
+  "properties": {
+    "schema": { "const": "sandbox.clean-host-release-acceptance-plan/v1" },
+    "campaignId": { "$ref": "#/$defs/id" },
+    "status": { "const": "NOT_RUN" },
+    "promotion": { "const": "NO_GO" },
+    "candidate": { "$ref": "#/$defs/candidate" },
+    "host": { "$ref": "#/$defs/host" },
+    "macPolicy": { "$ref": "#/$defs/macPolicy" },
+    "artifacts": {
+      "type": "object", "additionalProperties": false,
+      "required": ["package", "sbom", "provenance"],
+      "properties": {
+        "package": { "$ref": "#/$defs/package" },
+        "sbom": { "$ref": "#/$defs/sbom" },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    "bindings": {
+      "type": "object", "additionalProperties": false,
+      "required": ["baselineDigest", "backupScopeDigest", "previousVersion"],
+      "properties": {
+        "baselineDigest": { "$ref": "#/$defs/digest" },
+        "backupScopeDigest": { "$ref": "#/$defs/digest" },
+        "previousVersion": { "$ref": "#/$defs/semver" }
+      }
+    },
+    "requiredChecks": {
+      "type": "array", "minItems": 10, "maxItems": 10,
+      "items": { "type": "object", "additionalProperties": false, "required": ["id", "required"], "properties": { "id": { "$ref": "#/$defs/id" }, "required": { "const": true } } }
+    },
+    "execution": {
+      "type": "object", "additionalProperties": false,
+      "required": ["runner", "explicitConfirmation", "shellEvaluation", "outboundNetworkRequired", "newOutputRequired"],
+      "properties": {
+        "runner": { "const": "tools/clean-host-release-acceptance-runner.mjs" },
+        "explicitConfirmation": { "const": "EXECUTE-SANDBOX-CLEAN-HOST-ACCEPTANCE" },
+        "shellEvaluation": { "const": false },
+        "outboundNetworkRequired": { "const": false },
+        "newOutputRequired": { "const": true }
+      }
+    },
+    "planDigest": { "$ref": "#/$defs/digest" }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$" },
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "semver": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(?:[-+][0-9A-Za-z.-]+)?$" },
+    "macPolicy": { "enum": ["selinux-enforcing", "apparmor-enforce", "windows-acl"] },
+    "candidate": { "type": "object", "additionalProperties": false, "required": ["product", "version", "digest"], "properties": { "product": { "const": "Sandbox" }, "version": { "$ref": "#/$defs/semver" }, "digest": { "$ref": "#/$defs/digest" } } },
+    "host": { "type": "object", "additionalProperties": false, "required": ["id", "os", "kernel", "arch"], "properties": { "id": { "$ref": "#/$defs/id" }, "os": { "$ref": "#/$defs/id" }, "kernel": { "$ref": "#/$defs/id" }, "arch": { "$ref": "#/$defs/id" } } },
+    "artifact": { "type": "object", "additionalProperties": false, "required": ["kind", "name", "sha256", "mediaType"], "properties": { "kind": { "type": "string" }, "name": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$" }, "sha256": { "$ref": "#/$defs/digest" }, "mediaType": { "type": "string", "minLength": 3, "maxLength": 128 } } },
+    "package": { "allOf": [{ "$ref": "#/$defs/artifact" }, { "type": "object", "properties": { "kind": { "const": "package" } } }] },
+    "sbom": { "allOf": [{ "$ref": "#/$defs/artifact" }, { "type": "object", "properties": { "kind": { "const": "sbom" } } }] },
+    "provenance": { "allOf": [{ "$ref": "#/$defs/artifact" }, { "type": "object", "properties": { "kind": { "const": "provenance" } } }] }
+  }
+}

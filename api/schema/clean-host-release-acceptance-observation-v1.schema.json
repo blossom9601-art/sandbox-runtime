@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://null.technology/sandbox/schema/clean-host-release-acceptance-observation-v1.schema.json",
+  "title": "Sandbox clean-host release acceptance observation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "campaignId", "planDigest", "candidate", "plannedHost", "observedHost", "macPolicy", "startedAt", "finishedAt", "status", "promotion", "checks", "artifacts"],
+  "properties": {
+    "schema": { "const": "sandbox.clean-host-release-acceptance-observation/v1" },
+    "campaignId": { "$ref": "#/$defs/id" }, "planDigest": { "$ref": "#/$defs/digest" },
+    "candidate": { "$ref": "#/$defs/candidate" }, "plannedHost": { "$ref": "#/$defs/host" }, "observedHost": { "$ref": "#/$defs/host" },
+    "macPolicy": { "enum": ["selinux-enforcing", "apparmor-enforce", "windows-acl"] },
+    "startedAt": { "type": "string", "format": "date-time" }, "finishedAt": { "type": "string", "format": "date-time" },
+    "status": { "enum": ["PASSED", "FAILED", "NOT_RUN"] }, "promotion": { "const": "NO_GO" },
+    "checks": { "type": "array", "minItems": 10, "maxItems": 10, "items": { "$ref": "#/$defs/check" } },
+    "artifacts": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/artifact" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$" }, "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "candidate": { "type": "object", "additionalProperties": false, "required": ["product", "version", "digest"], "properties": { "product": { "const": "Sandbox" }, "version": { "type": "string" }, "digest": { "$ref": "#/$defs/digest" } } },
+    "host": { "type": "object", "additionalProperties": false, "required": ["id", "os", "kernel", "arch"], "properties": { "id": { "$ref": "#/$defs/id" }, "os": { "$ref": "#/$defs/id" }, "kernel": { "$ref": "#/$defs/id" }, "arch": { "$ref": "#/$defs/id" } } },
+    "check": { "type": "object", "additionalProperties": false, "required": ["id", "status", "evidenceDigest"], "properties": { "id": { "$ref": "#/$defs/id" }, "status": { "enum": ["PASSED", "FAILED", "NOT_RUN"] }, "evidenceDigest": { "$ref": "#/$defs/digest" }, "reasonCode": { "$ref": "#/$defs/id" } } },
+    "artifact": { "type": "object", "additionalProperties": false, "required": ["name", "sha256", "mediaType"], "properties": { "name": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$" }, "sha256": { "$ref": "#/$defs/digest" }, "mediaType": { "type": "string", "maxLength": 128 } } }
+  }
+}

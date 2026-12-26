@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sandbox.stackliner.dev/schema/execution-evidence-v1.json",
+  "title": "Sandbox Execution Evidence v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "sequence",
+    "previousReceiptDigest",
+    "receiptDigest",
+    "algorithm",
+    "keyId",
+    "signature"
+  ],
+  "properties": {
+    "schema": { "const": "sandbox.execution-evidence/v1" },
+    "sequence": { "type": "integer", "minimum": 1 },
+    "previousReceiptDigest": {
+      "oneOf": [
+        { "type": "null" },
+        { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+      ]
+    },
+    "receiptDigest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "algorithm": { "const": "Ed25519" },
+    "keyId": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "signature": { "type": "string", "contentEncoding": "base64", "minLength": 88, "maxLength": 88 }
+  }
+}

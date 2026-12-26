@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://null.technology/sandbox/schema/supported-host-acceptance-trust-policy-v1.schema.json",
+  "title": "Sandbox supported-host acceptance trust policy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "policyId", "product", "audience", "maxReceiptAgeSeconds", "clockSkewSeconds", "minimumSequence", "keys", "allowedHosts"],
+  "properties": {
+    "schema": { "const": "sandbox.supported-host-acceptance-trust-policy/v1" },
+    "policyId": { "type": "string" },
+    "product": { "const": "Sandbox" },
+    "audience": { "const": "sandbox.supported-host-acceptance" },
+    "maxReceiptAgeSeconds": { "type": "integer", "minimum": 60, "maximum": 86400 },
+    "clockSkewSeconds": { "type": "integer", "minimum": 0, "maximum": 120 },
+    "minimumSequence": { "type": "integer", "minimum": 1 },
+    "keys": { "type": "array", "minItems": 1, "maxItems": 16, "items": { "type": "object" } },
+    "allowedHosts": { "type": "array", "minItems": 1, "maxItems": 64, "items": { "type": "object" } }
+  }
+}

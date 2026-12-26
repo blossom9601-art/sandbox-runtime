@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://null.technology/sandbox/schema/clean-host-release-acceptance-trust-policy-v1.schema.json",
+  "title": "Sandbox clean-host release acceptance trust policy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "policyId", "product", "audience", "maxReceiptAgeSeconds", "clockSkewSeconds", "minimumSequence", "keys", "allowedTargets"],
+  "properties": {
+    "schema": { "const": "sandbox.clean-host-release-acceptance-trust-policy/v1" }, "policyId": { "$ref": "#/$defs/id" },
+    "product": { "const": "Sandbox" }, "audience": { "const": "sandbox.clean-host-release-acceptance" },
+    "maxReceiptAgeSeconds": { "type": "integer", "minimum": 60, "maximum": 86400 }, "clockSkewSeconds": { "type": "integer", "minimum": 0, "maximum": 120 }, "minimumSequence": { "type": "integer", "minimum": 1 },
+    "keys": { "type": "array", "minItems": 1, "maxItems": 16, "items": { "$ref": "#/$defs/key" } },
+    "allowedTargets": { "type": "array", "minItems": 1, "maxItems": 64, "items": { "$ref": "#/$defs/target" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$" },
+    "host": { "type": "object", "additionalProperties": false, "required": ["id", "os", "kernel", "arch"], "properties": { "id": { "$ref": "#/$defs/id" }, "os": { "$ref": "#/$defs/id" }, "kernel": { "$ref": "#/$defs/id" }, "arch": { "$ref": "#/$defs/id" } } },
+    "key": { "type": "object", "additionalProperties": false, "required": ["issuer", "keyId", "algorithm", "publicKeyPem", "notBefore", "notAfter", "status"], "properties": { "issuer": { "$ref": "#/$defs/id" }, "keyId": { "$ref": "#/$defs/id" }, "algorithm": { "const": "Ed25519" }, "publicKeyPem": { "type": "string", "minLength": 80, "maxLength": 4096 }, "notBefore": { "type": "string", "format": "date-time" }, "notAfter": { "type": "string", "format": "date-time" }, "status": { "const": "active" } } },
+    "target": { "type": "object", "additionalProperties": false, "required": ["host", "macPolicies"], "properties": { "host": { "$ref": "#/$defs/host" }, "macPolicies": { "type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true, "items": { "enum": ["selinux-enforcing", "apparmor-enforce", "windows-acl"] } } } }
+  }
+}

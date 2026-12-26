@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://null.technology/sandbox/schema/dockerfile-oci-build-plan-handoff-verification-v1.schema.json",
+  "title": "Sandbox Dockerfile OCI build-plan handoff verification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "status", "decision", "planDigest", "builderCapabilityDigest", "buildReceiptDigest", "equivalenceDigest", "output", "evidenceBoundary", "guarantees", "verificationDigest"],
+  "properties": {
+    "schema": { "const": "sandbox.dockerfile-oci-build-plan-handoff-verification/v1" },
+    "status": { "const": "VERIFIED_SOURCE_TO_BUILT_OCI_HANDOFF" },
+    "decision": { "const": "NO_GO" },
+    "planDigest": { "$ref": "#/$defs/digest" },
+    "builderCapabilityDigest": { "$ref": "#/$defs/digest" },
+    "buildReceiptDigest": { "$ref": "#/$defs/digest" },
+    "equivalenceDigest": { "$ref": "#/$defs/digest" },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reference", "descriptor", "graphDigest", "platform"],
+      "properties": {
+        "reference": { "type": "string", "pattern": "^(?!.*://)(?!.*\\s)[A-Za-z0-9][A-Za-z0-9._/:+-]{0,1900}@sha256:[a-f0-9]{64}$" },
+        "descriptor": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mediaType", "digest", "size"],
+          "properties": {
+            "mediaType": { "const": "application/vnd.oci.image.manifest.v1+json" },
+            "digest": { "$ref": "#/$defs/digest" },
+            "size": { "type": "integer", "minimum": 1, "maximum": 2097152 }
+          }
+        },
+        "graphDigest": { "$ref": "#/$defs/digest" },
+        "platform": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["os", "architecture"],
+          "properties": {
+            "os": { "const": "linux" },
+            "architecture": { "enum": ["amd64", "arm64"] }
+          }
+        }
+      }
+    },
+    "evidenceBoundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourcePreview", "ownerReceipt", "ociGraph", "builderExecution", "registryPublication", "runtimeExecution", "supportedHostContainment", "cleanHostAcceptance", "promotion"],
+      "properties": {
+        "sourcePreview": { "const": "DECLARATION_ONLY" },
+        "ownerReceipt": { "const": "SIGNATURE_VERIFIED" },
+        "ociGraph": { "const": "LOCAL_BYTES_REHASHED" },
+        "builderExecution": { "const": "OWNER_RECEIPT_ONLY" },
+        "registryPublication": { "const": "NOT_RUN" },
+        "runtimeExecution": { "const": "NOT_RUN" },
+        "supportedHostContainment": { "const": "NOT_RUN" },
+        "cleanHostAcceptance": { "const": "NOT_RUN" },
+        "promotion": { "const": "NO_GO" }
+      }
+    },
+    "guarantees": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["exactPlanDigestVerified", "exactSourceBindingsVerified", "exactBuilderIdentityVerified", "exactReceiptExpectationsVerified", "exactOciDestinationVerified", "buildArgumentValuesEmitted", "sourcePreviewIsRuntimeEvidence", "runtimeExecutionVerified", "registryPublicationVerified", "admitted", "securityDowngrade"],
+      "properties": {
+        "exactPlanDigestVerified": { "const": true },
+        "exactSourceBindingsVerified": { "const": true },
+        "exactBuilderIdentityVerified": { "const": true },
+        "exactReceiptExpectationsVerified": { "const": true },
+        "exactOciDestinationVerified": { "const": true },
+        "buildArgumentValuesEmitted": { "const": false },
+        "sourcePreviewIsRuntimeEvidence": { "const": false },
+        "runtimeExecutionVerified": { "const": false },
+        "registryPublicationVerified": { "const": false },
+        "admitted": { "const": false },
+        "securityDowngrade": { "const": false }
+      }
+    },
+    "verificationDigest": { "$ref": "#/$defs/digest" }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+  }
+}

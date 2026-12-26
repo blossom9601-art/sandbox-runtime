@@ -1,0 +1,13 @@
+/* Structure only. Footer geometry is owned by shared-console-layout.css. */
+html[data-sw-product="sandbox-runtime"] .app-shell { height:100dvh; min-height:0; overflow:hidden; }
+html[data-sw-product="sandbox-runtime"] .sidebar { box-sizing:border-box; grid-template-columns:minmax(0,1fr); padding-inline:6px!important; padding-bottom:0!important; height:100dvh!important; overflow:hidden; scrollbar-gutter:auto; }
+html[data-sw-product="sandbox-runtime"] .sidebar .primary-nav { flex:1; min-height:0; overflow:auto; padding-inline:0!important; }
+html[data-sw-product="sandbox-runtime"] .workspace { height:100dvh; min-height:0; overflow:hidden; }
+html[data-sw-product="sandbox-runtime"] body #page:has(>.data-panel:not(.hidden)) { padding:0!important; min-height:0; gap:0!important; overflow:hidden; display:flex; flex-direction:column; }
+html[data-sw-product="sandbox-runtime"] #page>.page-heading { padding:16px!important; margin:0!important; flex:none; }
+html[data-sw-product="sandbox-runtime"] #page>:is(.metric-strip,.wasm-summary,.management-relationship) { margin:0 16px 12px!important; flex:none; }
+html[data-sw-product="sandbox-runtime"] body #page>.data-panel { display:flex; flex-direction:column; flex:1!important; min-height:0!important; height:auto!important; margin:0!important; padding:0!important; border:0!important; border-radius:0!important; box-shadow:none; overflow:hidden; }
+html[data-sw-product="sandbox-runtime"] .data-panel>.table-wrap { flex:1; min-height:0; height:auto; max-height:none; overflow:auto; }
+html[data-sw-product="sandbox-runtime"] .data-panel>.panel-toolbar { flex:none; margin:0; border-bottom:1px solid var(--rt-line); }
+html[data-sw-product="sandbox-runtime"] .data-panel>.table-footer { flex-shrink:0; width:100%; margin:0!important; border-radius:0!important; }
+html[data-sw-product="sandbox-runtime"] #wasm-notice:not(.hidden) { position:fixed; top:72px; right:16px; z-index:50; width:min(520px,calc(100vw - 32px)); box-shadow:0 4px 18px #182a4b22; }

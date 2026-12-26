@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://null.technology/sandbox/schema/dockerfile-oci-build-execution-plan-v1.schema.json",
+  "title": "Sandbox Dockerfile OCI external builder execution plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "status", "decision", "inputs", "builder", "builderCapabilityDigest", "output", "receiptExpectations", "externalGates", "guarantees", "planDigest"],
+  "properties": {
+    "schema": { "const": "sandbox.dockerfile-oci-build-execution-plan/v1" },
+    "status": { "const": "PLANNED_NOT_EXECUTED" },
+    "decision": { "const": "NO_GO" },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dockerfile", "context", "buildArguments"],
+      "properties": {
+        "dockerfile": {
+          "type": "object", "additionalProperties": false,
+          "required": ["digest", "size", "previewDigest", "canonicalModelDigest"],
+          "properties": {
+            "digest": { "$ref": "#/$defs/digest" },
+            "size": { "type": "integer", "minimum": 1, "maximum": 1048576 },
+            "previewDigest": { "$ref": "#/$defs/digest" },
+            "canonicalModelDigest": { "$ref": "#/$defs/digest" }
+          }
+        },
+        "context": {
+          "type": "object", "additionalProperties": false,
+          "required": ["schema", "fileCount", "totalBytes", "digest"],
+          "properties": {
+            "schema": { "const": "sandbox.dockerfile-build-context-manifest/v1" },
+            "fileCount": { "type": "integer", "minimum": 0, "maximum": 2048 },
+            "totalBytes": { "type": "integer", "minimum": 0, "maximum": 67108864 },
+            "digest": { "$ref": "#/$defs/digest" }
+          }
+        },
+        "buildArguments": {
+          "type": "object", "additionalProperties": false,
+          "required": ["schema", "argumentCount", "digest"],
+          "properties": {
+            "schema": { "const": "sandbox.dockerfile-build-arguments/v1" },
+            "argumentCount": { "type": "integer", "minimum": 0, "maximum": 128 },
+            "digest": { "$ref": "#/$defs/digest" }
+          }
+        }
+      }
+    },
+    "builder": { "$ref": "#/$defs/builder" },
+    "builderCapabilityDigest": { "$ref": "#/$defs/digest" },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ociLayoutPath", "repository", "platform", "expectedManifestMediaType"],
+      "properties": {
+        "ociLayoutPath": { "type": "string", "minLength": 3, "maxLength": 4096 },
+        "repository": { "type": "string", "pattern": "^(?!.*://)(?!.*[\\s@])[A-Za-z0-9][A-Za-z0-9._/:+-]{0,1900}$" },
+        "platform": { "$ref": "#/$defs/platform" },
+        "expectedManifestMediaType": { "const": "application/vnd.oci.image.manifest.v1+json" }
+      }
+    },
+    "receiptExpectations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "audience", "issuer", "keyId", "algorithm", "maxValiditySeconds", "expectedReferenceForm", "requiredBindings"],
+      "properties": {
+        "schema": { "const": "sandbox.dockerfile-oci-build-receipt/v1" },
+        "audience": { "const": "sandbox.dockerfile-oci-build-equivalence" },
+        "issuer": { "$ref": "#/$defs/id" },
+        "keyId": { "$ref": "#/$defs/id" },
+        "algorithm": { "const": "Ed25519" },
+        "maxValiditySeconds": { "type": "integer", "minimum": 60, "maximum": 86400 },
+        "expectedReferenceForm": { "type": "string", "minLength": 25, "maxLength": 1985 },
+        "requiredBindings": {
+          "type": "array", "minItems": 10, "maxItems": 10, "uniqueItems": true,
+          "items": {
+            "enum": ["dockerfile.digest", "dockerfile.size", "contextDigest", "buildArgumentsDigest", "builder.id", "builder.version", "output.reference", "output.descriptor", "output.platform", "secretsUsed=false"]
+          }
+        }
+      }
+    },
+    "externalGates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["builderExecution", "signedReceipt", "ociGraphVerification", "registryPublication", "runtimeExecution", "cleanHostAcceptance"],
+      "properties": {
+        "builderExecution": { "const": "NOT_RUN" },
+        "signedReceipt": { "const": "NOT_RUN" },
+        "ociGraphVerification": { "const": "NOT_RUN" },
+        "registryPublication": { "const": "NOT_RUN" },
+        "runtimeExecution": { "const": "NOT_RUN" },
+        "cleanHostAcceptance": { "const": "NOT_RUN" }
+      }
+    },
+    "guarantees": {
+      "type": "object", "additionalProperties": false,
+      "required": ["exactSourceContentBound", "exactContextContentBound", "exactBuildArgumentsBound", "buildArgumentValuesEmitted", "emptyOutputDestinationVerified", "executesBuild", "invokesBuilder", "signsReceipt", "pullsImages", "opensNetwork", "startsRuntime", "admitted", "securityDowngrade"],
+      "properties": {
+        "exactSourceContentBound": { "const": true },
+        "exactContextContentBound": { "const": true },
+        "exactBuildArgumentsBound": { "const": true },
+        "buildArgumentValuesEmitted": { "const": false },
+        "emptyOutputDestinationVerified": { "const": true },
+        "executesBuild": { "const": false },
+        "invokesBuilder": { "const": false },
+        "signsReceipt": { "const": false },
+        "pullsImages": { "const": false },
+        "opensNetwork": { "const": false },
+        "startsRuntime": { "const": false },
+        "admitted": { "const": false },
+        "securityDowngrade": { "const": false }
+      }
+    },
+    "planDigest": { "$ref": "#/$defs/digest" }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$" },
+    "semver": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(?:[-+][0-9A-Za-z.-]+)?$" },
+    "platform": {
+      "type": "object", "additionalProperties": false,
+      "required": ["os", "architecture"],
+      "properties": { "os": { "const": "linux" }, "architecture": { "enum": ["amd64", "arm64"] } }
+    },
+    "builder": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "version", "network", "reproducible", "capabilities"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "version": { "$ref": "#/$defs/semver" },
+        "network": { "const": "disabled" },
+        "reproducible": { "const": true },
+        "capabilities": {
+          "type": "array", "minItems": 6, "maxItems": 6, "uniqueItems": true,
+          "items": { "enum": ["build-arguments-sha256-v1", "context-sha256-manifest-v1", "network-disabled", "oci-layout-v1", "reproducible-output", "signed-receipt-v1"] }
+        }
+      }
+    }
+  }
+}
