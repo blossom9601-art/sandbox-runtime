@@ -2,6 +2,7 @@
 #[path = "../../src/containment.rs"]
 mod containment;
 mod inspect;
+mod command;
 use anyhow::{Context, Result, bail, ensure};
 use base64::Engine as _;
 use bytes::Bytes;
@@ -52,6 +53,7 @@ fn descriptor() -> Result<Value> {
         }
     }
     interfaces.push(json!({"name":"wasi:http/handler", "version":"0.3.0", "direction":"export"}));
+    interfaces.push(json!({"name":"wasi:cli/run","version":"0.3.0","direction":"export"}));
     // Mixed P2 standard-library imports observed and executed in our Rust P3 fixture.
     for name in [
         "wasi:io/poll",
@@ -74,7 +76,7 @@ fn descriptor() -> Result<Value> {
         interfaces.push(json!({"name":name,"version":"0.2.6","direction":"import"}));
     }
     Ok(
-        json!({"schema":"sandbox.wasm.p3-worker-version/v1", "version":"0.2.0", "engineVersion":"48.0.2", "runtimeProfile":PROFILE, "experimental":true, "defaultEnabled":false, "wasi":{"0.3.0":"bounded-http-job","0.3.1":"unsupported"}, "interfaces":interfaces, "features":["component-model","async","stream","future"], "profiles":[PROFILE,JOB_PROFILE], "authority":{"filesystem":"none","network":"none","environment":"none","secrets":"none"}}),
+        json!({"schema":"sandbox.wasm.p3-worker-version/v1", "version":"0.2.0", "engineVersion":"48.0.2", "runtimeProfile":PROFILE, "experimental":true, "defaultEnabled":false, "wasi":{"0.3.0":"command-and-bounded-http-job","0.3.1":"unsupported"}, "interfaces":interfaces, "features":["component-model","async","stream","future"], "profiles":[PROFILE,JOB_PROFILE,command::PROFILE_ID], "authority":{"filesystem":"none","network":"none","environment":"none","secrets":"none"}}),
     )
 }
 pub fn digest(bytes: &[u8]) -> String {
@@ -289,10 +291,13 @@ async fn invoke(
     Ok(response)
 }
 fn run(plan_path: &Path) -> Result<Value> {
-    let plan: Plan = serde_json::from_slice(&read_bounded(
-        open_bounded(plan_path, 3 * 1024 * 1024)?,
-        3 * 1024 * 1024,
-    )?)?;
+    let raw = read_bounded(open_bounded(plan_path, 3 * 1024 * 1024)?, 3 * 1024 * 1024)?;
+    #[derive(Deserialize)]
+    struct Kind { schema: String }
+    if serde_json::from_slice::<Kind>(&raw)?.schema == "sandbox.wasm.cli-command/v1" {
+        return command::execute(serde_json::from_slice(&raw)?);
+    }
+    let plan: Plan = serde_json::from_slice(&raw)?;
     let job = plan.schema == "sandbox.wasm.http-job/v1" && plan.runtime_profile == JOB_PROFILE;
     if job {
         ensure!(!plan.experimental && plan.middleware.is_none()

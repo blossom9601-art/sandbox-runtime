@@ -4,6 +4,7 @@ This does not authenticate the publisher or replace Windows signature verificati
 """
 import argparse
 import base64
+import os
 import hashlib
 import json
 from pathlib import Path
@@ -67,6 +68,19 @@ def verify_blocks(msix):
     return files, count
 
 
+def installed_root(path):
+    # pathlib.is_file() returns False for long paths on Windows without the
+    # long-path policy. Preserve the exact directory and inspect every child.
+    if os.name != 'nt':
+        return path
+    absolute = os.path.abspath(os.fspath(path))
+    if absolute.startswith('\\\\?\\'):
+        return Path(absolute)
+    if absolute.startswith('\\\\'):
+        return Path('\\\\?\\UNC\\' + absolute[2:])
+    return Path('\\\\?\\' + absolute)
+
+
 def verify(out, product, installed=None):
     product_dir = out / product
     expected = json.loads((product_dir / 'files.json').read_text(encoding='utf8'))
@@ -112,6 +126,7 @@ def verify(out, product, installed=None):
         for required in ('bin/sandbox.js','windows/security/Set-SandshimIpcAcl.ps1'):
             check(prefix + required in expected,'incomplete bundled runtime')
     if installed is not None:
+        installed = installed_root(installed)
         check(installed.is_dir() and not installed.is_symlink(), 'invalid installed path')
         actual = {}
         for p in installed.rglob('*'):

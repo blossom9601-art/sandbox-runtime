@@ -59,10 +59,32 @@ function preserveGate(p,current,next){
   if(p.targets.length&&current.record.manifest.spec.triggers.includes('container.beforeStart'))
     check(next.record.manifest.spec.triggers.includes('container.beforeStart'),'Detach before removing admission policy');
 }
+// Redact the envelope, error text, plugin output and registry paths.
+// Only these diagnostic tags travel between the two trusted processes.
+function probeCode(result){
+  if(!result||result.isolation!=='enforced')return 'isolation';
+  if(result.limit==='fuel')return 'fuel';
+  if(result.reason==='timeout')return result.stage==='setup'?'setup-timeout':'guest-timeout';
+  if(result.reason==='worker failure')return 'worker';
+  if(result.reason==='trap')return 'trap';
+  return 'probe';
+}
+export function deliveryFailure(error){
+  if(error?.message==='Confined health probe failed'&&
+    ['isolation','fuel','setup-timeout','guest-timeout','worker','trap','probe'].includes(error.probe))return error.probe;
+  if(error?.message==='Approval expired or not yet valid')return 'window';
+  if(['Approval refused','Node not authorized'].includes(error?.message))return 'approval';
+  if(error?.code==='WASM_ISOLATION_REQUIRED')return 'isolation';
+  return 'rejected';
+}
 function probe(v,grants){
   const type=v.record.manifest.spec.triggers[0];
   const result=invoke(v,grants,{type,sequence:1,running:1,allocMiB:128});
-  check(result.ok&&result.isolation==='enforced','Confined health probe failed');
+  if(!result?.ok||result.isolation!=='enforced'){
+    const error=Error('Confined health probe failed');
+    error.probe=probeCode(result);
+    throw error;
+  }
   return {type,output:result.output,elapsedMs:result.elapsedMs,isolation:result.isolation};
 }
 
@@ -229,6 +251,31 @@ function trusted(path){
     check(st.uid===0 && !(st.mode&0o022)&&!st.isSymbolicLink(),'Unsafe node configuration');
   }
 }
+// Local root-owned pipe, no listening socket. A receipt query may follow
+// an interrupted change, but a change is never replayed by the transport.
+export async function deliveryFrames(stream, handle) {
+  let bytes=0, parts=[], next=1;
+  for await (const block of stream) {
+    check(Buffer.isBuffer(block) && next<=32,'Invalid delivery');
+    const nl=block.indexOf(10);
+    check(nl<0 || nl===block.length-1,'Pipelined delivery');
+    bytes+=block.length;
+    check(bytes<=1800128,'Request limit');
+    parts.push(block);
+    if(nl<0)continue;
+    const message=JSON.parse(Buffer.concat(parts,bytes));
+    fields(message,['serial','request']);
+    const {serial,request}=message;
+    check(Number.isSafeInteger(serial)&&serial===next++,'Invalid sequence');
+    check(['preflight','apply','check','compensate','receipt'].includes(request?.phase),
+      'Invalid delivery phase');
+    check(Buffer.byteLength(JSON.stringify(request))<=1800000,'Request limit');
+    bytes=0;parts=[];
+    await handle(request,serial);
+  }
+  check(bytes===0,'Truncated delivery');
+}
+
 async function main(){
   check(process.platform==='linux'&&process.getuid()===0,'Run via the node administrator');
   const base=fileURLToPath(new URL('../../../',import.meta.url)).replace(/\/$/,'');
@@ -237,9 +284,44 @@ async function main(){
   check(lstatSync(config).isFile()&&lstatSync(config).size<=256*1024,'Invalid node configuration');
 
   process.env.SANDBOX_ISOLATED_ROOT=join(base,'sandbox-wasi/root');
+  if(process.argv[2]==='--delivery-channel'){
+    const script=fileURLToPath(import.meta.url);
+    const observed=lstatSync(script,{bigint:true});
+    await deliveryFrames(process.stdin,async(req,serial)=>{
+      // Do not cache a successful authorization. Verify the current
+      // administrator-approved configuration on every frame.
+      trusted(config);trusted(script);
+      const cfg=lstatSync(config),running=lstatSync(script,{bigint:true});
+      check(cfg.isFile()&&cfg.size<=256*1024,'Invalid node configuration');
+      check(running.ino===observed.ino&&running.dev===observed.dev&&
+        running.ctimeNs===observed.ctimeNs,'Replaced delivery agent');
+      try{await answer(req,base,config,serial)}catch(error){
+        const refusal=JSON.stringify({serial,refusal:deliveryFailure(error)});
+        await new Promise(resolve=>process.stdout.write(refusal+'\n',resolve));
+        throw Error('Node refused delivery');
+      }
+    });
+    return;
+  }
+  if(process.argv[2]==='--status-channel'){
+    // This private channel only accepts a single read request at a time.
+    // Re-open our pinned policy and registry on every sample, even after
+    // a failed rollout or a key rotation. Never forward bytes as a command.
+    let reads=0;
+    for await(const request of process.stdin){
+      check(++reads<=100&&request.length===1&&request[0]===63,'Invalid status request');
+      trusted(config);trusted(fileURLToPath(import.meta.url));
+      check(lstatSync(config).isFile()&&lstatSync(config).size<=256*1024,'Invalid node configuration');
+      await answer({phase:'status'},base,config);
+    }
+    return;
+  }
   const chunks=[];let n=0;
   for await(const b of process.stdin){n+=b.length;check(n<=1800000,'Request limit');chunks.push(b);}
-  const req=JSON.parse(Buffer.concat(chunks));
+  await answer(JSON.parse(Buffer.concat(chunks)),base,config);
+}
+async function answer(req,base,config,serial=null){
+  const reconcile=serial!==null || process.argv[2]==='--reconcile';
   const reg=new Registry(join(base,'state/plugins'));
   // Signed changes use the exclusive writer. Read-only observations read
   // atomically replaced files and never sleep while holding the trust lock.
@@ -282,11 +364,11 @@ async function main(){
         result=fitObservation({phase:'status',node:trust.node,fleet:trust.fleet,policyId:fleetPolicyId(trust),generation:trust.generation??0,
           approver:fingerprint(trust.approver),retired:trust.retirements?.length??0,
           supervisor:readPulse(reg.dir),plugins,observedAt:new Date().toISOString()});
-      }else if(req.phase==='receipt'&&process.argv[2]==='--reconcile'){
+      }else if(req.phase==='receipt'&&reconcile){
         result=recoveredReceipt(reg,trust,req);
-      }else result=applyApproved(reg,trust,req,{resume:process.argv[2]==='--reconcile'});
+      }else result=applyApproved(reg,trust,req,{resume:reconcile});
     }finally{unlock();}
-    const line=JSON.stringify(result)+'\n';
+    const line=JSON.stringify(serial===null?result:{serial,result})+'\n';
     check(Buffer.byteLength(line)<=1536*1024,'Observation size limit');
     await new Promise((resolve,reject)=>process.stdout.write(line,e=>e?reject(e):resolve()));
     if(!observe||cycle===59||Date.now()>=until)break;

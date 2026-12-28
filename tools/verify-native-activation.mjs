@@ -102,7 +102,7 @@ function fixturePlugin(){
   return {make,key:publicKey.export({format:'pem',type:'spki'})};
 }
 
-function live(pid){
+async function live(pid,starting=false){
   assert.ok(Number.isSafeInteger(pid)&&pid>1);
   const proc='/proc/'+pid;
   assert.ok(readlinkSync(proc+'/exe').endsWith('/dash'));
@@ -110,8 +110,26 @@ function live(pid){
   const status=readFileSync(proc+'/status','utf8');
   assert.match(status,/NoNewPrivs:\s+1/);assert.match(status,/CapEff:\s+0+\s/);
   assert.match(status,/Seccomp:\s+2\s/);
-  if(writable)assert.equal(readFileSync(proc+'/root/activation-marker','utf8'),'sandbox-activation');
-  return readFileSync(proc+'/stat','utf8').split(' ')[21];
+  const epoch=()=>readFileSync(proc+'/stat','utf8').split(' ')[21];
+  const born=epoch();
+  assert.match(born,/^[0-9]+$/);
+  if(writable){
+    // The process can be visible before its shell performs the first write.
+    // Only the expected marker may lag; never retry a changed process or value.
+    const deadline=performance.now()+(starting?2500:0);
+    let marker='';
+    for(;;){
+      assert.equal(epoch(),born);
+      try{marker=readFileSync(proc+'/root/activation-marker','utf8');}
+      catch(error){if(error.code!=='ENOENT')throw error;}
+      if(marker!==''||performance.now()>=deadline)break;
+      await new Promise(resolve=>setTimeout(resolve,25));
+    }
+    assert.equal(marker,'sandbox-activation');
+    assert.equal(epoch(),born);
+    assert.ok(readlinkSync(proc+'/exe').endsWith('/dash'));
+  }
+  return born;
 }
 async function run(){
   const {layoutDirectory,sourceDigest}=image();
@@ -157,7 +175,7 @@ async function run(){
     stage='start';
     const running=(await start()).container;
     assert.equal(running.state,'running');
-    stage='live-process';const pid=running.pid,epoch=live(pid);
+    stage='live-process';const pid=running.pid,epoch=await live(pid,true);
     stage='first-drain';await drain();assert.equal(observed.length,1);
     stage='check-invalid';
     const corrupt=make('1.0.1');corrupt.signature='AAAA';
@@ -171,18 +189,18 @@ async function run(){
     const t0=performance.now();registry.install(v2,key,true,true,plan.reviewDigest);stage='switch';
     const t1=performance.now();registry.change(plugin,'update',{version:'1.1.0'});
     const t2=performance.now();
-    stage='confirm';assert.equal(live(pid),epoch);assert.equal((await inspect()).pid,pid);
+    stage='confirm';assert.equal(await live(pid),epoch);assert.equal((await inspect()).pid,pid);
     assert.equal((await inspect()).revision,running.revision);
     stage='stop';
     await stop();await drain();assert.equal(observed.length,2);
     assert.equal(observed[1].output,12);
     stage='start-again';
     const second=(await start()).container;
-    const secondEpoch=live(second.pid);
+    const secondEpoch=await live(second.pid,true);
     await drain();assert.equal(observed.length,3);
     stage='rollback';
     const t3=performance.now();registry.change(plugin,'rollback');const t4=performance.now();
-    assert.equal(live(second.pid),secondEpoch);
+    assert.equal(await live(second.pid),secondEpoch);
     assert.equal((await inspect()).revision,second.revision);
     assert.equal((await inspect()).pid,second.pid);
     stage='stop-again';await stop();await drain();
@@ -191,7 +209,7 @@ async function run(){
     assert.equal(new Set(observed.map(x=>x.seq)).size,4);
     stage='inflight';
     const third=(await start()).container;
-    const thirdEpoch=live(third.pid);
+    const thirdEpoch=await live(third.pid,true);
     // The journal read has yielded, but its old control snapshot cannot commit.
     const inFlight=registry.drain(containerId,api,context,anchor);
     registry.change(plugin,'update',{version:'1.1.0'});
@@ -199,7 +217,7 @@ async function run(){
     await drain();assert.equal(observed.length,5);assert.equal(observed.at(-1).output,11);
     stage='detach';
     registry.change(plugin,'detach',{target:containerId,anchor});
-    assert.equal(live(third.pid),thirdEpoch);
+    assert.equal(await live(third.pid),thirdEpoch);
     assert.equal((await inspect()).revision,third.revision);
     await stop();await drain();assert.equal(observed.length,5);
     const events=(await call('events',{afterSequence:0,limit:40})).events;

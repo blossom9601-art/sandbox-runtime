@@ -14,7 +14,9 @@ export const p2SupportedInterfaces = Object.freeze([
   ...['wasi:io/poll', 'wasi:io/error', 'wasi:io/streams', 'wasi:cli/environment', 'wasi:cli/exit', 'wasi:cli/stdin', 'wasi:cli/stdout', 'wasi:cli/stderr', 'wasi:cli/terminal-input', 'wasi:cli/terminal-output', 'wasi:cli/terminal-stdin', 'wasi:cli/terminal-stdout', 'wasi:cli/terminal-stderr'].map(name => Object.freeze({ name, version: '0.2.6', direction: 'import' })),
   Object.freeze({ name: 'wasi:cli/run', version: '0.2.0', direction: 'export' }),
 ]);
+export const P3_COMMAND_PROFILE = 'wasi-0.3.0-command';
 export const runtimeProfiles = Object.freeze([
+  Object.freeze({id:P3_COMMAND_PROFILE, wasi:'0.3.0', defaultEnabled:false, interface:'wasi:cli/run@0.3.0', sdkStability:'experimental'}),
   Object.freeze({ id: 'wasi-0.2-command', wasi: '0.2', experimental: false, defaultEnabled: true }),
   Object.freeze({ id: HTTP_JOB_PROFILE, wasi: '0.3.0', contract: 'sandbox.wasm.http-job/v1',
     defaultEnabled: false, sdkStability: 'experimental', interface: 'wasi:http/handler@0.3.0' }),
@@ -99,9 +101,12 @@ export async function inspectWasmComponent(filename, { signal, runtimeProfile, w
     const result = JSON.parse(stdout);
     if (result.schema !== 'sandbox.wasm.binary-inspection/v1' || result.digest !== staged.digest || !['component', 'core-module'].includes(result.kind) || result.world !== null) throw fail('Invalid binary inspection result.', 'WASM_INSPECTION_INVALID');
     if (runtimeProfile) {
-      if (!['wasi-0.2-command', 'ai-untrusted', 'verified-function', P3_HTTP_PROFILE].includes(runtimeProfile)) throw fail('Unsupported runtime profile.', 'WASM_PROFILE_UNKNOWN');
+      if (!['wasi-0.2-command', 'ai-untrusted', 'verified-function', P3_HTTP_PROFILE, P3_COMMAND_PROFILE].includes(runtimeProfile)) throw fail('Unsupported runtime profile.', 'WASM_PROFILE_UNKNOWN');
       if (result.kind !== 'component' || result.linkerCompatible !== true) throw fail(result.linkerError || 'Component cannot link with the SDK host.', 'WASM_PROFILE_INCOMPATIBLE', result);
-      if (runtimeProfile === P3_HTTP_PROFILE) {
+      if (runtimeProfile === P3_COMMAND_PROFILE) {
+        if (!result.exports.includes('wasi:cli/run@0.3.0') || result.imports.some(v=>v.startsWith('wasi:http/') || !/^wasi:(cli|clocks|filesystem|sockets|random|io)\/[^@]+@(0\.3\.0|0\.2\.\d+)$/.test(v)))
+          throw fail('Incompatible WASI 0.3 command.', 'WASM_PROFILE_INCOMPATIBLE', result);
+      } else if (runtimeProfile === P3_HTTP_PROFILE) {
         if (!result.exports.includes('wasi:http/handler@0.3.0')) throw fail('WASI 0.3.0 HTTP handler export is required.', 'WASM_PROFILE_INCOMPATIBLE', result);
       } else if (result.interfaces.some(v => v.version?.startsWith('0.3')) || !result.exports.some(v => /^wasi:cli\/run@0\.2(?:\.|$)/.test(v))) {
         throw fail('The command profile requires a WASI 0.2 command export.', 'WASM_PROFILE_INCOMPATIBLE', result);
@@ -187,4 +192,38 @@ async function executeHttp(filename, options, job) {
     await rm(staged.temporary, { recursive: true, force: true });
     if (middleware) await rm(middleware.temporary, { recursive: true, force: true });
   }
+}
+
+export async function runWasiCommand(filename, options = {}) {
+  const args = options.args ?? [];
+  if (!Array.isArray(args) || args.length > 128 || args.some(a => typeof a !== 'string' || a.includes('\0')) ||
+      args.reduce((n,a) => n + Buffer.byteLength(a),0) > 32768) throw fail('Invalid command arguments.', 'INVALID_USAGE');
+  const input = Buffer.from(options.stdin ?? '');
+  if (input.length > 1048576) throw fail('Standard input exceeds 1 MiB.', 'INVALID_WASM_LIMIT');
+  const staged = await stagedArtifact(filename);
+  try {
+    if (options.expectedDigest !== undefined && options.expectedDigest !== staged.digest)
+      throw fail('Component digest does not match.', 'WASM_ARTIFACT_DIGEST_MISMATCH');
+    const plan = {
+      schema:'sandbox.wasm.cli-command/v1', runtimeProfile:P3_COMMAND_PROFILE, invocationId:randomUUID(),
+      artifact:{path:staged.artifact,digest:staged.digest}, args, stdinBase64:input.toString('base64'),
+      timeoutMs:bounded(options.timeoutMs,5000,1,30000,'timeout'),
+      memoryBytes:bounded(options.memoryBytes,64*1024*1024,16*1024*1024,256*1024*1024,'memory'),
+      fuel:bounded(options.fuel,50000000,1000,100000000,'fuel'),
+      maxOutputBytes:bounded(options.maxOutputBytes,65536,1,1048576,'output')
+    };
+    const file = path.join(staged.temporary,'command.json');
+    await writeFile(file, JSON.stringify(plan), {flag:'wx',mode:0o600});
+    const {stdout} = await runOwnedWorker(resolveWasmP3Worker(),['run','--plan',file],
+      {signal:options.signal,timeout:plan.timeoutMs+60000});
+    const result = JSON.parse(stdout);
+    if (result.schema !== 'sandbox.wasm.cli-command-result/v1' || result.runtimeProfile !== plan.runtimeProfile ||
+        result.outcome !== 'succeeded' || result.exitCode !== 0 || result.invocationId !== plan.invocationId ||
+        result.inspection?.digest !== staged.digest || !result.inspection?.exports?.includes('wasi:cli/run@0.3.0') ||
+        result.containment?.applied !== true || typeof result.stdoutBase64 !== 'string' ||
+        typeof result.stderrBase64 !== 'string' ||
+        Buffer.from(result.stdoutBase64,'base64').length+Buffer.from(result.stderrBase64,'base64').length>plan.maxOutputBytes)
+      throw fail('P3 command result does not match invocation.', 'WASM_RECEIPT_MISMATCH');
+    return result;
+  } finally { await rm(staged.temporary,{recursive:true,force:true}); }
 }

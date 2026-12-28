@@ -2,6 +2,8 @@
 mod isolated_plugins;
 mod admission;
 mod containment;
+#[cfg(windows)]
+mod launch_gate;
 mod http_function;
 
 use base64::Engine as _;
@@ -658,8 +660,17 @@ fn main() {
         if containment::is_restricted_child(&args) {
             args.remove(0);
         } else if (args.len() == 3 && args[0] == "run" && args[1] == "--plan") || args == ["plugin-isolated"] {
+            // A busy exit occurs only before creating any guest. The process
+            // slot lives through the child wait, including all cleanup.
+            let _capacity = if args == ["plugin-isolated"] {
+                match launch_gate::acquire() {
+                    Ok(Some(slot)) => Some(slot),
+                    Ok(None) => std::process::exit(123),
+                    Err(_) => std::process::exit(2),
+                }
+            } else { None };
             match containment::launch_restricted_child(&args) {
-                Ok(exit_code) => std::process::exit(exit_code as i32),
+                Ok(exit_code) => { drop(_capacity); std::process::exit(exit_code as i32) },
                 Err(error) => {
                     eprintln!("restricted worker launch failed: {error}");
                     std::process::exit(2);

@@ -84,8 +84,25 @@ async function localJournal(home,key,revision) {
   const file = path.join(root, 'checkpoints.sqlite');
   const existing = await lstat(file).catch(e => { if (e.code !== 'ENOENT') throw e; });
   requireValue(!existing || (existing.isFile() && existing.nlink === 1), 'Invalid checkpoint file.');
-  const db = new DatabaseSync(file);
+  // Windows SQLite also opens a sidecar journal. Use the extended path for
+  // both files while retaining the exact original checkpoint location.
+  // SQLite holds this per-job write reservation for the life of the owner.
+  // Keep the checkpoint DB separate so unrelated jobs can still commit. A
+  // process exit releases the reservation. Never unlink an active lock file.
+  const lock = path.join(root, 'owner-' + key + '.sqlite');
+  const prior = await lstat(lock).catch(e => { if (e.code !== 'ENOENT') throw e; });
+  requireValue(!prior || (prior.isFile() && prior.nlink === 1), 'Invalid job ownership file.');
+  const owner = new DatabaseSync(path.toNamespacedPath(lock));
+  let db;
   try {
+    try {
+      owner.exec('PRAGMA busy_timeout=0; PRAGMA trusted_schema=OFF; BEGIN IMMEDIATE;');
+    } catch (e) {
+      if (e.errcode === 5 || e.errcode === 6)
+        throw error('Another process is executing this job.', 'WASI_JOB_CONFLICT');
+      throw e;
+    }
+    db = new DatabaseSync(path.toNamespacedPath(file));
     db.exec('PRAGMA busy_timeout=5000; PRAGMA synchronous=FULL; PRAGMA trusted_schema=OFF;' +
       'CREATE TABLE IF NOT EXISTS jobs (id TEXT PRIMARY KEY, revision TEXT NOT NULL);' +
       'CREATE TABLE IF NOT EXISTS steps (job TEXT, seq INTEGER, record TEXT NOT NULL, digest TEXT NOT NULL, PRIMARY KEY(job,seq));');
@@ -98,9 +115,12 @@ async function localJournal(home,key,revision) {
         if (db.prepare('INSERT OR IGNORE INTO steps VALUES (?,?,?,?)').run(key,index,record,digest).changes!==1)
           throw error('Concurrent commit detected. Resume the same job.', 'WASI_JOB_CONFLICT');
       },
-      close:()=>db.close(),
+      close() { try { db.close(); } finally { owner.close(); } },
     };
-  } catch(e) {db.close();throw e}
+  } catch (e) {
+    try { db?.close(); } finally { owner.close(); }
+    throw e;
+  }
 }
 
 export async function executeJob(job, { home, scope, invoke, progress = () => {}, journal }) {

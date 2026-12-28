@@ -166,6 +166,16 @@ pub fn admit_p3(result: &Inspection) -> Result<()> {
             .any(|v| v == "wasi:http/handler@0.3.0"),
         "P3 HTTP handler export missing"
     );
+    check_imports(result)
+}
+pub fn admit_command(result: &Inspection) -> Result<()> {
+    ensure!(result.kind == "component" && result.exports.iter().any(|v| v=="wasi:cli/run@0.3.0"),
+        "WASI 0.3.0 CLI entry point missing");
+    ensure!(!result.imports.iter().any(|v| v.starts_with("wasi:http/")),
+        "command profile does not grant HTTP access");
+    check_imports(result)
+}
+fn check_imports(result: &Inspection) -> Result<()> {
     for name in &result.imports {
         let Some((interface, version)) = name.rsplit_once('@') else {
             bail!("unversioned or unknown import denied: {name}")

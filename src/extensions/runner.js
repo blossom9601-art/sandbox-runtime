@@ -3,17 +3,17 @@ import { frame, isolationRequested, runGroup } from '../wasm/isolated-linux.js';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { performance } from 'node:perf_hooks';
-import { check, codes, unpack } from './manifest.js';
+import { check, codes, unpack, createFleetVerifier } from './manifest.js';
 
 export function invoke(version,grants,event={}) {
   return invokeBatch(version,grants,[event])[0];
 }
 
-function prepare(version,grants,events) {
+function prepare(version,grants,events,verify=unpack) {
   check(Array.isArray(events)&&events.length>0&&events.length<=16,'Invalid event batch');
   check(!version.isolated||isolationRequested(),'Managed plugin requires the Linux isolation profile');
   const {record,key}=version, spec=record.manifest.spec;
-  unpack(record,key);
+  verify(record,key);
   const required=spec.permissions.hostFunctions;
   check(Array.isArray(grants) && required.length===grants.length && required.every(k=>grants.includes(k)) && grants.every(k=>required.includes(k)),'Explicit matching grants required');
   const timeout=parseInt(spec.resources.timeout);
@@ -30,6 +30,7 @@ function prepare(version,grants,events) {
 export function invokeFleet(jobs,{onFailure}={}){
   check(isolationRequested(),'Linux isolation profile required');
   const out=new Array(jobs.length);
+  const verify=createFleetVerifier();
   let frames=[],indices=[],size=0;
   function failed(index,error,dispatched){
     if(!onFailure)throw error;
@@ -55,7 +56,7 @@ export function invokeFleet(jobs,{onFailure}={}){
   for(const [index,{version,grants,events}] of jobs.entries()){
     let bytes;
     try{
-      bytes=frame(prepare(version,grants,events));
+      bytes=frame(prepare(version,grants,events,verify));
       check(bytes.length<=1500000,'Plugin frame too large');
     }catch(error){failed(index,error,false);continue;}
     if(frames.length===128 || size+bytes.length>16*1024*1024)flush();

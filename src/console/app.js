@@ -1524,7 +1524,7 @@ function openDrawer() {
   $("#drawer-backdrop").classList.remove("hidden");
   $("#create-drawer").classList.add("open");
   $("#create-drawer").setAttribute("aria-hidden", "false");
-  setTimeout(() => $("#field-name").focus(), 80);
+  setTimeout(() => { if (document.activeElement?.id !== "network-destinations") $("#field-name").focus(); }, 80);
 }
 
 function openPrimaryAction() {
@@ -2193,8 +2193,10 @@ async function executeCliCommand(index=cliDesk.active){
   if(pane.busy)return;
   const command=input.value.trim();
   if(!/^sandbox(?:\s|$)/i.test(command)||/[\r\n]/.test(command)){
-    input.setCustomValidity(w[25]);input.reportValidity();
-    input.setCustomValidity('');input.focus();return;
+    input.setAttribute("aria-invalid","true");
+    input.addEventListener("input",()=>input.removeAttribute("aria-invalid"),{once:true});
+    toast(w[14], w[25], true);
+    input.focus();return;
   }
   pane.busy=true;cliDesk.ready(pane);
   pane.history.push(command);if(pane.history.length>50)pane.history.shift();
@@ -2205,7 +2207,7 @@ async function executeCliCommand(index=cliDesk.active){
   node.innerHTML='<header><code><span>$</span> '+escapeHtml(command)+'</code><div><b>'+escapeHtml(w[10])+'</b></div></header><pre class="stdout muted">'+escapeHtml(w[23])+'</pre>';
   output.append(node);output.scrollTop=output.scrollHeight;
   try{
-    const result=await hostInvoke('executeCli',{command});
+    const result = await hostInvoke("executeCli", { command });
     renderCliResult(node,command,result,startedAt);
     void refreshAll({quiet:true});
   }catch(error){
@@ -2498,7 +2500,8 @@ refreshAll({ quiet: true });
     groupsForForm('#evacuation-form',[{key:'overview',nodes:[$('#plan-summary'),$('#plan-list')]},{key:'configuration',nodes:[$('#evacuation-form .evacuation-controls')]}]);
   }else{
     const form=$('[data-editor-pane="form"]'),sections=all(':scope > .form-section',form);
-    mount(form,[{key:'overview',nodes:[sections[0]]},{key:'capacity',nodes:[sections[1]]},{key:'security',nodes:[sections[2]]}],sections[0]);
+    const editorGroups=mount(form,[{key:'overview',nodes:[sections[0]]},{key:'capacity',nodes:[sections[1]]},{key:'security',nodes:[sections[2]]}],sections[0]);
+    form.addEventListener('sandbox-network-editor',()=>editorGroups?.reveal(sections[2]));
     // The existing Visual editor / YAML toggle remains the source of truth.
     const editorTabs=all('[data-editor-tab]');const editorList=editorTabs[0]?.parentElement;
     editorList?.setAttribute('role','tablist');editorList?.setAttribute('aria-label',t('configuration'));
@@ -2509,4 +2512,582 @@ refreshAll({ quiet: true });
     // Hidden form controls stay mounted. Validation activates their containing tab.
     $('#sandbox-form').addEventListener('invalid',()=>{if(!$('[data-editor-tab="form"]').classList.contains('active'))$('[data-editor-tab="form"]').click();},true);
   }
+})();
+
+// Access settings share the shell footer and the existing authenticated client.
+;(() => {
+  const stack = false;
+  const page = document.getElementById(stack ? 'panel-settings' : 'settings-surface');
+  if (!page || page.querySelector('.ac-tabs')) return;
+  const labels = {
+  "general": [
+    "General",
+    "일반",
+    "一般",
+    "常规",
+    "Général",
+    "Allgemein",
+    "General"
+  ],
+  "ip": [
+    "IP access",
+    "IP 접근 통제",
+    "IP アクセス",
+    "IP 访问",
+    "Accès IP",
+    "IP-Zugriff",
+    "Acceso IP"
+  ],
+  "mfa": [
+    "Two-factor authentication",
+    "2단계 인증",
+    "2 段階認証",
+    "双重验证",
+    "Double authentification",
+    "Zwei-Faktor-Anmeldung",
+    "Autenticación en dos pasos"
+  ],
+  "sessions": [
+    "Session & lockout",
+    "세션 및 잠금",
+    "セッションとロック",
+    "会话与锁定",
+    "Session et blocage",
+    "Sitzung und Sperre",
+    "Sesión y bloqueo"
+  ],
+  "out": [
+    "Outbound access",
+    "외부 통신 제어",
+    "外部通信",
+    "出站访问",
+    "Accès sortant",
+    "Ausgehender Zugriff",
+    "Acceso saliente"
+  ],
+  "local": [
+    "Local access",
+    "로컬 접근 관리",
+    "ローカルアクセス",
+    "本地访问",
+    "Accès local",
+    "Lokaler Zugriff",
+    "Acceso local"
+  ],
+  "read": [
+    "Loading access policy…",
+    "접근 정책을 불러오는 중…",
+    "ポリシーを読み込み中…",
+    "正在加载策略…",
+    "Chargement de la politique…",
+    "Richtlinie wird geladen…",
+    "Cargando la política…"
+  ],
+  "unavailable": [
+    "Access policy unavailable. Check the server connection and administrator role.",
+    "접근 정책을 열 수 없습니다. 서버 연결과 관리자 역할을 확인하세요.",
+    "ポリシーを開けません。接続と管理者権限を確認してください。",
+    "无法打开策略。请检查连接和管理员权限。",
+    "Politique indisponible. Vérifiez la connexion et le rôle administrateur.",
+    "Richtlinie nicht verfügbar. Verbindung und Administratorrolle prüfen.",
+    "Política no disponible. Compruebe la conexión y el rol de administrador."
+  ],
+  "verified": [
+    "Changes require a two-factor administrator session.",
+    "설정을 바꾸려면 관리자가 2단계 인증으로 로그인해야 합니다.",
+    "変更には管理者の 2 段階認証が必要です。",
+    "更改需要管理员双重验证。",
+    "Les modifications exigent la double authentification administrateur.",
+    "Änderungen erfordern eine Administratoranmeldung mit zwei Faktoren.",
+    "Los cambios requieren acceso administrativo en dos pasos."
+  ],
+  "networks": [
+    "Allowed IP addresses and subnets",
+    "허용할 IP 주소와 대역",
+    "許可する IP アドレスとサブネット",
+    "允许的 IP 地址和子网",
+    "Adresses IP et sous-réseaux autorisés",
+    "Zulässige IP-Adressen und Subnetze",
+    "Direcciones IP y subredes permitidas"
+  ],
+  "peer": [
+    "Your address on this server",
+    "서버에서 확인한 내 주소",
+    "サーバーが認識するアドレス",
+    "此服务器看到的地址",
+    "Votre adresse vue par le serveur",
+    "Adresse aus Sicht des Servers",
+    "Su dirección en el servidor"
+  ],
+  "append": [
+    "Add my IP",
+    "내 IP 추가",
+    "自分の IP を追加",
+    "添加我的 IP",
+    "Ajouter mon IP",
+    "Eigene IP hinzufügen",
+    "Añadir mi IP"
+  ],
+  "hint": [
+    "One IPv4, IPv6 or CIDR per line, up to 64. An empty list removes IP restrictions for console sign-in and active sessions.",
+    "한 줄에 IPv4, IPv6 또는 CIDR을 하나씩 최대 64개까지 입력하세요. 목록을 비우면 콘솔 로그인과 기존 세션의 IP 제한이 해제됩니다.",
+    "IPv4、IPv6 または CIDR を 1 行に 1 件、最大 64 件。空欄でログインと既存セッションの IP 制限を解除します。",
+    "每行一个 IPv4、IPv6 或 CIDR，最多 64 项。留空将解除登录和现有会话的 IP 限制。",
+    "Une IPv4, IPv6 ou un CIDR par ligne, 64 maximum. Une liste vide lève la restriction IP de connexion et des sessions actives.",
+    "Je Zeile eine IPv4, IPv6 oder ein CIDR, maximal 64. Eine leere Liste hebt IP-Sperren für Anmeldung und aktive Sitzungen auf.",
+    "Una IPv4, IPv6 o CIDR por línea, hasta 64. Una lista vacía elimina el límite de IP para el acceso y las sesiones activas."
+  ],
+  "unknown": [
+    "Unverified address",
+    "확인되지 않은 주소",
+    "未確認のアドレス",
+    "地址未验证",
+    "Adresse non vérifiée",
+    "Unbestätigte Adresse",
+    "Dirección sin verificar"
+  ],
+  "required": [
+    "Require a second factor for",
+    "추가 인증 필수 대상",
+    "追加認証の対象",
+    "要求双重验证的范围",
+    "Second facteur requis pour",
+    "Zweiter Faktor für",
+    "Exigir segundo factor para"
+  ],
+  "admins": [
+    "Administrators",
+    "관리자",
+    "管理者",
+    "管理员",
+    "Administrateurs",
+    "Administratoren",
+    "Administradores"
+  ],
+  "all": [
+    "All users",
+    "모든 사용자",
+    "すべてのユーザー",
+    "所有用户",
+    "Tous les utilisateurs",
+    "Alle Benutzer",
+    "Todos los usuarios"
+  ],
+  "optional": [
+    "Optional",
+    "선택 사항",
+    "任意",
+    "可选",
+    "Facultatif",
+    "Optional",
+    "Opcional"
+  ],
+  "factor": [
+    "Local users register an authenticator at sign-in. Enrolled users still need a code. Keep recovery codes offline.",
+    "로컬 사용자는 로그인할 때 인증 앱을 등록합니다. 등록한 사용자는 계속 인증 코드가 필요합니다. 복구 코드는 오프라인에 보관하세요.",
+    "ローカルユーザーはログイン時に認証アプリを登録します。登録後はコードが必要です。復旧コードはオフラインで保管してください。",
+    "本地用户在登录时注册验证器。已注册用户仍需验证码。请离线保存恢复码。",
+    "Les utilisateurs locaux enregistrent une application à la connexion. Le code reste obligatoire après inscription. Conservez les codes de secours hors ligne.",
+    "Lokale Benutzer registrieren beim Anmelden eine App. Danach bleibt ein Code erforderlich. Wiederherstellungscodes offline aufbewahren.",
+    "Los usuarios locales registran una aplicación al iniciar sesión. El código seguirá siendo obligatorio. Guarde los códigos de recuperación sin conexión."
+  ],
+  "sessionTtlSeconds": [
+    "Session lifetime (s)",
+    "세션 유효 시간(초)",
+    "セッション有効期間（秒）",
+    "会话时长（秒）",
+    "Durée de session (s)",
+    "Sitzungsdauer (s)",
+    "Duración de sesión (s)"
+  ],
+  "idleTimeoutSeconds": [
+    "Idle timeout (s)",
+    "미사용 만료 시간(초)",
+    "無操作タイムアウト（秒）",
+    "空闲超时（秒）",
+    "Délai d’inactivité (s)",
+    "Inaktivitätslimit (s)",
+    "Tiempo de inactividad (s)"
+  ],
+  "maxFailedAttempts": [
+    "Failed attempts before lockout",
+    "잠금 기준 실패 횟수",
+    "ロックまでの失敗回数",
+    "锁定前失败次数",
+    "Échecs avant blocage",
+    "Fehlversuche bis zur Sperre",
+    "Intentos fallidos hasta el bloqueo"
+  ],
+  "lockoutSeconds": [
+    "Lockout duration (s)",
+    "잠금 유지 시간(초)",
+    "ロック期間（秒）",
+    "锁定时长（秒）",
+    "Durée du blocage (s)",
+    "Sperrdauer (s)",
+    "Duración del bloqueo (s)"
+  ],
+  "timing": [
+    "Lifetime applies to new sessions. Idle timeout also applies to active sessions and cannot exceed the lifetime.",
+    "유효 시간은 새 세션에 적용됩니다. 미사용 만료 시간은 기존 세션에도 적용되며 유효 시간을 넘을 수 없습니다.",
+    "有効期間は新規セッションに適用されます。無操作時間は既存セッションにも適用され、有効期間以下にします。",
+    "时长适用于新会话。空闲超时也适用于现有会话，不能超过会话时长。",
+    "La durée concerne les nouvelles sessions. Le délai d’inactivité concerne aussi les sessions actuelles et ne peut dépasser cette durée.",
+    "Die Dauer gilt für neue Sitzungen. Das Inaktivitätslimit betrifft auch aktive Sitzungen und darf die Dauer nicht überschreiten.",
+    "La duración rige para sesiones nuevas. La inactividad también afecta a las activas y no puede superar la duración."
+  ],
+  "apply": [
+    "Save policy",
+    "정책 저장",
+    "ポリシーを保存",
+    "保存策略",
+    "Enregistrer",
+    "Speichern",
+    "Guardar política"
+  ],
+  "cancel": [
+    "Cancel",
+    "취소",
+    "キャンセル",
+    "取消",
+    "Annuler",
+    "Abbrechen",
+    "Cancelar"
+  ],
+  "saved": [
+    "Policy saved",
+    "정책을 저장했습니다",
+    "保存しました",
+    "策略已保存",
+    "Politique enregistrée",
+    "Richtlinie gespeichert",
+    "Política guardada"
+  ],
+  "reload": [
+    "Reload",
+    "다시 불러오기",
+    "再読み込み",
+    "重新加载",
+    "Recharger",
+    "Neu laden",
+    "Volver a cargar"
+  ],
+  "invalid": [
+    "Check the field values. No changes were saved.",
+    "입력값을 확인하세요. 변경 사항은 저장되지 않았습니다.",
+    "入力内容を確認してください。変更は保存されませんでした。",
+    "请检查输入。未保存更改。",
+    "Vérifiez les valeurs. Aucun changement enregistré.",
+    "Eingaben prüfen. Keine Änderungen gespeichert.",
+    "Revise los valores. No se guardaron los cambios."
+  ],
+  "conflict": [
+    "The policy changed. Reload before editing.",
+    "정책이 변경됐습니다. 다시 불러온 후 편집하세요.",
+    "変更されたため再読み込みしてください。",
+    "策略已更改。请重新加载。",
+    "Politique modifiée. Rechargez avant de modifier.",
+    "Richtlinie geändert. Vor Bearbeitung neu laden.",
+    "La política ha cambiado. Vuelva a cargarla."
+  ],
+  "lock": [
+    "Include your verified address to keep access.",
+    "접근 권한을 유지하려면 확인된 내 주소를 포함하세요.",
+    "確認済みの自分のアドレスを含めてください。",
+    "请包含您已验证的地址以保留访问权限。",
+    "Incluez votre adresse vérifiée pour conserver l’accès.",
+    "Bestätigte eigene Adresse einschließen, um Zugriff zu behalten.",
+    "Incluya su dirección verificada para conservar el acceso."
+  ],
+  "unsaved": [
+    "Save or cancel changes before leaving.",
+    "변경 사항을 저장하거나 취소한 후 이동하세요.",
+    "移動前に保存またはキャンセルしてください。",
+    "离开前请保存或取消。",
+    "Enregistrez ou annulez avant de quitter.",
+    "Vor dem Wechsel speichern oder abbrechen.",
+    "Guarde o cancele antes de salir."
+  ],
+  "os": [
+    "Local access uses operating system accounts. Configure sign-in and a second factor in the operating system.",
+    "PC 운영체제 계정으로 접근합니다. 로그인과 2단계 인증은 운영체제에서 설정하세요.",
+    "ローカルアクセスは OS アカウントを使用します。ログインと追加認証は OS 側で設定します。",
+    "本地访问使用操作系统帐户。请在操作系统中配置登录和双重验证。",
+    "Les comptes locaux dépendent du système. Configurez la connexion et le second facteur dans le système.",
+    "Lokaler Zugriff über Betriebssystemkonten. Anmeldung und zweiten Faktor im Betriebssystem einrichten.",
+    "Acceso con cuentas del sistema. Configure el inicio de sesión y el segundo factor en el sistema operativo."
+  ],
+  "dest": [
+    "Allowed destinations",
+    "허용할 목적지",
+    "許可する宛先",
+    "允许的目标",
+    "Destinations autorisées",
+    "Zulässige Ziele",
+    "Destinos permitidos"
+  ],
+  "draft": [
+    "One domain and TCP port per line. Apply only to a new container draft. Network access stays blocked by default.",
+    "한 줄에 도메인과 TCP 포트를 하나씩 입력하세요. 새 컨테이너 초안에만 적용됩니다. 기본 통신 정책은 차단입니다.",
+    "1 行にドメインと TCP ポートを 1 件。新規コンテナの下書きのみに適用します。既定は通信拒否です。",
+    "每行一个域名和 TCP 端口。仅应用到新容器草稿。网络默认阻止。",
+    "Un domaine et port TCP par ligne. Limité au brouillon du nouveau conteneur. Réseau bloqué par défaut.",
+    "Eine Domain und TCP-Port pro Zeile. Nur für den neuen Containerentwurf. Netzwerk standardmäßig gesperrt.",
+    "Un dominio y puerto TCP por línea. Solo para el borrador de un contenedor nuevo. Red bloqueada por defecto."
+  ],
+  "use": [
+    "Use in container draft",
+    "컨테이너 초안에 적용",
+    "下書きに適用",
+    "应用到容器草稿",
+    "Appliquer au brouillon",
+    "Für Containerentwurf nutzen",
+    "Aplicar al borrador"
+  ],
+  "existing": [
+    "An existing draft needs review.",
+    "기존 초안을 먼저 확인하세요.",
+    "既存の下書きを確認してください。",
+    "请先检查现有草稿。",
+    "Vérifiez le brouillon existant.",
+    "Vorhandenen Entwurf prüfen.",
+    "Revise el borrador existente."
+  ],
+  "check": [
+    "Check enforcement",
+    "적용 상태 확인",
+    "適用状態を確認",
+    "检查执行状态",
+    "Vérifier l’application",
+    "Durchsetzung prüfen",
+    "Verificar aplicación"
+  ],
+  "resources": [
+    "Account permissions",
+    "계정 권한",
+    "アカウント権限",
+    "帐户权限",
+    "Droits des comptes",
+    "Kontoberechtigungen",
+    "Permisos de cuenta"
+  ],
+  "secrets": [
+    "Secrets vault",
+    "보안 저장소",
+    "シークレット保管庫",
+    "机密保管库",
+    "Coffre de secrets",
+    "Geheimnisspeicher",
+    "Bóveda de secretos"
+  ],
+  "net": [
+    "Networks",
+    "네트워크",
+    "ネットワーク",
+    "网络",
+    "Réseaux",
+    "Netzwerke",
+    "Redes"
+  ],
+  "policy": [
+    "Policy & security",
+    "정책 및 보안",
+    "ポリシーとセキュリティ",
+    "策略与安全",
+    "Politique et sécurité",
+    "Richtlinien und Sicherheit",
+    "Política y seguridad"
+  ],
+  "ready": [
+    "Enforcement available",
+    "통신 제어 사용 가능",
+    "制御可能",
+    "可执行",
+    "Contrôle disponible",
+    "Durchsetzung verfügbar",
+    "Control disponible"
+  ],
+  "pending": [
+    "Enforcement not verified",
+    "통신 제어 미확인",
+    "制御未確認",
+    "未验证执行状态",
+    "Contrôle non vérifié",
+    "Durchsetzung nicht bestätigt",
+    "Control sin verificar"
+  ]
+};
+  const text = key => {
+    const index = ['en','ko','ja','zh','fr','de','es'].indexOf(document.documentElement.lang.split('-')[0]);
+    return labels[key][index] || labels[key][0];
+  };
+  function element(tag, cls, value) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (value !== undefined) n.textContent = value;
+    n.setAttribute('data-i18n-lock', '');
+    return n;
+  }
+  function button(label, fn, cls = 'ac-button') {
+    const b = element('button', cls, text(label));
+    b.type = 'button';
+    b.onclick = fn;
+    return b;
+  }
+  const tabs = element('div','ac-tabs');
+  const pane = element('section','ac-pane');
+  const actions = element('div','ac-actions');
+  const note = element('p','ac-note');
+  note.setAttribute('role','status');
+  const sections = stack ? ['general','ip','mfa','sessions'] : ['general','out','local'];
+  const anchor = page.querySelector('.settings-heading');
+  if (anchor) anchor.after(tabs); else page.prepend(tabs);
+  tabs.after(pane);
+  const mount = () => {
+    const footer = page.querySelector('.native-page-action-footer') || page;
+    if (actions.parentElement !== footer) footer.append(actions);
+  };
+  mount();
+  document.addEventListener('DOMContentLoaded',mount,{once:true});
+  let active = 'general', dirty = false, writing = false, revision = 0;
+  let current = null, draft = null;
+  const route = '/v1/identity/console-security';
+  const inform = (key='',error=false) => {
+    note.textContent = key ? text(key) : '';
+    note.classList.toggle('ac-error',error);
+  };
+  function controls() {
+    const save = actions.querySelector('.ac-primary');
+    if (save) save.disabled = writing || !dirty || (stack && (!current?.verified || draft?.mfa==='optional'));
+    for (const b of actions.querySelectorAll('button:not(.ac-primary)')) b.disabled = writing;
+  }
+  function change(key, value) {
+    draft[key] = value;
+    dirty = JSON.stringify(draft) !== JSON.stringify(current);
+    inform(); controls();
+  }
+  function strip() {
+    tabs.replaceChildren();
+    for (const key of sections) {
+      const b = button(key,()=>open(key),'ac-tab');
+      b.dataset.access = key;
+      b.setAttribute('aria-pressed',String(active===key));
+      tabs.append(b);
+    }
+    page.dataset.access = active;
+    actions.hidden = pane.hidden = active === 'general';
+    actions.replaceChildren();
+    pane.replaceChildren();
+    inform();
+  }
+  function open(key, reset=false) {
+    if (!sections.includes(key) || writing) return;
+    if (dirty && !reset) { inform('unsaved',true); return; }
+    active = key; current = draft = null; dirty = false;
+    page.scrollTop = 0; mount(); strip();
+    const ticket = ++revision;
+    if (active==='general') return;
+    if (stack) loadPolicy(ticket);
+    else {
+      current = {addresses:''}; draft = {...current}; draw();
+    }
+  }
+  function renderFailure(key) {
+    strip();
+    inform(key,true);
+    pane.append(note,button('reload',()=>open(active,true)));
+  }
+  const loadPolicy = null, savePolicy = null;
+  function useDraft() {
+    const entries = draft.addresses.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+    if (!entries.length || entries.length>64 || entries.some(line=>{
+      const [domain,port,...extra]=line.split(':');
+      return extra.length || domain.length>253 ||
+        !/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(domain) ||
+        !/^[1-9]\d{0,4}$/.test(port||'') || Number(port)>65535;
+    })) return inform('invalid',true);
+    const field=document.getElementById('network-destinations');
+    const bridge=document.querySelector('input[name="network"][value="bridge"]');
+    if (!field || !bridge || bridge.disabled || field.value.trim() ||
+        document.querySelector('[data-editor-tab="yaml"].active')) return inform('existing',true);
+    dirty=false;
+    setView('workloads'); openDrawer();
+    bridge.click(); field.value=[...new Set(entries)].join('\n');
+    field.dispatchEvent(new Event('input',{bubbles:true}));
+    field.dispatchEvent(new Event('sandbox-network-editor',{bubbles:true}));
+    field.focus(); field.scrollIntoView({block:'center'});
+    open('general',true);
+  }
+  function draw() {
+    strip();
+    const group = element('div','ac-group');
+    const body = element('div','ac-body');
+    const head = element('div','ac-head');
+    const img = element('img','ui-icon');
+    img.src='./assets/icons/'+({ip:'organization',mfa:'key',sessions:'audit',out:'link',local:'shield'})[active]+'.svg';
+    img.alt='';
+    head.append(img,element('h2','',text(active)));
+    const info=element('div','ac-info');
+    info.append(head,element('p','',text(({ip:'hint',mfa:'factor',sessions:'timing',out:'draft',local:'os'})[active])));
+    group.append(info,body); pane.append(group);
+    function field(name,input) {
+      const label=element('label','ac-field');
+      label.append(element('span','',text(name)),input);body.append(label);
+    }
+    if(active==='ip' || active==='out') {
+      const ip=active==='ip';
+      const area=element('textarea');
+      area.maxLength=ip?3400:8192; area.rows=6; area.spellcheck=false;
+      area.placeholder=ip?'192.0.2.0/24\n2001:db8::/48':'api.example.com:443';
+      area.value=ip?draft.networks.join('\n'):draft.addresses;
+      area.oninput=()=>ip?change('networks',area.value.split(/\r?\n/).map(v=>v.trim()).filter(Boolean)):change('addresses',area.value);
+      field(ip?'networks':'dest',area);
+      const row=element('div','ac-row');
+      if(ip) {
+        row.append(element('span','',text('peer')),element('code','',current.peer||text('unknown')));
+        if(current.peer) row.append(button('append',()=>{
+          if(!draft.networks.includes(current.peer)) {
+            area.value=[...draft.networks,current.peer].join('\n');area.oninput();
+          }
+          area.focus();
+        }));
+      } else {
+        row.append(element('span','',text(state.runtimeReady&&state.doctor?.egressEnforcer?.ok?'ready':'pending')));
+        row.append(button('check',()=>setView('policy')),button('net',()=>setView('networks')));
+      }
+      body.append(row);
+    } else if (active==='mfa') {
+      const select=element('select');
+      for(const key of ['optional','admins','all']) {
+        if(key==='optional' && current.mfa!=='optional') continue;
+        const opt=element('option','',text(key));opt.value=key;opt.disabled=key==='optional';select.append(opt);
+      }
+      select.value=draft.mfa; select.onchange=()=>change('mfa',select.value);field('required',select);
+    } else if(active==='sessions') {
+      body.classList.add('ac-fields');
+      for(const [name,min,max] of [['sessionTtlSeconds',300,86400],['idleTimeoutSeconds',60,86400],['maxFailedAttempts',3,20],['lockoutSeconds',60,86400]]) {
+        const input=element('input');input.type='number';input.min=min;input.max=max;
+        input.step=1;input.required=true;input.value=draft[name];input.oninput=()=>change(name,input.valueAsNumber);
+        field(name,input); input.after(element('small','',min+' – '+max));
+      }
+    } else {
+      const row=element('div','ac-row');
+      for(const key of ['policy','resources','secrets'])row.append(button(key,()=>setView(key)));
+      body.append(row);
+    }
+    if(stack && !current.verified) { body.inert=true;inform('verified',true); }
+    actions.append(note);
+    if(active!=='local') {
+      actions.append(button('cancel',()=>open(active,true)),button(stack?'apply':'use',stack?savePolicy:useDraft,'ac-button ac-primary'));
+      controls();
+    }
+  }
+  globalThis.ConsoleAccessPages={open,text,items:sections.slice(1)};
+  new MutationObserver(()=>{
+    if(!page.getClientRects().length && active!=='general' && !writing && !dirty) open('general',true);
+  }).observe(page,{attributes:true,attributeFilter:['class','hidden']});
+  new MutationObserver(()=>{if(draft)draw();else if(!writing)open(active,true);})
+    .observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  window.addEventListener('beforeunload',e=>{if(dirty||writing){e.preventDefault();e.returnValue='';}});
+  strip();
 })();

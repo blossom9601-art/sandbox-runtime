@@ -48,6 +48,11 @@ fn deadline(ms:u32)->Result<(),String>{
     if unsafe{libc::setitimer(libc::ITIMER_REAL,&timer,std::ptr::null_mut())}!=0{return Err("timer".into());}
     Ok(())
 }
+// The watchdog and the first guest race for a single dispatch decision.
+// Only the winner of the pre-dispatch cancellation can report exit 125.
+#[cfg(windows)]
+static DISPATCH: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
+
 #[cfg(windows)]
 fn deadline(ms:u32)->Result<(),String>{
     use std::sync::{OnceLock,mpsc};
@@ -60,7 +65,11 @@ fn deadline(ms:u32)->Result<(),String>{
             loop{
                 match rx.recv_timeout(limit){
                     Ok(n)=>limit=Duration::from_millis(u64::from(n)),
-                    Err(mpsc::RecvTimeoutError::Timeout)=>std::process::exit(124),
+                    Err(mpsc::RecvTimeoutError::Timeout)=>{
+                        use std::sync::atomic::Ordering::SeqCst;
+                        let before = DISPATCH.compare_exchange(0, 2, SeqCst, SeqCst).is_ok();
+                        std::process::exit(if before { 125 } else { 124 });
+                    },
                     Err(_)=>break,
                 }
             }
@@ -82,13 +91,21 @@ pub fn serve_windows()->Result<(),String>{
     let mut raw=Vec::new();
     std::io::stdin().take(1500001).read_to_end(&mut raw).map_err(|_|"input")?;
     if raw.is_empty()||raw.len()>1500000{return Err("invalid request".into());}
-    let results=execute(&raw)?;
+    let started=std::time::Instant::now();
+    let mut setup=0_u128;
+    let results=execute(&raw,||{
+        use std::sync::atomic::Ordering::SeqCst;
+        DISPATCH.compare_exchange(0, 1, SeqCst, SeqCst)
+            .map_err(|_|"preparation expired".to_string())?;
+        setup=started.elapsed().as_micros();
+        Ok(())
+    })?;
     let mut out=std::io::stdout().lock();
-    serde_json::to_writer(&mut out,&json!({"containment":confinement,"results":results})).map_err(|_|"output")?;
+    serde_json::to_writer(&mut out,&json!({"containment":confinement,"results":results,"setupUs":setup})).map_err(|_|"output")?;
     out.flush().map_err(|_|"flush".to_string())
 }
 
-fn execute(raw:&[u8])->Result<Vec<Value>,String>{
+fn execute(raw:&[u8], before_guest:impl FnOnce()->Result<(),String>)->Result<Vec<Value>,String>{
     deadline(2000)?;
     let r:Request=serde_json::from_slice(raw).map_err(|_|"bad request")?;
     if !(1..=64).contains(&r.memory)||!(1..=2000).contains(&r.timeout)||r.events.is_empty()||
@@ -105,6 +122,10 @@ fn execute(raw:&[u8])->Result<Vec<Value>,String>{
         let key=ABI.iter().copied().find(|k|*k==grant).ok_or("grant")?;
         links.func_wrap("sandbox",key,move |c:Caller<'_,Host>,v:i32|host(c,key,v)).map_err(|_|"duplicate grant")?;
     }
+    // Resolve imports once, under the preparation watchdog. Instantiation,
+    // including the module start function, remains inside the event deadline.
+    let prepared=links.instantiate_pre(&module);
+    before_guest()?;
     let mut results=Vec::new();
     for event in r.events {
         let limits=StoreLimitsBuilder::new().instances(1).tables(1).memories(1).table_elements(1024)
@@ -114,10 +135,18 @@ fn execute(raw:&[u8])->Result<Vec<Value>,String>{
         store.set_fuel(50_000_000).map_err(|_|"fuel")?;
         let start=std::time::Instant::now();
         deadline(r.timeout)?;
-        let result=links.instantiate(&mut store,&module)
+        let result=prepared.as_ref().map_err(|_|wasmtime::Error::msg("link"))
+            .and_then(|pre|pre.instantiate(&mut store))
             .and_then(|m|m.get_typed_func::<(),i32>(&mut store,"handle"))
             .and_then(|f|f.call(&mut store,()));
+        let elapsed=start.elapsed();
         deadline(2000)?;
+        // If the OS descheduled the watchdog, don't commit an over-budget result.
+        if elapsed.as_nanos()>=u128::from(r.timeout)*1_000_000 {
+            results.push(json!({"ok":false,"reason":"timeout","output":[],"calls":store.data().calls,
+                "duration":elapsed.as_secs_f64()*1000.0}));
+            break;
+        }
         let data=store.data();
         let reason=match result {
           Ok(0)=>None,Ok(_)=>Some("rejected"),
@@ -126,7 +155,7 @@ fn execute(raw:&[u8])->Result<Vec<Value>,String>{
         };
         let output=if result.is_ok(){data.output.clone()}else{vec![]};
         results.push(json!({"ok":reason.is_none(),"reason":reason,"output":output,"calls":data.calls,
-            "duration":start.elapsed().as_secs_f64()*1000.0}));
+            "duration":elapsed.as_secs_f64()*1000.0}));
         if reason.is_some(){break;}
     }
     Ok(results)
@@ -135,7 +164,11 @@ fn execute(raw:&[u8])->Result<Vec<Value>,String>{
 // The supervisor never initializes an engine or starts threads. No module,
 // instance, host state or native handles from a previous guest are reused.
 #[cfg(target_os="linux")]
-fn child(raw:&[u8])->Result<Value,String>{
+fn starved_before_start(alarm:bool, read_ok:bool, bytes:usize, cpu_us:i64, budget:u8)->bool{
+    alarm && read_ok && bytes==0 && (0..250_000).contains(&cpu_us) && budget>0
+}
+#[cfg(target_os="linux")]
+fn child(raw:&[u8],budget:&mut u8,can_retry:bool)->Result<Value,String>{
     let mut fds=[0;2];
     // SAFETY: pipe2 writes two valid descriptors; the parent owns only the read end.
     if unsafe{libc::pipe2(fds.as_mut_ptr(),libc::O_CLOEXEC)}!=0{return Err("pipe".into());}
@@ -148,24 +181,35 @@ fn child(raw:&[u8])->Result<Value,String>{
         drop(rx);
         // SAFETY: guest processing cannot inherit the supervisor's command/response streams.
         unsafe{libc::close(0);libc::close(1);libc::close(2);libc::signal(libc::SIGALRM,libc::SIG_DFL);}
-        let success=execute(raw).ok().is_some_and(|r|serde_json::to_writer(&mut tx,&r).is_ok());
+        // One atomic marker must reach the supervisor before any guest can start.
+        // No output, trap, event timeout or partially dispatched batch is replayed.
+        let success=execute(raw,||tx.write_all(b"G").map_err(|_|"marker".to_string())).ok().is_some_and(|r|serde_json::to_writer(&mut tx,&r).is_ok());
         // SAFETY: never run parent destructors on the forked child path.
         unsafe{libc::_exit(if success{0}else{1})}
     }
     drop(tx);
     let mut buf=Vec::new();
-    let read=rx.take(32769).read_to_end(&mut buf);
+    let read=rx.take(32770).read_to_end(&mut buf);
     let mut status=0;
+    // SAFETY: rusage has only numeric fields and is populated by wait4.
+    let mut usage:libc::rusage=unsafe{std::mem::zeroed()};
     // SAFETY: wait only for this invocation's child; status is a valid writable integer.
     loop{
-        if unsafe{libc::waitpid(pid,&mut status,0)}==pid{break;}
+        if unsafe{libc::wait4(pid,&mut status,0,&mut usage)}==pid{break;}
         if std::io::Error::last_os_error().kind()!=std::io::ErrorKind::Interrupted{return Err("wait".into());}
     }
-    if read.is_err()||buf.len()>32768||!libc::WIFEXITED(status)||libc::WEXITSTATUS(status)!=0{
-        let reason=if libc::WIFSIGNALED(status)&&libc::WTERMSIG(status)==libc::SIGALRM{"timeout"}else{"worker failure"};
-        return Ok(json!([{"ok":false,"reason":reason,"output":[]}]));
+    let alarm=libc::WIFSIGNALED(status)&&libc::WTERMSIG(status)==libc::SIGALRM;
+    let micros=|v:libc::timeval| v.tv_sec as i64*1_000_000+v.tv_usec as i64;
+    let cpu=micros(usage.ru_utime)+micros(usage.ru_stime);
+    if can_retry && starved_before_start(alarm,read.is_ok(),buf.len(),cpu,*budget){
+        *budget-=1;
+        return child(raw,budget,false);
     }
-    serde_json::from_slice(&buf).map_err(|_|"invalid response".into())
+    if read.is_err()||buf.first()!=Some(&b'G')||buf.len()>32769||!libc::WIFEXITED(status)||libc::WEXITSTATUS(status)!=0{
+        let reason=if alarm{"timeout"}else{"worker failure"};
+        return Ok(json!([{"ok":false,"reason":reason,"stage":if buf.is_empty(){"setup"}else{"guest"},"output":[]}]));
+    }
+    serde_json::from_slice(&buf[1..]).map_err(|_|"invalid response".into())
 }
 #[cfg(target_os="linux")]
 pub fn serve()->Result<(),String>{
@@ -177,6 +221,7 @@ pub fn serve()->Result<(),String>{
     let mut output=std::io::stdout().lock();
     let mut total=0;
     let mut jobs=Vec::new();
+    let mut budget=2u8;
     for _ in 0..=128{
         let mut header=[0u8;4];
         input.read_exact(&mut header).map_err(|_|"truncated frame")?;
@@ -190,8 +235,20 @@ pub fn serve()->Result<(),String>{
         if len>1500000||total>16*1024*1024||jobs.len()>=128{return Err("batch limit".into());}
         let mut raw=vec![0;len];input.read_exact(&mut raw).map_err(|_|"truncated body")?;
         let start=std::time::Instant::now();
-        let results=child(&raw)?;
+        let before=budget;
+        let mut results=child(&raw,&mut budget,true)?;
+        if before!=budget { results[0]["setupRetries"]=json!(1); }
         jobs.push(json!({"results":results,"elapsedMs":start.elapsed().as_secs_f64()*1000.0}));
     }
     Err("unterminated batch".into())
+}
+
+#[cfg(all(test,target_os="linux"))]
+#[test]
+fn only_starved_preparation_is_retryable(){
+    assert!(starved_before_start(true,true,0,249_999,1));
+    for (alarm,ok,n,t,b) in [(false,true,0,1,1),(true,false,0,1,1),(true,true,1,0,1),
+        (true,true,120,0,1),(true,true,0,250_000,1),(true,true,0,1,0)]{
+        assert!(!starved_before_start(alarm,ok,n,t,b));
+    }
 }

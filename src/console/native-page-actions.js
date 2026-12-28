@@ -234,6 +234,14 @@
         (stack?['@topology','@signals','fleet','gateway','ha','@release']:['storage','networks','notifications','conformance']).forEach(id=>route(id));
       }else if(index===3){
         route('settings');route('resources');split();
+        const access=globalThis.ConsoleAccessPages;
+        if(access && permitted(all.get('settings'))){
+          for(const id of access.items) {
+            const glyph={ip:'organization',mfa:'key',sessions:'audit',out:'link',local:'shield'}[id];
+            add(access.text(id),()=>{visit('settings');access.open(id);},glyph,null,'access-'+id);
+          }
+          split();
+        }
         route(stack?'security':'policy');route('secrets');
       }else{
         heading(stack?'Stackliner':'Sandbox Runtime');
@@ -376,4 +384,77 @@
   };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});
   else mount();
+})();
+
+/* Workspace entry. Keep the product's own form, events and authentication state. */
+;(() => {
+  'use strict';
+  function init() {
+    const root = document.getElementById('runtime-welcome') || document.getElementById('login-shell');
+    if (!root) return;
+    const local = root.id === 'runtime-welcome';
+    const labels = {
+      en: ['Local workspace', 'Fleet orchestration', 'Show', 'Hide'],
+      ko: ['로컬 작업 공간', '클러스터 통합 관리', '보기', '숨기기'],
+      ja: ['ローカルワークスペース', 'クラスターの統合管理', '表示', '隠す'],
+      zh: ['本地工作区', '集群编排', '显示', '隐藏'],
+      fr: ['Espace de travail local', 'Orchestration de clusters', 'Afficher', 'Masquer'],
+      de: ['Lokaler Arbeitsbereich', 'Cluster-Orchestrierung', 'Anzeigen', 'Ausblenden'],
+      es: ['Espacio de trabajo local', 'Orquestación de clústeres', 'Mostrar', 'Ocultar']
+    };
+    function add(parent, cls) {
+      const node = document.createElement('div');
+      node.className = cls;
+      parent.append(node);
+      return node;
+    }
+    function decorate() {
+      const brand = root.querySelector('.login-brand');
+      const card = root.querySelector('.login-card');
+      if (!brand || !card) return;
+      if (!brand.querySelector('.entry-art')) {
+        const art = add(brand, 'entry-art');
+        art.setAttribute('aria-hidden','true');
+        const lattice = add(art, 'entry-grid');
+        for (let i=0; i<4; i++) add(lattice, 'entry-contact');
+        for (let i=0; i<3; i++) {
+          const layer = add(art,'entry-layer layer-' + i);
+          add(layer, 'entry-slab');
+        }
+        const top = art.querySelector('.layer-2 .entry-slab');
+        for (let i=0; i < (local ? 1 : 4); i++) add(top, 'entry-die');
+      }
+      if (local && !card.querySelector('.eyebrow')) {
+        const suite = add(card, 'eyebrow');
+        suite.textContent = 'Sandbox Workspace';
+        card.querySelector('h2').before(suite);
+      }
+      if (!card.querySelector('.native-language') && window.NativeShellParity?.mountLocale) {
+        window.NativeShellParity.mountLocale(card);
+      }
+      const toggle = card.querySelector('[data-native-password-toggle="login-password"]');
+      if (toggle && !toggle.hasAttribute('data-entry-toggle')) {
+        toggle.setAttribute('data-entry-toggle','');
+        new MutationObserver(translate).observe(toggle, {attributes:true, attributeFilter:['aria-pressed']});
+      }
+      translate();
+    }
+    function translate() {
+      const words = labels[document.documentElement.lang.split('-')[0]] || labels.en;
+      const heading = root.querySelector(local ? '.welcome-card h2' : '.login-brand-copy p');
+      if (heading && heading.textContent !== words[local ? 0 : 1]) heading.textContent = words[local ? 0 : 1];
+      const toggle = root.querySelector('[data-entry-toggle]');
+      if (toggle) {
+        const action = words[toggle.getAttribute('aria-pressed') === 'true' ? 3 : 2];
+        if (toggle.textContent !== action) toggle.textContent = action;
+      }
+    }
+    // Runtime rebuilds the welcome panel on each locale change.
+    new MutationObserver(decorate).observe(root, {childList:true});
+    new MutationObserver(translate).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
+    window.addEventListener('native-parity:locale', decorate);
+    decorate();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, {once:true});
+  else init();
 })();

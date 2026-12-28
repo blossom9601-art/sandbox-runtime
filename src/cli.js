@@ -55,6 +55,7 @@ Examples:
   sandbox run --workload-ir admitted-ir.json --name demo ghcr.io/example/alpine:3.20 -- /bin/sleep 86400
   sandbox ps --json
   sandbox wasm run ./tool.wasm --profile ai-untrusted
+  sandbox wasm run ./command.wasm --wasi 0.3 -- input
   sandbox wasm version
   sandbox wasm config list
   sandbox wasm inspect ./tool.wasm
@@ -971,7 +972,7 @@ async function doctor(asJson) {
   return report.ok ? 0 : 3;
 }
 
-async function readStandardInput({ maximumBytes = 64 * 1024, label = "Secret input", code = "INVALID_SECRET_VALUE" } = {}) {
+async function readStandardInput({ binary = false, maximumBytes = 64 * 1024, label = "Secret input", code = "INVALID_SECRET_VALUE" } = {}) {
   const chunks = [];
   let bytes = 0;
   for await (const chunk of process.stdin) {
@@ -985,7 +986,8 @@ async function readStandardInput({ maximumBytes = 64 * 1024, label = "Secret inp
     }
     chunks.push(buffer);
   }
-  return Buffer.concat(chunks).toString("utf8");
+  const result = Buffer.concat(chunks);
+  return binary ? result : result.toString("utf8");
 }
 
 async function runCommand(command, argv) {
@@ -1194,7 +1196,11 @@ async function runCommand(command, argv) {
     }
     if (action === "version") {
       ensureNoExtraArgs(args);
-      const report = await probeWasmWorker();
+      const {probeWasmP3Worker,P3_COMMAND_PROFILE} = await import("./wasm/runtime-profiles.js");
+      const [p2,p3] = await Promise.all([probeWasmWorker(),probeWasmP3Worker()]);
+      const report = p3.available && p3.profiles?.includes(P3_COMMAND_PROFILE)
+        ? {...p2,wasi:{...p2.wasi,"0.3":"command-and-bounded-http-job"},commandWorker:{engineVersion:p3.engineVersion,profile:P3_COMMAND_PROFILE}}
+        : p2;
       if (asJson) {
         print(report, true);
       } else if (report.available) {
@@ -1430,6 +1436,29 @@ async function runCommand(command, argv) {
     const showReceipt = takeFlag(args, "--show-receipt");
     const expectedDigest = takeOptionValue(args, "--expected-digest");
     const filename = args.shift();
+    if (["run","inspect","assess"].includes(action) && ["0.3","0.3.0"].includes(wasi)) {
+      const { P3_COMMAND_PROFILE, inspectWasmComponent, runWasiCommand } = await import("./wasm/runtime-profiles.js");
+      const fromPipe = action === "run" && takeFlag(args,"--stdin");
+      const commandArgs = args[0] === "--" && action === "run" ? args.splice(0).slice(1) : [];
+      ensureNoExtraArgs(args);
+      if (!filename || profile !== "ai-untrusted") throw new SandboxError("WASI 0.3 requires a component and the isolated command profile.", {code:"INVALID_USAGE",exitCode:2});
+      if (action !== "run") {
+        const report = await inspectWasmComponent(filename,{runtimeProfile:P3_COMMAND_PROFILE});
+        if (expectedDigest !== undefined && expectedDigest !== report.digest) throw new SandboxError("Component digest does not match.",{code:"WASM_ARTIFACT_DIGEST_MISMATCH",exitCode:2});
+        print(report,asJson);
+        return 0;
+      }
+      const limits = Object.fromEntries(Object.entries({timeoutMs,memoryBytes,fuel,maxOutputBytes})
+        .filter(([,v]) => v !== undefined).map(([k,v]) => [k,Number(v)]));
+      const stdin = fromPipe ? await readStandardInput({binary:true, maximumBytes:1048576, label:"WASI stdin",code:"INVALID_WASM_LIMIT"}) : undefined;
+      const result = await runWasiCommand(filename,{...limits,args:commandArgs,expectedDigest,stdin});
+      if (asJson || showReceipt) print(result,true);
+      else {
+        process.stdout.write(Buffer.from(result.stdoutBase64,"base64"));
+        process.stderr.write(Buffer.from(result.stderrBase64,"base64"));
+      }
+      return result.exitCode;
+    }
     ensureNoExtraArgs(args);
     if (!filename || !["assess", "inspect", "run"].includes(action)) {
       throw new SandboxError("wasm requires: version, config list|inspect, assess|inspect|run <artifact.wasm>, function assess|invoke, verify, or evidence identity|remove-latest|export|verify-bundle.", {

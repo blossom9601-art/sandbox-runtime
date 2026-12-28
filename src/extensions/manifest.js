@@ -125,7 +125,24 @@ export function checkBinary(b,s) {
   check(handle>=imported && types[funcs[handle]]==='>127' && WebAssembly.validate(b),'Invalid Wasm or missing handle() -> i32');
 }
 const payload = ({manifest,hash}) => Buffer.from(JSON.stringify(['sandbox.plugin/v1',manifest,hash]));
-export function unpack(record, trustedKey) {
+// Share only the decoded public key for contiguous jobs in this invocation.
+// Never cache a signature verdict, manifest, grants or compiled guest state.
+// Mutable key buffers and options must be parsed again on every use.
+export function createFleetVerifier(){
+  let lastPem, parsed;
+  return (record,key)=>verifyRecord(record,key,pem=>{
+    if(typeof pem!=='string'||pem.length>8192)return createPublicKey(pem);
+    if(pem!==lastPem){
+      const next=createPublicKey(pem);
+      parsed=next;lastPem=pem;
+    }
+    return parsed;
+  });
+}
+export function unpack(record,trustedKey){
+  return verifyRecord(record,trustedKey,createPublicKey);
+}
+function verifyRecord(record,trustedKey,decodeKey) {
   fields(record,['manifest','hash','bytes'],['signature']);
   const m=validate(record.manifest);
   check(typeof record.bytes==='string' && record.bytes.length<=1398104,'Invalid module size');
@@ -134,7 +151,7 @@ export function unpack(record, trustedKey) {
     (!m.spec.digest || m.spec.digest===record.hash),'Module digest mismatch');
   if(record.signature || m.spec.security.requireSignature || trustedKey){
     check(record.signature && trustedKey,'Signed bundle and pinned public key required');
-    const pk=createPublicKey(trustedKey);
+    const pk=decodeKey(trustedKey);
     check(pk.asymmetricKeyType==='ed25519' && verify(null,payload(record),pk,Buffer.from(record.signature,'base64')),'Signature verification failed');
   }
   checkBinary(b,m.spec);
