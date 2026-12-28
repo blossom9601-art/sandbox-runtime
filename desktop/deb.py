@@ -18,7 +18,7 @@ for prod,title in [('Sandbox','Sandbox Runtime'),('Stackliner','Stackliner')]:
         dst.chmod(0o755 if dst.name in ('node','sandshim-worker','sandbox-wasm-worker','sandbox-wasm-p3-worker','launch.py','desktop-job') else 0o644)
     (tree/'DEBIAN').mkdir()
     (tree/'DEBIAN/control').write_text(f"""Package: {name}
-Version: 1.0.0-1
+Version: 1.0.0-2
 Architecture: amd64
 Maintainer: Sandbox Workspace Community
 Depends: python3, python3-gi, gir1.2-gtk-3.0, gir1.2-webkit2-4.1, crun, libc6 (>= 2.38), libgcc-s1
@@ -44,4 +44,4 @@ Terminal=false
             entry.chmod(0o755)
     (tree/'DEBIAN/control').chmod(0o644)
     (desktop/(name+'.desktop')).chmod(0o644)
-    subprocess.run(['dpkg-deb','-Zxz','-z2','--threads-max=2','--root-owner-group','--build',tree,out/(name+'_1.0.0-1_amd64.deb')],check=True,env={**os.environ,'SOURCE_DATE_EPOCH':'1735689600'})
+    subprocess.run(['dpkg-deb','-Zxz','-z2','--threads-max=2','--root-owner-group','--build',tree,out/(name+'_1.0.0-2_amd64.deb')],check=True,env={**os.environ,'SOURCE_DATE_EPOCH':'1735689600'})

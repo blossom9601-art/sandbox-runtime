@@ -1329,6 +1329,39 @@ html[data-sf] :is(#appShell,#app-shell) .sf-menu#sf-commands .sf-action {gap:10p
     content:""; width:12px; height:12px; position:absolute; right:10px; bottom:11px; pointer-events:none;
     background:url('assets/icons/chevron.svg') center/contain no-repeat; filter:brightness(0) invert(1);
   }
+  /* Use one entry palette before the desktop theme is loaded. */
+  html[data-sw-product="sandbox-runtime"] #runtime-welcome:not([hidden]) {
+    --ink:#f4f8ff; --muted:#b4c8e3; --line:#567393; --link:#88e7ee;
+    --alert:#ffc3c9; --tint:#412333; --field:#1b304b;
+    --card:linear-gradient(145deg,rgba(22,52,77,.94),rgba(15,31,56,.97) 47%,rgba(16,27,51,.99));
+    color-scheme:dark;
+  }
+  #runtime-welcome .login-panel .login-card {
+    border:1px solid #83bad34f!important;
+    box-shadow:inset 0 1px 0 #a9f9ff1f,0 20px 50px -26px #020616bd!important;
+  }
+  #runtime-welcome .login-panel .login-card .eyebrow {color:#9bdbe6!important}
+  html[data-sw-product="sandbox-runtime"][data-native-parity] #runtime-welcome .login-panel .login-card .welcome-account {
+    color:var(--muted)!important; font-weight:450!important; letter-spacing:0!important;
+    line-height:1.55!important; overflow-wrap:anywhere;
+  }
+  #runtime-welcome .login-panel .login-card .native-language {border-color:#88a6cf40!important;position:relative!important}
+  #runtime-welcome .login-panel .login-card .native-language select {background:var(--field)!important;color-scheme:dark}
+  #runtime-welcome .login-panel .login-card .native-language::after {
+    content:""; width:12px; height:12px; position:absolute; right:10px; bottom:11px; pointer-events:none;
+    background:url('assets/icons/chevron.svg') center/contain no-repeat; filter:brightness(0) invert(1);
+  }
+  #runtime-welcome .login-panel .login-card :is(button,select):focus-visible {outline-color:#61d7df!important}
+  #runtime-welcome .login-panel .login-card .btn-login {
+    font-weight:650!important; letter-spacing:0!important;
+    box-shadow:inset 0 1px 0 #ffffff35,0 6px 16px -7px #6366f16b!important;
+    background:linear-gradient(#0000000e,#00000016),#6366F1!important;
+  }
+  #runtime-welcome .login-panel .login-card .btn-login:hover:enabled {background:#5458db!important}
+  @media (forced-colors:active) {
+    #runtime-welcome .login-panel .login-card :is(button,select):focus-visible {outline:2px solid Highlight!important;outline-offset:2px!important}
+    #runtime-welcome .login-panel .login-card {border-color:CanvasText!important}
+  }
   #login-shell .login-card :is(#login-password-step,.login-form) {padding:0!important;margin-top:0!important}
   #login-shell .login-card :is(input,textarea) {min-height:0!important;}
   #login-shell .login-card :is(#login-error,.mfa-step):empty {display:none!important}

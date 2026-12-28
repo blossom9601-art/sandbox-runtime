@@ -243,7 +243,7 @@ def build(args):
             for n in ('StoreLogo','Square44x44Logo','Square150x150Logo'):
                 cp(src/'desktop/product.png',payload/'Assets'/(n+'.png'))
             partner=identities[prod]
-            ident,version=xml(payload,prod,partner,0 if partner else 1)
+            ident,version=xml(payload,prod,partner,0 if partner else 2)
             from archive import archive
             archive(app,out,prod)
             run(args.makeappx,'pack','/d',payload,'/p',out/(ident+'_'+version+'_x64.msix'))

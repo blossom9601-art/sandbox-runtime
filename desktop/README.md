@@ -38,8 +38,8 @@ Start the desktop from its versioned Start menu shortcut. Each payload is instal
 
 ~~~sh
 python3 desktop/build.py linux --cache ../linux-inputs --out ../linux-out --stackliner ../stackliner
-sudo apt install ../linux-out/sandbox-community-desktop_1.0.0-1_amd64.deb
-sudo apt install ../linux-out/stackliner-community-desktop_1.0.0-1_amd64.deb
+sudo apt install ../linux-out/sandbox-community-desktop_1.0.0-2_amd64.deb
+sudo apt install ../linux-out/stackliner-community-desktop_1.0.0-2_amd64.deb
 ~~~
 
 Use a non-root graphical session with GTK 3 and WebKitGTK 4.1. The Stackliner launcher takes an HTTPS controller origin via STACKLINER_CONSOLE_URL or prompts for one. The host must trust the server certificate. No controller endpoint, operator account or quorum peer is enrolled by the package. The controller CLI is under /opt/stackliner-community-desktop/bin. The Runtime CLI is under /opt/sandbox-community-desktop/bin. Each package has its own runtime/node/node executable. Check worker discovery with ./runtime/node/node bin/sandbox.js wasm version --json from the Runtime installation. In Stackliner, use ./runtime/node/node resources/sandbox/bin/sandbox.js wasm version --json from its installation. Both commands should find the packaged worker without environment overrides. The P3 worker is included for inspection and the opt-in experimental HTTP profile. Detection does not imply that execution is authorized. Provision the isolated runtime separately. A local GUI session must never run as root. For package removal use your package manager and preserve workload state separately.
