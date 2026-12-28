@@ -52,9 +52,15 @@ export async function createAppStudioServer({service,host='127.0.0.1',port=0,tok
       }
       if(req.method==='GET'||req.method==='HEAD'){
         let relative=route==='/'?'app-studio.html':route.startsWith('/console/')?route.slice(9):route.slice(1);
-        if(!['app-studio.html','app-studio.js','app-studio.css','runtime-studio.css'].includes(relative)&&!/^assets\/icons\/[a-z-]+\.svg$/.test(relative)&&!/^assets\/profile\/[a-z0-9-]+\.svg$/.test(relative)&&!/^assets\/(sandbox|stackliner)-mark\.png$/.test(relative))throw new AppError('NOT_FOUND','This page is unavailable.','Return to the app home.',404);
+        if(!['app-studio.html','app-studio.js','app-studio.css','runtime-studio.css','app-studio-footer.css'].includes(relative)&&!/^assets\/icons\/[a-z-]+\.svg$/.test(relative)&&!/^assets\/profile\/[a-z0-9-]+\.svg$/.test(relative)&&!/^assets\/(sandbox|stackliner)-mark\.png$/.test(relative))throw new AppError('NOT_FOUND','This page is unavailable.','Return to the app home.',404);
         const type=relative.endsWith('.html')?'text/html; charset=utf-8':relative.endsWith('.js')?'text/javascript; charset=utf-8':relative.endsWith('.css')?'text/css; charset=utf-8':relative.endsWith('.png')?'image/png':'image/svg+xml';
-        const bytes=await readFile(path.join(consoleRoot,relative));res.writeHead(200,{'content-type':type,'content-security-policy':"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"});res.end(req.method==='HEAD'?undefined:bytes);return;
+        let bytes;
+        try { bytes=await readFile(path.join(consoleRoot,relative)); }
+        catch(error){
+          if(error?.code!=='ENOENT')throw error;
+          throw new AppError('NOT_FOUND','This page is unavailable.','Return to the app home.',404);
+        }
+        res.writeHead(200,{'content-type':type,'content-security-policy':"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"});res.end(req.method==='HEAD'?undefined:bytes);return;
       }
       throw new AppError('NOT_FOUND','This operation is unavailable.','Return to the app home.',404);
     }catch(error){send(error.status??500,{error:publicError(error)});}

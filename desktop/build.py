@@ -2,6 +2,7 @@
 import argparse, hashlib, json, os, shutil, subprocess, sys, tarfile, zipfile, urllib.request
 from pathlib import Path
 from iconbuild import export
+from console_assets import prepare
 from msix import xml, load_identities
 import windows_workers, cargo_notices
 here=Path(__file__).resolve().parent
@@ -36,7 +37,6 @@ def copy_sources(src,app):
         cp(src/path,app/path)
     cp(src/'desktop/NOTICE.md',app/'legal/desktop.md')
     cp(src/'desktop/product.png',app/'desktop/icon.png')
-    cp(src/'desktop/product.png',app/'src/console/assets/sandbox-mark.png')
     cp(src/'desktop/linux.py',app/'desktop/launch.py')
 def runtime_files(app,windows,cache):
     dest=app/'runtime/node'
@@ -227,6 +227,7 @@ def build(args):
         app=payload/'app'
         copy_sources(src,app)
         export(icons,app/'src/console/assets/icons')
+        prepare(app,prod,{name:root for root,name in targets},getattr(args,'workspace_assets',None))
         runtime_files(app,windows,cache)
         if prod=='Sandbox':
             examples(app)
@@ -243,7 +244,7 @@ def build(args):
             for n in ('StoreLogo','Square44x44Logo','Square150x150Logo'):
                 cp(src/'desktop/product.png',payload/'Assets'/(n+'.png'))
             partner=identities[prod]
-            ident,version=xml(payload,prod,partner,0 if partner else 2)
+            ident,version=xml(payload,prod,partner,0 if partner else 4)
             from archive import archive
             archive(app,out,prod)
             run(args.makeappx,'pack','/d',payload,'/p',out/(ident+'_'+version+'_x64.msix'))
@@ -263,6 +264,7 @@ if __name__=='__main__':
     parser.add_argument('--out',type=Path,required=True)
     parser.add_argument('--cache',type=Path,required=True)
     parser.add_argument('--stackliner',type=Path)
+    parser.add_argument('--workspace-assets',type=Path,help='Optional licensed Workspace artwork for an internal build only')
     parser.add_argument('--csc',type=Path,help='Absolute path to the Roslyn compiler from Visual Studio Build Tools')
     parser.add_argument('--makeappx',default='makeappx.exe')
     parser.add_argument('--identity',type=Path)

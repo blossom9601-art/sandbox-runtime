@@ -38,11 +38,11 @@ Start the desktop from its versioned Start menu shortcut. Each payload is instal
 
 ~~~sh
 python3 desktop/build.py linux --cache ../linux-inputs --out ../linux-out --stackliner ../stackliner
-sudo apt install ../linux-out/sandbox-community-desktop_1.0.0-2_amd64.deb
-sudo apt install ../linux-out/stackliner-community-desktop_1.0.0-2_amd64.deb
+sudo apt install ../linux-out/sandbox-community-desktop_1.0.0-4_amd64.deb
+sudo apt install ../linux-out/stackliner-community-desktop_1.0.0-4_amd64.deb
 ~~~
 
-Use a non-root graphical session with GTK 3 and WebKitGTK 4.1. The Stackliner launcher takes an HTTPS controller origin via STACKLINER_CONSOLE_URL or prompts for one. The host must trust the server certificate. No controller endpoint, operator account or quorum peer is enrolled by the package. The controller CLI is under /opt/stackliner-community-desktop/bin. The Runtime CLI is under /opt/sandbox-community-desktop/bin. Each package has its own runtime/node/node executable. Check worker discovery with ./runtime/node/node bin/sandbox.js wasm version --json from the Runtime installation. In Stackliner, use ./runtime/node/node resources/sandbox/bin/sandbox.js wasm version --json from its installation. Both commands should find the packaged worker without environment overrides. The P3 worker is included for inspection and the opt-in experimental HTTP profile. Detection does not imply that execution is authorized. Provision the isolated runtime separately. A local GUI session must never run as root. For package removal use your package manager and preserve workload state separately.
+Use a non-root graphical session with GTK 3 and WebKitGTK 4.1. Linux inventory reads require the operator-provisioned local desktop service and its user-restricted /run/sandbox-desktop/owner.sock. The application can open and show local WASM activity independently. If the native service cannot be reached, reconnect it through the existing system administrator and use Refresh. Never make the socket world-accessible. The package does not install a privileged service. The Stackliner launcher takes an HTTPS controller origin via STACKLINER_CONSOLE_URL or prompts for one. The host must trust the server certificate. No controller endpoint, operator account or quorum peer is enrolled by the package. The controller CLI is under /opt/stackliner-community-desktop/bin. The Runtime CLI is under /opt/sandbox-community-desktop/bin. Each package has its own runtime/node/node executable. Check worker discovery with ./runtime/node/node bin/sandbox.js wasm version --json from the Runtime installation. In Stackliner, use ./runtime/node/node resources/sandbox/bin/sandbox.js wasm version --json from its installation. Both commands should find the packaged worker without environment overrides. The P3 worker is included for inspection and the opt-in experimental HTTP profile. Detection does not imply that execution is authorized. Provision the isolated runtime separately. A local GUI session must never run as root. For package removal use your package manager and preserve workload state separately.
 
 The standalone Stackliner configuration selects its bundled Sandbox Runtime CLI, native worker and isolation tools as one unit. A separately installed Runtime is not a build prerequisite.
 
@@ -91,3 +91,14 @@ From the installed Sandbox app directory, run the following command. For Stackli
 The desktop runs the same command. With a registered SandboxRuntime WSL2 distribution the existing route stays authoritative. An unavailable registered service cannot fall back to the Windows worker. On an unregistered Windows desktop, this command accepts only the packaged ten-step WASI 0.3.0 component. The host verifies the package inventory and requires the restricted primary token, process limits, Job Object and mitigation receipts for every new step. The local inventory detects mismatched files within an already verified package. Verify the distribution independently before installing.
 
 Results are committed per user, per product and per component revision under %LOCALAPPDATA%\SandboxWorkspace. Repeat the command to resume. A completed sample resumes at step ten without new work. Each new Windows step compiles in a fresh restricted process. No compilation time measurement is available. This demonstration does not imply remote failover or exactly-once effects outside the local journal.
+
+### Console assets
+
+Both public packages use the reviewed product marks and local icons. App Studio
+and the account menu also work offline without optional profile art. Run
+`python -m unittest discover -s desktop -p test_console_assets.py` to verify
+the public build paths. An internal build can supply `--workspace-assets DIR`
+to include the licensed Workspace originals. Only pinned marks, two owner
+icons and the approved set of 21 portraits are accepted. Keep that directory
+and the resulting internal packages outside the public repositories and
+public release assets. The public build does not require this option.

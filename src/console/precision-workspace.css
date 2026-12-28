@@ -413,14 +413,13 @@ body::before {
 .sw-product-scope .ui-icon { height: 15px; width: 15px; }
 .sw-command-item, .sw-product-item { align-items: center; border: 0; border-radius: var(--sw-radius-control); background: transparent; color: var(--sw-text-primary); display: grid; gap: var(--sw-space-10, 10px); min-height: 44px; padding: var(--sw-space-8) var(--sw-space-12); text-align: left; width: 100%; }
 .sw-command-item { grid-template-columns: 20px minmax(0, 1fr) auto; }
-.sw-product-item { grid-template-columns: 32px minmax(0, 1fr) auto; }
+.sw-product-item { grid-template-columns: minmax(0, 1fr) auto; text-align:left; }
+.sw-product-item > span { min-width:0; overflow-wrap:anywhere; }
 .sw-command-item:hover, .sw-command-item[aria-selected="true"], .sw-product-item:hover, .sw-product-item[aria-current="true"], .sw-product-item.is-current { background: var(--sw-bg-subtle); }
 .sw-command-item img { width: 18px; height: 18px; }
-.sw-product-item img { width: 32px; height: 32px; border: 1px solid var(--sw-border-default); border-radius: var(--sw-radius-control); }
 .sw-command-item small, .sw-product-item small { color: var(--sw-text-muted); }
 .sw-product-item .sw-product-state { align-items: center; display: inline-flex; font-size: 10px; font-weight: 600; gap: 4px; }
 .sw-product-item[aria-current="true"] .sw-product-state { color: var(--sw-success); }
-.sw-product-item[aria-current="true"] .sw-product-state::before { background: currentColor; border-radius: 50%; content: ""; height: 6px; width: 6px; }
 .sw-command-search { padding: var(--sw-space-12); }
 .sw-command-search input { width: 100%; }
 .sw-dialog-close { margin-left: auto; }
@@ -436,4 +435,13 @@ body::before {
   .main-content { margin-left: 0 !important; padding-inline: var(--sw-space-16) !important; }
   .topbar { grid-template-columns: auto minmax(0, 1fr) auto !important; }
   .topbar .brand { display: none; }
+}
+html[data-sw-product] body #empty-state[data-empty-mode="unavailable"] #empty-copy:not(:empty) {
+  display: block !important;
+  margin: 3px auto 0;
+  max-width: min(44em, 95%);
+  line-height: 1.5;
+  font-size: 13px;
+  color: var(--rt-muted, var(--rt-ink, currentColor));
+  text-align: center;
 }

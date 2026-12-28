@@ -119,6 +119,10 @@ g.NativeStatusPills={decorate,kindFor};
 
 const runtimeListLocales=['en-US','ko-KR','ja-JP','zh-CN','fr-FR','de-DE','es-ES'];
 const runtimeListLabels={
+ connecting:["Checking access", "연결 확인 중", "接続を確認中", "正在检查连接", "Vérification de l’accès", "Zugriff wird geprüft", "Comprobando el acceso"],
+ noInventory:["Inventory unavailable", "목록을 불러올 수 없습니다", "一覧を取得できません", "无法获取列表", "Liste indisponible", "Liste nicht verfügbar", "Lista no disponible"],
+ inventoryHelp:["Check the local runtime connection and refresh.", "로컬 런타임 연결을 확인한 뒤 새로고침하세요.", "ローカルランタイムへの接続を確認して更新してください。", "请检查本地运行时连接，然后刷新。", "Vérifiez la connexion au moteur local puis actualisez.", "Verbindung zur lokalen Laufzeit prüfen und aktualisieren.", "Comprueba la conexión al entorno local y actualiza."],
+ vaultHelp:["Check access to the local vault and refresh.", "로컬 비밀 저장소의 접근 권한을 확인한 뒤 새로고침하세요.", "ローカル保管庫へのアクセス権を確認して更新してください。", "请检查本地保管库访问权限，然后刷新。", "Vérifiez l’accès au coffre local puis actualisez.", "Zugriff auf den lokalen Tresor prüfen und aktualisieren.", "Comprueba el acceso al almacén local y actualiza."],
  page:['Page','페이지','ページ','页','Page','Seite','Página'],
  rows:['Rows per page','페이지당 항목','表示件数','每页条数','Lignes par page','Zeilen pro Seite','Filas por página'],
  verified:['Signature verified','서명 검증됨','署名検証済み','签名已验证','Signature vérifiée','Signatur geprüft','Firma verificada'],
@@ -750,6 +754,12 @@ function normalizeCommandResult(result, fallback = []) {
   return data ?? fallback;
 }
 
+function readInventory(result, key) {
+  const value = normalizeCommandResult(result, null);
+  if (Array.isArray(value)) return value;
+  return Array.isArray(value?.[key]) ? value[key] : null;
+}
+
 function normalizeWorkload(item) {
   return {
     name: item.name || item.Names?.[0] || item.Names || "unnamed",
@@ -897,14 +907,21 @@ async function refreshAll({ quiet = false } = {}) {
     state.selectedRuntime = state.runtimeReady ? "sandbox" : null;
     state.workloads = normalizeCommandResult(data.workloads).map(normalizeWorkload);
     state.workloadReadReady = data.workloads?.ok === true;
-    state.imageStoreReady = Boolean(state.usingHost && data.images?.ok);
-    state.imagesReadReady = data.images?.ok === true;
-    state.images = normalizeCommandResult(data.images).map(item => ({...item, name: item.name || item.references?.[0] || "—",
+    const inventory = {
+      images: readInventory(data.images, "images"),
+      storage: readInventory(data.volumes, "volumes"),
+      networks: readInventory(data.networks, "networks"),
+      secrets: readInventory(data.secrets, "secrets"),
+    };
+    state.inventoryReads = Object.fromEntries(Object.entries(inventory).map(([key, value]) => [key, value !== null]));
+    state.imageStoreReady = Boolean(state.usingHost && state.inventoryReads.images);
+    state.imagesReadReady = state.inventoryReads.images;
+    state.images = (inventory.images ?? []).map(item => ({...item, name: item.name || item.references?.[0] || "—",
       id: item.id || item.manifest?.digest || "—",
       created: item.created || item.createdAt || "—"}));
-    state.volumes = normalizeCommandResult(data.volumes);
-    state.networks = normalizeCommandResult(data.networks);
-    state.secrets = normalizeCommandResult(data.secrets);
+    state.volumes = inventory.storage ?? [];
+    state.networks = inventory.networks ?? [];
+    state.secrets = inventory.secrets ?? [];
     state.wasmWorker = doctor?.wasmWorker || {
       available: false,
       reason: state.usingHost
@@ -1274,8 +1291,11 @@ function renderTable() {
   const columns = columnsForView();
   const cellClass = key => ["size", "durationMs"].includes(key) ? ' class="runtime-number"' : '';
   $("#table-head").innerHTML = `<tr>${columns.map(([label, key, width]) => `<th${cellClass(key)} style="width:${width}">${escapeHtml(label)}</th>`).join("")}</tr>`;
-  const allRows = rowsForView();
-  const filteredRows = currentRows();
+  const inventoryPage = ["images", "storage", "networks", "secrets"].includes(state.view);
+  const noRead = inventoryPage && (Boolean(state.loadError) || !state.inventoryReads?.[state.view]);
+  const waiting = noRead && state.loading;
+  const allRows = noRead ? [] : rowsForView();
+  const filteredRows = noRead ? [] : currentRows();
   const pageCount = Math.max(1, Math.ceil(filteredRows.length / state.pageSize));
   state.page = Math.min(Math.max(1, state.page), pageCount);
   const start = (state.page - 1) * state.pageSize;
@@ -1287,19 +1307,27 @@ function renderTable() {
     visible: filteredRows.length,
     constrained,
   });
+  if (noRead) emptyMode = "unavailable";
   const showEmpty = emptyMode !== "hidden";
+  const pane = $("#empty-state");
+  pane.dataset.emptyMode = emptyMode;
+  pane.setAttribute("role", "status");
+  pane.setAttribute("aria-busy", String(waiting));
   const definition = viewDefinitions[state.view];
   $("#data-table").classList.toggle("hidden", showEmpty);
   $("#empty-state").classList.toggle("hidden", !showEmpty);
   $("#empty-sticker").hidden = emptyMode !== "true-empty";
-  $("#empty-title").textContent = emptyMode === "filtered-empty"
+  $("#empty-title").textContent = noRead ? runtimeListText(waiting ? "connecting" : "noInventory")
+    : emptyMode === "filtered-empty"
     ? "No matching records"
     : definition.emptyTitle;
-  $("#empty-copy").textContent = emptyMode === "filtered-empty"
+  $("#empty-copy").textContent = noRead ? (waiting ? "" : runtimeListText(state.view === "secrets" ? "vaultHelp" : "inventoryHelp"))
+    : emptyMode === "filtered-empty"
     ? "Clear or adjust the active search and filters."
     : definition.emptyCopy;
   $("#table-body").innerHTML = rows.map((row) => `<tr>${columns.map(([, key]) => `<td${cellClass(key)}>${renderCell(row, key)}</td>`).join("")}</tr>`).join("");
-  $("#table-summary").textContent = filteredRows.length
+  $("#table-summary").textContent = noRead ? runtimeListText(waiting ? "connecting" : "noInventory")
+    : filteredRows.length
     ? `${start + 1}–${start + rows.length} of ${filteredRows.length} resources`
     : "0 resources";
   if (state.view === "notifications") {
@@ -1307,7 +1335,7 @@ function renderTable() {
       ? `${start + 1}–${start + rows.length} of ${filteredRows.length} notifications`
       : "0 notifications";
   }
-  $("#page-indicator").textContent = `${state.page} / ${pageCount}`;
+  $("#page-indicator").textContent = noRead ? "" : `${state.page} / ${pageCount}`;
   $("#page-previous").disabled = state.page === 1;
   $("#page-next").disabled = state.page === pageCount;
   bindRowActions();
