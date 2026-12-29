@@ -2,6 +2,7 @@ import {spawnSync} from 'node:child_process';
 import {performance} from 'node:perf_hooks';
 import {check} from './manifest.js';
 import {resolveWasmWorker} from '../wasm/worker.js';
+import {workerLaunchPath} from '../wasm/runtime-profiles.js';
 
 export function verifyWindowsReceipt(receipt){
   const required=['restricted-primary-token-verified','empty-process-environment-verified',
@@ -43,7 +44,7 @@ export function launchBudget(timeout,count,elapsedMs=0) {
 
 export function windowsBatch(input){
   const start=performance.now(),worker=resolveWasmWorker(),wire=JSON.stringify(input);
-  const {response:r,attempt}=admissionResult(()=>spawnSync(worker,['plugin-isolated'],{
+  const {response:r,attempt}=admissionResult(()=>spawnSync(workerLaunchPath(worker),['plugin-isolated'],{
     input:wire,env:{},encoding:'utf8',windowsHide:true,
     timeout:launchBudget(input.timeout,input.events.length,performance.now()-start),maxBuffer:65536}));
   const elapsedMs=performance.now()-start;

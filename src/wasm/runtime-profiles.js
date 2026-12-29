@@ -30,12 +30,22 @@ export function resolveWasmP3Worker() {
   return process.env.SANDBOX_WASM_P3_WORKER ? path.resolve(process.env.SANDBOX_WASM_P3_WORKER) : path.resolve(directory, '../../native/sandbox-wasm-worker/p3/bin', process.platform === 'win32' ? 'sandbox-wasm-p3-worker.exe' : 'sandbox-wasm-p3-worker');
 }
 
+// Win32 process creation can reject a 260-code-unit executable name even
+// after a successful stat. Extend only canonical, absolute drive paths at
+// the process boundary. Keep the original paths for policy and receipts.
+export function workerLaunchPath(file) {
+  if (process.platform !== 'win32' || typeof file !== 'string' ||
+      file.length < 260 || !/^[a-z]:\\/i.test(file) ||
+      path.win32.normalize(file) !== file || /[. ](?:\\|$)/.test(file)) return file;
+  return path.win32.toNamespacedPath(file);
+}
+
 // Own one process tree per invocation. On Windows killing only the launcher leaves
 // its restricted child alive, so cancellation must terminate the owned tree.
 export function runOwnedWorker(executable, args, { signal, timeout = 60000, maxBuffer = 4 * 1024 * 1024 } = {}) {
   if (signal?.aborted) return Promise.reject(fail('Invocation cancelled before start.', 'WASM_CANCELLED'));
   return new Promise((resolve, reject) => {
-    const child = spawn(executable, args, { windowsHide: true, env: {}, stdio: ['ignore', 'pipe', 'pipe'], detached: process.platform !== 'win32' });
+    const child = spawn(workerLaunchPath(executable), args, { windowsHide: true, env: {}, stdio: ['ignore', 'pipe', 'pipe'], detached: process.platform !== 'win32' });
     let stdout = '', stderr = '', bytes = 0, stopped = null, settled = false;
     const stop = code => {
       if (stopped || settled) return;

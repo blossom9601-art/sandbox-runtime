@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { P3_COMMAND_PROFILE, runWasiCommand, inspectWasmComponent, probeWasmP3Worker } from '../src/wasm/runtime-profiles.js';
+import { P3_COMMAND_PROFILE, runWasiCommand, inspectWasmComponent, probeWasmP3Worker, workerLaunchPath } from '../src/wasm/runtime-profiles.js';
 
 const guest=process.env.SANDBOX_TEST_P3_COMMAND;
 const entry=fileURLToPath(new URL('../bin/sandbox.js',import.meta.url));
@@ -45,4 +45,20 @@ test('CLI rejects oversized stdin before loading a module',()=>{
    {input:Buffer.alloc(1048577),encoding:'utf8',timeout:15000});
  assert.notEqual(result.status,0);
  assert.match(result.stderr+result.stdout,/INVALID_WASM_LIMIT|WASI stdin cannot exceed/);
+});
+
+test('worker launch supports deep Unicode installation paths without changing normal, device or relative paths', () => {
+  const target = n => {
+    const prefix = 'C:\\로컬 앱\\' + 'nested\\'.repeat(33);
+    const suffix = '\\worker.exe';
+    return prefix + 'a'.repeat(n - prefix.length - suffix.length) + suffix;
+  };
+  const file = target(260);
+  const expected = process.platform === 'win32' ? '\\\\?\\' + file : file;
+  assert.equal(workerLaunchPath(file), expected);
+  assert.equal(workerLaunchPath(target(282)), process.platform === 'win32' ? '\\\\?\\' + target(282) : target(282));
+  for (const input of [target(259), expected, file.slice(3) + '.exe', '\\\\server\\share\\' + file.slice(3),
+    '\\\\.\\pipe\\' + file.slice(3), 'C:\\..\\' + file.slice(3), 'C:\\dot.\\' + file.slice(3), '/tmp/' + file.slice(3)]) {
+    assert.equal(workerLaunchPath(input), input);
+  }
 });

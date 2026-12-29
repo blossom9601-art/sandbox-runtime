@@ -4,7 +4,7 @@ import { lstat, readFile } from 'node:fs/promises';
 import net from 'node:net';
 import path from 'node:path';
 import { SandboxError } from '../errors.js';
-import { decodeHttpJob, invokeHttpJob, resolveWasmP3Worker } from './runtime-profiles.js';
+import { decodeHttpJob, invokeHttpJob, resolveWasmP3Worker, workerLaunchPath } from './runtime-profiles.js';
 
 const failure = (message, code='WASM_WORKER_REJECTED') =>
   new SandboxError(message,{code,exitCode:3});
@@ -65,7 +65,7 @@ async function launch(filename, digest, address) {
       });
     });
   } else {
-    child=spawn(resolveWasmP3Worker(),['serve-job'],{env:{},stdio:['pipe','pipe','ignore']});
+    child=spawn(workerLaunchPath(resolveWasmP3Worker()),['serve-job'],{windowsHide:true,env:{},stdio:['pipe','pipe','ignore']});
     input=child.stdin;output=child.stdout;
   }
   let pending=null,closed=false,buffer='',sequence=0;

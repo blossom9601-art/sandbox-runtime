@@ -14,6 +14,7 @@ import { wasmHttpGatewaySchemas } from "./http-function-gateway.js";
 import { resolveStagedWasmHttpFunctionArtifact } from "./http-function-provider-file.js";
 import { wasmHttpFunctionSchemas } from "./http-function-state-store.js";
 import { resolveWasmWorker } from "./worker.js";
+import { workerLaunchPath } from "./runtime-profiles.js";
 
 const MAX_PLAN_BYTES = 64 * 1024;
 const MAX_WORKER_OUTPUT_BYTES = 4 * 1024 * 1024;
@@ -161,7 +162,7 @@ async function writePlan(stateRoot, plan) {
 
 function collectWorker(worker, args, { timeoutMs, onChild }) {
   return new Promise((resolve, reject) => {
-    const child = spawn(worker, args, { windowsHide: true, shell: false, env: {}, stdio: ["ignore", "pipe", "pipe"] });
+    const child = spawn(workerLaunchPath(worker), args, { windowsHide: true, shell: false, env: {}, stdio: ["ignore", "pipe", "pipe"] });
     onChild(child);
     const stdout = [];
     const stderr = [];

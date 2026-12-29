@@ -9,7 +9,7 @@ import { promisify } from "node:util";
 import { SandboxError } from "../errors.js";
 import { buildWasmWorkerPlan, wasmContractVersions } from "./contracts.js";
 import { persistSignedExecutionReceipt } from "./evidence.js";
-import { runOwnedWorker } from "./runtime-profiles.js";
+import { runOwnedWorker, workerLaunchPath } from "./runtime-profiles.js";
 
 const execFileAsync = promisify(execFile);
 const moduleDirectory = path.dirname(fileURLToPath(import.meta.url));
@@ -32,7 +32,7 @@ export async function probeWasmWorker() {
   const executable = resolveWasmWorker();
   try {
     await access(executable);
-    const result = await execFileAsync(executable, ["version"], {
+    const result = await execFileAsync(workerLaunchPath(executable), ["version"], {
       encoding: "utf8",
       windowsHide: true,
       timeout: 5_000,
@@ -135,7 +135,7 @@ export async function runWasmArtifact(filename, options = {}) {
       ? await runConfined(plan, await readFile(stagedArtifact), options.signal,
         plan.limits.timeoutMs + WORKER_SUPERVISION_GRACE_MS,
         Math.max(1024 * 1024, plan.limits.maxOutputBytes * 2))
-      : await (options.signal ? runOwnedWorker : execFileAsync)(worker, ["run", "--plan", planPath], {
+      : await (options.signal ? runOwnedWorker : execFileAsync)(workerLaunchPath(worker), ["run", "--plan", planPath], {
       encoding: "utf8",
       windowsHide: true,
       // The worker enforces the guest deadline internally. This separate
