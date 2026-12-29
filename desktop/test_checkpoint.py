@@ -22,6 +22,20 @@ class CheckpointChecks(TestCase):
                         'DynamicUser=yes','RootDirectory=/opt/sandbox-check/sandbox-wasi/root',
                         'ExecStart=/env -i /worker serve-job-isolated']:
             self.assertIn(setting+'\n',worker)
+    def test_socket_follows_current_boot_namespace_snapshot(self):
+        records=stage['units']('/opt/sandbox-check','ce-operators',template)
+        lines=set(records['sandbox-ce-desktop-jobs.socket'].splitlines())
+        self.assertTrue({
+            'DefaultDependencies=no', 'WantedBy=multi-user.target',
+            'Before=shutdown.target', 'Conflicts=shutdown.target',
+            'Requires=sysinit.target sandbox-ce-desktop-jobs-host.service',
+            'After=sysinit.target sandbox-ce-desktop-jobs-host.service',
+        } <= lines)
+        self.assertFalse({'Before=sockets.target','WantedBy=sockets.target'} & lines)
+        host=records['sandbox-ce-desktop-jobs-host.service'].splitlines()
+        self.assertIn('Before=sandbox-ce-desktop-jobs.socket',host)
+        self.assertIn('Type=oneshot',host)
+        self.assertIn('RemainAfterExit=yes',host)
     def test_unit_injection_and_broad_groups(self):
         for dest,group in [('/tmp/../root','x'),('rel','group'),('/opt/has space','x'),
                            ('/opt/base','root'),('/opt/base','users'),('/opt/base','nogroup'),

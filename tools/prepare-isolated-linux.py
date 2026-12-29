@@ -22,7 +22,7 @@ def runtime_libraries():
             return result+[(abi+'/'+path.name,protected(path.resolve(strict=True))) for path in sources]
     raise ValueError('Missing complete x86-64 glibc runtime in a supported system location')
 
-def provision(directory,worker,sha):
+def provision(directory,worker,sha,*,command=False):
     if os.getuid()!=0 or os.uname().machine!='x86_64':
         raise ValueError('Linux x86-64 administrator required')
     base=protected(Path(directory))
@@ -46,21 +46,28 @@ def provision(directory,worker,sha):
         dest.chmod(0o555)
     if hashlib.sha256((root/'worker').read_bytes()).hexdigest()!=sha:
         raise ValueError('Copy verification failed')
-    record_namespaces(root)
+    record_namespaces(root,command=command)
 
-def record_namespaces(root):
+def record_namespaces(root,*,command=False):
+    # A restricted command broker already resides in a private systemd
+    # namespace. Compare against its immediate pre-unshare context. No
+    # ptrace capability, client-supplied IDs or fallback to a log is needed.
+    # Offline socket workers continue to compare against the host PID 1.
+    ns=Path('/proc/self/ns' if command else '/proc/1/ns')
     root=protected(root)
     if root.name!='root' or root.parent.name!='sandbox-wasi':
         raise ValueError('Wrong isolation root')
     tmp=root/'host-namespaces.new'
     with tmp.open('x') as f:
-        f.write(' '.join(str(Path('/proc/1/ns',name).stat().st_ino) for name in ['mnt','net'])+'\n')
+        f.write(' '.join(str((ns/name).stat().st_ino) for name in ['mnt','net'])+'\n')
     tmp.chmod(0o444)
     tmp.replace(root/'host-namespaces')
 
 if __name__=='__main__':
     if len(sys.argv)==3 and sys.argv[1]=='refresh-after-boot':
         record_namespaces(Path(sys.argv[2]))
+    elif len(sys.argv)==5 and sys.argv[1]=='command-template':
+        provision(*sys.argv[2:],command=True)
     elif len(sys.argv)==4:
         provision(*sys.argv[1:])
     else:

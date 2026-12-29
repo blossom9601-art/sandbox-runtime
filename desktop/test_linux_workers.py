@@ -13,7 +13,8 @@ class LinuxWorkerTests(TestCase):
         self.native=self.src/'native'
         self.tools=self.src/'tools'
         self.tools.mkdir(parents=True)
-        (self.tools/'prepare-isolated-linux.py').write_bytes(b'test')
+        for f in ('prepare-isolated-linux.py','wasi-command-broker.py'):
+            (self.tools/f).write_bytes(b'test')
         for folder, _ in build.LINUX_WORKERS.values():
             project=self.native/folder
             (project/'src').mkdir(parents=True)
@@ -35,11 +36,14 @@ class LinuxWorkerTests(TestCase):
     def include(self,cache):
         with mock.patch.object(build,'sb',self.src), mock.patch.object(build,'run',side_effect=AssertionError('unexpected build')), mock.patch.object(build.cargo_notices,'render') as notices:
             app=self.root/'app'
-            build.include_workers(app,cache,False)
+            with mock.patch.object(build,'include_checkpoint') as guest:
+                build.include_runtime(app,cache,False)
+                guest.assert_called_once_with(app,cache,False)
             notices.assert_called_once_with(self.native/'sandbox-wasm-worker',app/'legal/wasm-workers','linux')
             return app
     def test_cli_and_supervisor_distribution(self):
         app=self.include(self.cache())
+        self.assertEqual((app/'tools/wasi-command-broker.py').read_bytes(), b'test')
         for rel in ('native/sandbox-wasm-worker/bin/sandbox-wasm-worker',
                     'native/sandbox-wasm-worker/p3/bin/sandbox-wasm-p3-worker',
                     'libexec/sandbox-wasm-worker','libexec/sandshim-worker'):
@@ -49,6 +53,23 @@ class LinuxWorkerTests(TestCase):
         before=ids()
         self.shared.write_bytes(b'v2')
         self.assertEqual({k for k,v in ids().items() if v!=before[k]}, {'sandbox-wasm-worker','sandbox-wasm-p3-worker'})
+    def test_mount_literals_are_not_a_build_path(self):
+        data=b'devsysetctmpvar/home/root/inaccessible/dir/sandbox-wasi/root'
+        build.check_linux_paths(data)
+        for value in (b'/home/builder/src/main.rs',b'/home/root/project/Cargo.toml',
+                      b'C:\\Users\\builder',b'/.cargo/registry/src'):
+            with self.assertRaisesRegex(ValueError,'Local build path'):
+                build.check_linux_paths(data+b'\0'+value)
+    def test_offline_notices_run_after_both_inputs(self):
+        for windows in (True,False):
+            events=[]
+            def note(name):
+                return lambda *a: events.append(name)
+            with mock.patch.object(build,'include_workers',note('workers')), \
+                 mock.patch.object(build,'include_checkpoint',note('guest')), \
+                 mock.patch.object(build.cargo_notices,'render',note('offline')):
+                build.include_runtime(self.root,self.root,windows)
+            self.assertEqual(events,['workers','guest','offline'])
     def test_wrong_p3_hash_rejected(self):
         cache=self.cache()
         exe,=cache.rglob('sandbox-wasm-p3-worker')

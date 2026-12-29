@@ -1,6 +1,6 @@
 #!/usr/bin/python3 -I
 """Sandbox Workspace Linux desktop. GTK and WebKitGTK, never a privileged renderer."""
-import os,sys,ssl,hashlib,socket,json,subprocess,concurrent.futures
+import os,sys,ssl,hashlib,socket,json,subprocess,concurrent.futures,stat,struct
 from pathlib import Path
 import gi
 gi.require_version('Gtk','3.0')
@@ -46,9 +46,19 @@ def call(*argv):
     return dict(ok=proc.returncode==0,data=result,exitCode=proc.returncode,error=proc.stderr.decode('utf-8','replace')[:320])
 def operator(action,name=''):
     try:
+        endpoint=Path('/run/sandbox-desktop/owner.sock')
+        for folder in endpoint.parents:
+            info=folder.lstat()
+            if info.st_uid!=0 or not stat.S_ISDIR(info.st_mode) or info.st_mode&0o022:
+                raise ValueError('Untrusted runtime directory')
+        meta=endpoint.lstat()
+        if not stat.S_ISSOCK(meta.st_mode) or meta.st_uid not in (0,os.getuid()) or meta.st_mode&0o007:
+            raise ValueError('Untrusted runtime socket')
         with socket.socket(socket.AF_UNIX) as sock:
             sock.settimeout(35)
-            sock.connect('/run/sandbox-desktop/owner.sock')
+            sock.connect(str(endpoint))
+            if struct.unpack('3i',sock.getsockopt(socket.SOL_SOCKET,socket.SO_PEERCRED,12))[1]!=0:
+                raise ValueError('Untrusted service user')
             sock.sendall(json.dumps(dict(action=action,name=name)).encode()+b'\n')
             return json.loads(sock.makefile('rb').read(3*1024*1024))
     except Exception:

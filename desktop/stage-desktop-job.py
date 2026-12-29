@@ -38,8 +38,13 @@ NoNewPrivileges=yes
 """,
         service+'.socket':f"""[Unit]
 Description=Sandbox Community isolated desktop jobs
-Requires={service}-host.service
-After={service}-host.service
+# The host snapshot runs after basic.target. Do not add the usual implicit
+# Before=sockets.target edge: that target itself precedes basic.target.
+DefaultDependencies=no
+Requires=sysinit.target {service}-host.service
+After=sysinit.target {service}-host.service
+Before=shutdown.target
+Conflicts=shutdown.target
 
 [Socket]
 ListenStream=/run/{service}.sock
@@ -52,7 +57,7 @@ MaxConnections=4
 Backlog=4
 
 [Install]
-WantedBy=sockets.target
+WantedBy=multi-user.target
 """}
 
 def stage(target,group,expected):

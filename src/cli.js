@@ -16,7 +16,7 @@ import {
 } from "./command-contract.js";
 import { formatBytes, renderTable } from "./cli-output.js";
 
-const VERSION = "1.22.4";
+const VERSION = "1.0.0";
 const COMMAND_CATALOG = createCommandCatalog(VERSION);
 
 const HELP = `Sandbox ${VERSION}

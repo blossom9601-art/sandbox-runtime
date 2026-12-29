@@ -1,6 +1,10 @@
 # Code signing policy
 
-Sandbox Runtime Community Edition is currently distributed as source. No SignPath Foundation approval or signature is claimed.
+Sandbox Runtime Community Edition publishes source under Apache-2.0. The
+maintainer can sign the Community release manifest with a Sandbox Workspace
+owner certificate. That signature covers the listed file digests. It gives no
+Microsoft Store, third-party trust, SignPath or Authenticode endorsement.
+See the [verification procedure](INSTALL.md) and check the signer independently.
 
 ## Roles
 
@@ -14,6 +18,9 @@ Sandbox Runtime Community Edition is currently distributed as source. No SignPat
 4. Require explicit maintainer approval for each signing request. Never sign pull request builds automatically.
 5. Publish verification information, the matching source revision and this policy on each release page. Withdraw affected binaries if integrity checks fail.
 
-If accepted, the project will credit free code signing by [SignPath.io](https://about.signpath.io/) and the certificate by [SignPath Foundation](https://signpath.org/). This policy describes the planned process. Signing is not enabled.
+The maintainer is responsible for the release decision. The signing key stays
+on the release machine and never enters a repository, build job or CI secret.
+A successful automated test cannot authorize a signature. A change of signer
+requires a new fingerprint and an announcement through an independent channel.
 
 [Privacy policy](PRIVACY.md)

@@ -11,6 +11,7 @@ def export(archive, target):
         raise ValueError('Unexpected UIcons archive')
     target.mkdir(parents=True,exist_ok=True)
     with tarfile.open(archive) as tar:
+        license_text=tar.extractfile('package/LICENSE').read().decode('utf8')
         font=TTFont(io.BytesIO(tar.extractfile('package/'+pack['source_file']).read()))
         css=tar.extractfile('package/css/regular/rounded.css').read().decode()
     glyphs=font.getGlyphSet()
@@ -27,4 +28,4 @@ def export(archive, target):
         if hashlib.sha256(data.encode()).hexdigest()!=icon['sha256']:raise ValueError('Icon drift '+key)
         (target/(key+'.svg')).write_bytes(data.encode())
     (target/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf8',newline='\n')
-    (target/'THIRD_PARTY_NOTICES.md').write_text('Flaticon UIcons by Freepik Company. '+pack['source']+'\n'+pack['license']+'\n',encoding='utf8',newline='\n')
+    (target/'THIRD_PARTY_NOTICES.md').write_text('Uicons by [Flaticon](https://www.flaticon.com/uicons), Freepik Company.\n'+pack['source']+'\n'+pack['license']+'\n\n'+license_text,encoding='utf8',newline='\n')

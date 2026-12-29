@@ -30,6 +30,10 @@ implemented('process-isolated command with arguments, bounded stdio and no inher
  const b=await runWasiCommand(guest,{args:['2','3','4']});
  assert.equal(Buffer.from(b.stdoutBase64,'base64').toString().trim(),'sum=9');
  assert.ok(b.containment.applied);assert.equal(b.exitCode,0);
+ if(process.platform==='linux'){
+   const {enforceWorkerReceipt}=await import('../src/wasm/job-session.js');
+   enforceWorkerReceipt(b.containment);
+ }
 });
 implemented('reject a failed guest, false digest, tiny output cap, zero fuel and wrong WIT',async()=>{
  await assert.rejects(runWasiCommand(guest,{args:['invalid']}),{code:'WASM_WORKER_REJECTED'});

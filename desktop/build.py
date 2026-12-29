@@ -70,12 +70,19 @@ def linux_source_id(native, key):
         files.append(native/'sandbox-wasm-worker/rust-toolchain.toml')
     if key=='sandbox-wasm-p3-worker':
         files.append(native/'sandbox-wasm-worker/src/containment.rs')
-    stamp=hashlib.sha256(b'linux-x86_64-gnu/worker-v2\0')
+    stamp=hashlib.sha256(b'linux-x86_64-gnu/worker-v3\0')
     for f in sorted(files):
         check(f.is_file() and not f.is_symlink(),'missing or linked Linux worker source')
         stamp.update(f.relative_to(native).as_posix().encode()+b'\0')
         stamp.update(hashlib.sha256(f.read_bytes().replace(b'\r\n',b'\n')).digest())
     return stamp.hexdigest()
+
+def check_linux_paths(binary):
+    # rustc can coalesce the four independent mount literals in containment.rs.
+    # Exclude that exact constant pool run only, never an actual /home prefix.
+    literals=b'devsysetctmpvar/home/root/inaccessible/dir/sandbox-wasi/root'
+    scanned=binary.replace(literals,b'<linux-mount-literals>')
+    check(windows_workers.count_paths(scanned)==0,'Local build path in Linux worker')
 
 def include_workers(app,cache,windows):
     root=sb/'native/sandbox-wasm-worker'
@@ -89,7 +96,6 @@ def include_workers(app,cache,windows):
             meta=json.loads((w/(key+'.json')).read_text('utf8'))
             check(meta['source']==identity and meta['sha256']==digest(exe) and not result['localPathHits'],'Worker mismatch')
             cp(exe,app/'native/sandbox-wasm-worker'/sub/'bin'/name)
-        cargo_notices.render(root,app/'legal/wasm-workers')
     else:
         workers=cache/'linux-rust'
         for key,(rel,destinations) in LINUX_WORKERS.items():
@@ -98,14 +104,24 @@ def include_workers(app,cache,windows):
             exe=target/'release'/key
             if not exe.exists():
                 check(sys.platform=='linux','Build Linux workers natively first')
-                run('cargo','build','--release','--locked','-j','2','--target-dir',target,cwd=project)
+                run('cargo','build','--release','--locked','-j','2','--target-dir',target,
+                    cwd=project,env=guest_env(sb,target))
                 (target/'receipt').write_text(digest(exe))
-            check((target/'receipt').read_text().strip()==digest(exe),'Linux worker mismatch')
+            check(not exe.is_symlink() and (target/'receipt').read_text().strip()==digest(exe),'Linux worker mismatch')
+            check_linux_paths(exe.read_bytes())
             for dest in destinations:
                 cp(exe,app/dest)
         cp(sb/'tools/prepare-isolated-linux.py',app/'tools/prepare-isolated-linux.py')
+        cp(sb/'tools/wasi-command-broker.py',app/'tools/wasi-command-broker.py')
         cp(sb/'native/sandshim-worker/THIRD_PARTY_LICENSES.md',app/'legal/sandshim.md')
-        cargo_notices.render(root,app/'legal/wasm-workers','linux')
+def include_runtime(app,cache,windows):
+    # The locked inventory runs offline and includes the checkpoint guest.
+    # First resolve and compile all inputs, including on a fresh build host.
+    include_workers(app,cache,windows)
+    include_checkpoint(app,cache,windows)
+    platform='windows' if windows else 'linux'
+    cargo_notices.render(sb/'native/sandbox-wasm-worker',app/'legal/wasm-workers',platform)
+
 def guest_env(guest, target):
     # Rust panic paths include registry locations even in a stripped Wasm release.
     env=os.environ.copy()
@@ -231,25 +247,40 @@ def build(args):
         runtime_files(app,windows,cache)
         if prod=='Sandbox':
             examples(app)
-            include_workers(app,cache,windows)
-            include_checkpoint(app,cache,windows)
+            include_runtime(app,cache,windows)
             companion=app
         else:
             companion_path=app/'resources/sandbox'
             for file in sorted(companion.rglob('*')):
-                if not file.is_file() or file.suffix=='.dll' or file.name=='Sandbox.Windows.exe' or 'runtime'==file.relative_to(companion).parts[0]:continue
+                if not file.is_file() or file.name in ('sandbox-wasi-command.service','sandbox-ce-operator.service','sandbox-ce-native.service') or file.suffix=='.dll' or file.name=='Sandbox.Windows.exe' or 'runtime'==file.relative_to(companion).parts[0]:continue
                 cp(file,companion_path/file.relative_to(companion))
         if windows:
             windows_host(src,app,prod,cache,compiler)
             for n in ('StoreLogo','Square44x44Logo','Square150x150Logo'):
                 cp(src/'desktop/product.png',payload/'Assets'/(n+'.png'))
             partner=identities[prod]
-            ident,version=xml(payload,prod,partner,0 if partner else 5)
+            ident,version=xml(payload,prod,partner,0 if partner else 7)
             from archive import archive
             archive(app,out,prod)
             run(args.makeappx,'pack','/d',payload,'/p',out/(ident+'_'+version+'_x64.msix'))
         else:
             cp(here/'deb.py',out/'deb.py')
+            app_root='/opt/'+prod.lower()+'-community-desktop'
+            if prod=='Stackliner':app_root+='/resources/sandbox'
+            unit=(here/'sandbox-wasi-command.service.in').read_text(encoding='utf8')
+            check(unit.count('@ROOT@')==1,'Invalid broker service unit')
+            (app/'desktop/sandbox-wasi-command.service').write_text(
+                unit.replace('@ROOT@',app_root),encoding='utf8',newline='\n')
+            # Both Linux packages supply the same optional local runtime. Do not
+            # start it or enrol any operator from the package installation.
+            embedded=app/'resources/sandbox' if prod=='Stackliner' else app
+            for script in ('native-operator.py','native-service.mjs'):
+                cp(here/script,embedded/'desktop'/script)
+            for service in ('sandbox-ce-native','sandbox-ce-operator'):
+                text=(here/(service+'.service.in')).read_text(encoding='utf8')
+                host='/opt/'+prod.lower()+'-community-desktop/runtime/node/node'
+                text=text.replace('@ROOT@',app_root).replace('@NODE@',host)
+                (app/'desktop'/(service+'.service')).write_text(text,encoding='utf8',newline='\n')
         files={p.relative_to(app).as_posix():digest(p) for p in sorted(app.rglob('*')) if p.is_file()}
         (out/prod/'files.json').write_text(json.dumps(files,sort_keys=True,indent=2)+'\n',encoding='utf8',newline='\n')
         if windows:

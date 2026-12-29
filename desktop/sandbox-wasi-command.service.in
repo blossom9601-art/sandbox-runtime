@@ -1,0 +1,49 @@
+[Unit]
+Description=Sandbox Workspace isolated WASI 0.3 commands
+ConditionPathExists=/etc/sandbox-workspace/wasi-command.json
+ConditionControlGroupController=v2
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/python3 -I -B @ROOT@/tools/wasi-command-broker.py serve-systemd
+# A system unit already starts as root. With explicit User=root, systemd
+# 255 can remove CAP_SETUID from this restricted broker before the UID
+# transition. The broker checks its EUID, then drops all worker capabilities.
+Group=root
+UMask=0077
+RuntimeDirectory=sandbox-ce-command
+RuntimeDirectoryMode=0700
+# Keep the host's noexec /run intact. Only this service sees the bounded
+# worker root. The operator can only reach the separate AF_UNIX socket.
+TemporaryFileSystem=/run/sandbox-ce-command-jobs:rw,nosuid,nodev,mode=0700,size=160M
+Delegate=memory pids
+DelegateSubgroup=broker
+MemoryMax=768M
+TasksMax=48
+CPUWeight=90
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_SYS_ADMIN CAP_SYS_CHROOT CAP_SETUID CAP_SETGID CAP_SETPCAP CAP_CHOWN CAP_DAC_OVERRIDE CAP_FOWNER CAP_KILL
+PrivateNetwork=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateMounts=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectClock=yes
+ProtectHostname=yes
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX
+LimitCORE=0
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=30
+KillMode=control-group
+
+[Install]
+WantedBy=multi-user.target

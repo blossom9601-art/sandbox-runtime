@@ -222,11 +222,17 @@ export async function runWasiCommand(filename, options = {}) {
       fuel:bounded(options.fuel,50000000,1000,100000000,'fuel'),
       maxOutputBytes:bounded(options.maxOutputBytes,65536,1,1048576,'output')
     };
-    const file = path.join(staged.temporary,'command.json');
-    await writeFile(file, JSON.stringify(plan), {flag:'wx',mode:0o600});
-    const {stdout} = await runOwnedWorker(resolveWasmP3Worker(),['run','--plan',file],
-      {signal:options.signal,timeout:plan.timeoutMs+60000});
-    const result = JSON.parse(stdout);
+    let result;
+    if (process.platform==='linux') {
+      const {runLinuxCommand}=await import('./linux-command.js');
+      result=await runLinuxCommand(plan,await readFile(staged.artifact),options.signal);
+    } else {
+      const file = path.join(staged.temporary,'command.json');
+      await writeFile(file, JSON.stringify(plan), {flag:'wx',mode:0o600});
+      const {stdout} = await runOwnedWorker(resolveWasmP3Worker(),['run','--plan',file],
+        {signal:options.signal,timeout:plan.timeoutMs+60000});
+      result=JSON.parse(stdout);
+    }
     if (result.schema !== 'sandbox.wasm.cli-command-result/v1' || result.runtimeProfile !== plan.runtimeProfile ||
         result.outcome !== 'succeeded' || result.exitCode !== 0 || result.invocationId !== plan.invocationId ||
         result.inspection?.digest !== staged.digest || !result.inspection?.exports?.includes('wasi:cli/run@0.3.0') ||

@@ -5,8 +5,8 @@ using System.Text;
 [assembly: System.Reflection.AssemblyTitle("Sandbox Secret Bridge")]
 [assembly: System.Reflection.AssemblyCompany("Stackliner")]
 [assembly: System.Reflection.AssemblyProduct("Sandbox Runtime")]
-[assembly: System.Reflection.AssemblyVersion("1.22.4.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.22.4.0")]
+[assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.0.0.0")]
 
 namespace Sandbox.SecretBridge
 {

@@ -1,0 +1,31 @@
+[Unit]
+Description=Sandbox Community dedicated native runtime
+After=local-fs.target
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Service]
+Type=forking
+PIDFile=/run/sandbox-ce-native/daemon.pid
+RuntimeDirectory=sandbox-ce-native
+RuntimeDirectoryMode=0700
+StateDirectory=sandbox-ce-native
+StateDirectoryMode=0700
+WorkingDirectory=@ROOT@
+ExecStart=@NODE@ @ROOT@/desktop/native-service.mjs start
+ExecStop=@NODE@ @ROOT@/desktop/native-service.mjs stop
+Environment=PATH=/usr/bin:/bin:/usr/sbin:/sbin
+Environment=HOME=/var/lib/sandbox-ce-native
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateMounts=yes
+ProtectHome=yes
+LimitCORE=0
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=30
+TimeoutStopSec=40
+
+[Install]
+WantedBy=multi-user.target

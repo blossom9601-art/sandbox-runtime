@@ -14,8 +14,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Stackliner")]
 [assembly: AssemblyProduct("Sandbox Runtime")]
 [assembly: AssemblyCopyright("Copyright (c) Stackliner")]
-[assembly: AssemblyVersion("1.22.4.0")]
-[assembly: AssemblyFileVersion("1.22.4.0")]
+[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyFileVersion("1.0.0.0")]
 
 namespace Sandbox.WindowsApp
 {
@@ -318,7 +318,7 @@ namespace Sandbox.WindowsApp
                 Dictionary<string, object> report =
                     new Dictionary<string, object>();
                 report["product"] = "Sandbox Runtime";
-                report["version"] = "1.22.4";
+                report["version"] = "1.0.0";
                 report["features"] = new[] {
                     "enterprise-web-console",
                     "sandbox-native-containers",
