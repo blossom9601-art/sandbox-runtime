@@ -1,4 +1,4 @@
-# Install Sandbox Runtime Community Edition 1.0.0
+# Install Sandbox Runtime Community Edition 1.0.1
 
 Supported release packages are x64 Windows with WebView2 Evergreen and Ubuntu
 24.04 amd64 with a graphical session. Install in your own account. Keep data
@@ -9,7 +9,7 @@ Native Linux containers require a compatible host and a provisioned operator ser
 ## Verify first
 
 Obtain the release archive for your OS, its matching SHA256SUMS, SHA256SUMS.p7s
-and SandboxWorkspace.cer from [this version](https://github.com/blossom9601-art/sandbox-runtime/releases/tag/v1.0.0).
+and SandboxWorkspace.cer from [this version](https://github.com/blossom9601-art/sandbox-runtime/releases/tag/v1.0.1).
 For the scripted Windows install also download Install-Desktop.ps1. Keep file
 names unchanged. Start in a fresh directory under your own account.
 
@@ -69,7 +69,7 @@ printf '%s  %s\n' 'a177e7b3185440f3ebbd248f78d8f3573c30b067dc7dbcb49f2f5d400d234
 openssl x509 -inform der -in SandboxWorkspace.cer -out signer.pem
 openssl cms -verify -binary -inform DER -in SHA256SUMS.p7s -content SHA256SUMS \
   -nointern -certfile signer.pem -noverify -out /dev/null
-package='sandbox-community-desktop_1.0.0-7_amd64.deb'
+package='sandbox-community-desktop_1.0.1-1_amd64.deb'
 digest=$(sha256sum "$package" | cut -d' ' -f1)
 grep -Fxq "$digest  $package" SHA256SUMS
 sudo apt install "./$package"

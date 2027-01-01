@@ -558,7 +558,7 @@ export class SandshimRpcClient {
   describe() {
     return this.#description ?? Object.freeze({
       schema: "sandbox.native.sandshim-client/v1",
-      version: "1.0.0",
+      version: "1.0.1",
       implemented: false,
       implementedOperations: Object.freeze([]),
     });

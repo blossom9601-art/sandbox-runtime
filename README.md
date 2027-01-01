@@ -4,9 +4,11 @@
 
 Run the same admission checks before a native container starts or a WebAssembly plugin receives a lifecycle event. Inspect the resulting plan, permissions and receipts from a local CLI.
 
-## Install 1.0.0
+Sandbox Runtime is an open-source project. The first-party Community Edition source is licensed under Apache-2.0.
 
-[Release assets](https://github.com/blossom9601-art/sandbox-runtime/releases/tag/v1.0.0) · [Verify and install](INSTALL.md) · [Desktop credits](desktop/NOTICE.md)
+## Install 1.0.1
+
+[Release assets](https://github.com/blossom9601-art/sandbox-runtime/releases/tag/v1.0.1) · [Verify and install](INSTALL.md) · [Release notes](CHANGELOG.md) · [Desktop credits](desktop/NOTICE.md)
 
 [WASI command isolation](WASI-COMMAND.md).
 

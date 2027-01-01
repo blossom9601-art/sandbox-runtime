@@ -27,7 +27,7 @@ export class LocalAppRuntime {
     const profiles=[{id:'wasi-0.2-command',wasi:'0.2',engineVersion:p2.engineVersion,experimental:false,enabled:true,available:p2.available&&p3.available===true,interfaces:p2Interfaces,features:['fuel','timeout','isolated-process'],artifactKinds:['component']},
       {id:'wasi-0.3.0-http-experimental',wasi:'0.3.0',engineVersion:p3.engineVersion??'48.0.2',experimental:true,enabled:this.experimental,available:p3.available===true&&this.experimental,interfaces:p3.interfaces??[],features:p3.features??[],artifactKinds:['component']},
       {id:'native-oci',wasi:null,experimental:false,enabled:true,available:native?.available===true,interfaces:[],features:native?.features??[],artifactKinds:['oci'],os:process.platform,arch:process.arch}];
-    return {apiVersion:API_VERSION,productVersion:'1.0.0',profiles,engines:[{name:'wasmtime',version:p2.engineVersion??null,available:p2.available},{name:'native-container',version:native?.version??null,available:native?.available===true}],os:process.platform,arch:process.arch,artifactAccess:['bundled','upload']};
+    return {apiVersion:API_VERSION,productVersion:'1.0.1',profiles,engines:[{name:'wasmtime',version:p2.engineVersion??null,available:p2.available},{name:'native-container',version:native?.version??null,available:native?.available===true}],os:process.platform,arch:process.arch,artifactAccess:['bundled','upload']};
   }
   async bundle(templateId){
     if(['container-website','postgres-database'].includes(templateId)&&this.native)return await this.native.template(templateId);

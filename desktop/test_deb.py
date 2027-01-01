@@ -26,7 +26,7 @@ class PackageEntry(unittest.TestCase):
                            check=True,capture_output=True,umask=0o077)
             for product in ('Sandbox','Stackliner'):
                 name=product.lower()+'-community-desktop'
-                package=base/(name+'_1.0.0-7_amd64.deb')
+                package=base/(name+'_1.0.1-1_amd64.deb')
                 stage=base/(name+'-installed')
                 subprocess.run(['dpkg-deb','-R',package,stage],check=True,capture_output=True)
                 rel=f'/opt/{name}/desktop/launch.py'

@@ -1,6 +1,6 @@
 # Build the Community desktop
 
-This tree contains the desktop host, controller or runtime and console sources. Use clean source checkouts and a new output folder. No installed product, customer certificate, private registry or signing key is an input. Version 1.0.0 uses installer revision 7. Follow [the release verification steps](../INSTALL.md) for published archives. An unsigned local build is for independent testing.
+This tree contains the desktop host, controller or runtime and console sources. Use clean source checkouts and a new output folder. No installed product, customer certificate, private registry or signing key is an input. Version 1.0.1 uses installer revision 1. Follow [the release verification steps](../INSTALL.md) for published archives. An unsigned local build is for independent testing.
 
 ## Build prerequisites
 
@@ -38,8 +38,8 @@ Start the desktop from its versioned Start menu shortcut. Each payload is instal
 
 ~~~sh
 python3 desktop/build.py linux --cache ../linux-inputs --out ../linux-out --stackliner ../stackliner
-sudo apt install ../linux-out/sandbox-community-desktop_1.0.0-7_amd64.deb
-sudo apt install ../linux-out/stackliner-community-desktop_1.0.0-7_amd64.deb
+sudo apt install ../linux-out/sandbox-community-desktop_1.0.1-1_amd64.deb
+sudo apt install ../linux-out/stackliner-community-desktop_1.0.1-1_amd64.deb
 ~~~
 
 Use a non-root graphical session with GTK 3 and WebKitGTK 4.1. On Ubuntu 24.04
@@ -70,7 +70,7 @@ Keep the exact compiler, Python, SDK and dependency versions with the package re
 
 ## Partner Center packaging
 
-Without an identity file the Windows builder emits isolated unsigned test packages only. Once the publisher has reserved both products, add --identity PATH to the Windows build command. Keep that UTF-8 JSON file outside the repository. Use top-level keys Sandbox and Stackliner. Each entry needs its matching Product key, Name, Publisher and PublisherDisplayName copied exactly from Partner Center. Set ConfirmedPartnerCenter to true only after comparing those values with the registered product. Version is optional, uses four numeric components and ends in .0 for Store submissions. Never put a private key or credentials in this file.
+Without an identity file the Windows builder emits isolated unsigned test packages only. Once the publisher has reserved both products, add --identity PATH to the Windows build command. Keep that UTF-8 JSON file outside the repository. Use top-level keys Sandbox and Stackliner. Each entry needs its matching Product key, Name, Publisher and PublisherDisplayName copied exactly from Partner Center. Supply DisplayName as the exact reserved product title if it differs from the Community Edition title. Set ConfirmedPartnerCenter to true only after comparing those values with the registered product. Keep the Store build separate from locally signed installation tests. Version is optional, uses four numeric components and ends in .0 for Store submissions. Never put a private key or credentials in this file.
 
 The builder checks every selected entry before creating outputs. It cannot confirm a Store reservation, submit a package or sign on Microsoft's behalf. The Windows and Linux application directories include target-specific Cargo dependency checksums and license documents under legal/wasm-workers, nested under resources/sandbox for Stackliner.
 

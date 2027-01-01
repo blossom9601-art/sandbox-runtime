@@ -108,6 +108,16 @@ function stateReportsContainerMissing(error) {
     /\bcontainer[^\r\n]{0,256}\b(?:does not exist|not found)\b/u.test(stderr);
 }
 
+// Only a completed kill of this exact private state path can trigger
+// reconciliation. A failed signal is never proof of a stopped workload.
+function signalStatusDisappeared(error, root, id) {
+  if (error?.code !== 1 || error.killed === true || error.signal != null) return false;
+  const message = String(error.stderr ?? "");
+  if (message.length > 4096) return false;
+  const match = /^error opening file [`']([^`'\r\n]+)['`]: no such file or directory\s*$/iu.exec(message);
+  return match?.[1] === path.join(root, id, "status");
+}
+
 export class CrunBackend {
   constructor({
     executable,
@@ -212,6 +222,8 @@ export class CrunBackend {
             : "CRUN_COMMAND_FAILED",
         details: {
           operation: args[0],
+          ...(args[0] === "kill" && signalStatusDisappeared(error, this.root, args[1])
+            ? { signalStatusDisappeared: true } : {}),
           exitCode: Number.isInteger(error.code) ? error.code : null,
           signal: error.signal ?? null,
         },

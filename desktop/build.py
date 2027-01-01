@@ -228,6 +228,11 @@ def windows_host(src,app,product,cache,compiler):
 def build(args):
     windows=args.target=='windows'
     check(windows or args.identity is None,'Partner Center profiles only apply to Windows builds')
+    if args.identity is not None:
+        check(not args.workspace_assets,'Store packages must use the public artwork')
+        for root in (sb, args.stackliner):
+            if root is not None:
+                check(not args.identity.resolve().is_relative_to(root.resolve()),'Keep Partner Center metadata outside both source trees')
     products=['Sandbox','Stackliner'] if args.stackliner else ['Sandbox']
     identities=load_identities(args.identity,products)
     compiler=windows_compiler(args.csc) if windows else None
@@ -259,7 +264,7 @@ def build(args):
             for n in ('StoreLogo','Square44x44Logo','Square150x150Logo'):
                 cp(src/'desktop/product.png',payload/'Assets'/(n+'.png'))
             partner=identities[prod]
-            ident,version=xml(payload,prod,partner,0 if partner else 7)
+            ident,version=xml(payload,prod,partner,0 if partner else 1)
             from archive import archive
             archive(app,out,prod)
             run(args.makeappx,'pack','/d',payload,'/p',out/(ident+'_'+version+'_x64.msix'))

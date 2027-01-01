@@ -2,6 +2,28 @@
 """Sandbox Workspace Linux desktop. GTK and WebKitGTK, never a privileged renderer."""
 import os,sys,ssl,hashlib,socket,json,subprocess,concurrent.futures,stat,struct
 from pathlib import Path
+
+def _configure_compositing(env, devices=Path("/dev")):
+    # WebKitGTK can leave a single-colour frame on X11 software displays.
+    # Scope this to our own launch and honour explicit WebKit choices.
+    if "WEBKIT_DISABLE_COMPOSITING_MODE" in env or "WEBKIT_FORCE_COMPOSITING_MODE" in env:
+        return
+    software = env.get("LIBGL_ALWAYS_SOFTWARE", "").strip().lower() in {"1", "true", "yes", "on"}
+    if not software:
+        if not env.get("DISPLAY") or env.get("WAYLAND_DISPLAY"):
+            return
+        if env.get("GDK_BACKEND", "x11").split(",")[0] != "x11":
+            return
+        try:
+            nodes = [devices / "dxg", devices / "nvidia0", *(devices / "dri").glob("renderD*")]
+            if any(node.is_char_device() and os.access(node, os.R_OK | os.W_OK) for node in nodes):
+                return
+        except OSError:
+            return
+    env["WEBKIT_DISABLE_COMPOSITING_MODE"] = "1"
+
+
+_configure_compositing(os.environ)
 import gi
 gi.require_version('Gtk','3.0')
 gi.require_version('WebKit2','4.1')

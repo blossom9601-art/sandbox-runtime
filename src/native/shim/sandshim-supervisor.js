@@ -921,7 +921,8 @@ export class SandshimSupervisor {
       { requireState: true },
     );
     if (observed.state.status === "running") {
-      return Object.freeze({ record, converged: false });
+      const { workerPid, workerStartIdentity } = observed.state;
+      return Object.freeze({ record, converged: false, workerPid, workerStartIdentity });
     }
     if (observed.state.status !== "exited") {
       throw new SandshimSupervisorError(
@@ -1061,10 +1062,37 @@ export class SandshimSupervisor {
     });
   }
 
-  async #requestStop(record, request) {
+  async #requestStop(record, request, active) {
     // Keep worker ownership and port leases until the same generation exits.
     // A failed stop is an operation failure, not a failed workload.
-    await this.backend.kill(record.id, request.signal ?? "SIGTERM");
+    try {
+      await this.backend.kill(record.id, request.signal ?? "SIGTERM");
+    } catch (error) {
+      if (!this.workerLauncher || error?.code !== "CRUN_COMMAND_FAILED" ||
+          error.details?.operation !== "kill" || error.details.signalStatusDisappeared !== true ||
+          error.details.exitCode !== 1 || error.details.signal !== null) throw error;
+      // crun run may reap a short job between our live check and the signal.
+      // Never signal a second time. Only the same execution's durable worker
+      // state AND exit receipt can prove that it finished on its own.
+      const current = this.#assertTrustedWorkerObservation(
+        record, await this.workerLauncher.inspect(record.id), { requireState: true },
+      );
+      const { state, result } = current;
+      if (state.status !== "exited" || result?.status !== "exited" ||
+          state.schema !== "sandbox.native.shim-worker-state/v1" ||
+          result.schema !== "sandbox.native.shim-worker-result/v1" ||
+          current.workerAlive !== false || current.workerProcessPresent !== false ||
+          state.containerId !== record.id || result.containerId !== record.id ||
+          !Number.isSafeInteger(record.pid) || record.pid <= 1 ||
+          state.containerPid !== record.pid || result.containerPid !== record.pid ||
+          !Number.isSafeInteger(state.workerPid) || state.workerPid <= 1 ||
+          active.workerPid !== state.workerPid || active.workerStartIdentity !== state.workerStartIdentity ||
+          result.workerPid !== state.workerPid ||
+          result.workerStartIdentity !== state.workerStartIdentity ||
+          (current.workerIdentityRequired && !state.workerStartIdentity) ||
+          !Number.isInteger(result.exitCode) || result.exitCode < 0 || result.exitCode > 255) throw error;
+      return Object.freeze({ naturalExit: true, exitCode: result.exitCode, result });
+    }
     if (!this.workerLauncher) return this.#waitForWorkerExit(record, request, 0);
     try {
       return await this.#waitForWorkerExit(record, {
@@ -1480,13 +1508,13 @@ export class SandshimSupervisor {
         }
         if (!this.workerLauncher) record = await this.#transition(record, "stopping", operation);
         executionStarted = !this.workerLauncher;
-        const observed = await this.#requestStop(record, request);
+        const observed = await this.#requestStop(record, request, convergence);
         executionStarted = true;
-        if (this.workerLauncher) record = await this.#transition(record, "stopping", operation);
+        if (this.workerLauncher && !observed.naturalExit) record = await this.#transition(record, "stopping", operation);
         record = await this.#releasePorts(record);
-        record = await this.#transition(record, "stopped", operation, {
+        record = await this.#transition(record, observed.naturalExit ? "exited" : "stopped", operation, {
           status: "completed",
-          exitCode: Number.isInteger(request.exitCode)
+          exitCode: !observed.naturalExit && Number.isInteger(request.exitCode)
             ? request.exitCode
             : observed.exitCode,
           payload: this.workerLauncher
@@ -1582,11 +1610,11 @@ export class SandshimSupervisor {
         if (record.state === "running") {
           if (!this.workerLauncher) record = await this.#transition(record, "stopping", operation);
           executionStarted = !this.workerLauncher;
-          const observed = await this.#requestStop(record, request);
+          const observed = await this.#requestStop(record, request, convergence);
           executionStarted = true;
-          if (this.workerLauncher) record = await this.#transition(record, "stopping", operation);
+          if (this.workerLauncher && !observed.naturalExit) record = await this.#transition(record, "stopping", operation);
           record = await this.#releasePorts(record);
-          record = await this.#transition(record, "stopped", operation, {
+          record = await this.#transition(record, observed.naturalExit ? "exited" : "stopped", operation, {
             exitCode: observed.exitCode,
             payload: this.workerLauncher
               ? workerExitPayload(observed.result)

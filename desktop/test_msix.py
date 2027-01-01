@@ -38,12 +38,31 @@ class PackageIdentityTests(unittest.TestCase):
             self.assertEqual(doc.find(".//{*}Application").get("Executable"), "app\\" + name + ".Windows.exe")
             self.assertEqual(len(doc.findall(".//{*}Resource")), 7)
 
+    def test_store_application_id_is_stable_and_title_matches_reservation(self):
+        for product, entry in self.input.items():
+            name = "Sandbox Runtime" if product == "Sandbox" else product
+            entry["DisplayName"] = name
+            del entry["Version"]
+            _, version = xml(self.root, product, entry)
+            doc = ET.parse(self.root / "AppxManifest.xml")
+            self.assertEqual(version, "1.0.1.0")
+            self.assertEqual(doc.findtext(".//{*}DisplayName"), name)
+            self.assertEqual(doc.find(".//{*}VisualElements").get("DisplayName"), name)
+            self.assertEqual(doc.find(".//{*}Application").get("Id"), name.replace(" ", ""))
+            self.assertNotIn(".Test", doc.find("{*}Identity").get("Name"))
+
+    def test_reject_invalid_reservation_title(self):
+        for display in ["", None, "Leading space ", "ms-resource:Unknown", "unsafe\n", "A" * 257]:
+            self.input["Stackliner"]["DisplayName"] = display
+            with self.subTest(display=display), self.assertRaises(ValueError):
+                self.read()
+
     def test_no_input_keeps_isolated_test_ids(self):
         items = load_identities(None, self.products)
         for name in self.products:
             ident, version = xml(self.root, name, items[name], 1)
             self.assertTrue(ident.endswith(".Source.Test"))
-            self.assertEqual(version, "1.0.0.1")
+            self.assertEqual(version, "1.0.1.1")
 
     def test_one_product_accepts_one_entry(self):
         self.input.pop("Stackliner")

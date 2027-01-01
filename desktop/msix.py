@@ -31,10 +31,10 @@ def fields(product,identity=None,test_revision=0):
     require(type(test_revision) is int and 0<=test_revision<=65535 and (identity is None or test_revision==0),'revision reserved for local tests')
     name='Sandbox Runtime' if product=='Sandbox' else product
     display=name+' Community Edition'
-    version='1.0.0.0'
-    key=name.replace(' ','')
+    version='1.0.1.0'
+    application_id=name.replace(' ','')
     if identity is None:
-        ident='SandboxWorkspace.'+key+'.Source.Test'
+        ident='SandboxWorkspace.'+application_id+'.Source.Test'
         publisher='CN=Sandbox Workspace Community Test, OID.2.25.311729368913984317654407730594956997722=1'
         org='Sandbox Workspace Community Test'
         display+=' (Source build)'
@@ -45,11 +45,16 @@ def fields(product,identity=None,test_revision=0):
         ident,publisher,org=[identity.get(x,'').strip() for x in ('Name','Publisher','PublisherDisplayName')]
         require(re.fullmatch('[A-Za-z0-9.-]{3,50}',ident) and not ident.lower().endswith('.test') and publisher.startswith('CN=') and len(publisher)>3 and 'oid.2.25.' not in publisher.casefold() and org and not any(c in ident+publisher+org for c in ('<','>','{','}','\n')), 'provide real Partner Center identity values')
         require(identity.get('Product')==product and identity.get('ConfirmedPartnerCenter') is True,'confirm each product and its identity')
+        if 'DisplayName' in identity:
+            display=identity['DisplayName']
+            require(isinstance(display,str) and 1<=len(display)<=256 and display==display.strip()
+                    and display.isprintable() and not display.lower().startswith('ms-resource:')
+                    and not any(c in display for c in '<>{}'), 'invalid reserved product name')
         if 'Version' in identity: version=identity['Version']
     require(isinstance(version,str) and version.isascii() and len(version)<=19,'invalid package version')
     require(re.fullmatch(r'\d+\.\d+\.\d+\.0',version) and int(version.split('.')[0])>0 and all(0<=int(t)<=65535 for t in version.split('.')),'invalid Windows Store version')
     if test_revision: version=version.rsplit('.',1)[0]+'.'+str(test_revision)
-    return ident,version,publisher,org,display,key
+    return ident,version,publisher,org,display,application_id
 
 def xml(payload,product,identity=None,test_revision=0):
     ident,version,publisher,org,display,key = fields(product,identity,test_revision)
