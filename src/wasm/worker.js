@@ -1,4 +1,5 @@
-import { isolationRequested, runConfined } from './isolated-linux.js';
+// Modified 2027-01-01 for the reviewed Community source build.
+import { isolationRequested, runConfined, confinedVersion } from './isolated-linux.js';
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { access, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
@@ -29,10 +30,11 @@ export function resolveWasmStateRoot() {
 }
 
 export async function probeWasmWorker() {
-  const executable = resolveWasmWorker();
+  const isolated=isolationRequested();
+  const executable = isolated?path.join(process.env.SANDBOX_ISOLATED_ROOT,"worker"):resolveWasmWorker();
   try {
-    await access(executable);
-    const result = await execFileAsync(workerLaunchPath(executable), ["version"], {
+    if(!isolated)await access(executable);
+    const result = isolated?await confinedVersion():await execFileAsync(workerLaunchPath(executable), ["version"], {
       encoding: "utf8",
       windowsHide: true,
       timeout: 5_000,

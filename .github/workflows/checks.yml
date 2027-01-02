@@ -1,4 +1,5 @@
-name: Community checks
+# Modified 2027-01-01 for the reviewed Community source build.
+name: Sandbox Runtime Open Source Build
 on:
   push:
     branches: [main]
@@ -18,6 +19,8 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: '24'
+      - run: python3 -B tools/release_inputs.py
+      - run: python3 -B -m unittest discover -s tools -p "test_release*.py"
       - run: npm ci --ignore-scripts --no-fund --no-audit
       - run: rustup toolchain install 1.96.1 --profile minimal --target wasm32-wasip2
       - run: npm run build:examples
@@ -26,5 +29,5 @@ jobs:
       - run: node bin/sandbox.js commands --json > /dev/null
       - run: node bin/sandbox.js plugin examples
       - run: npm test
-      - run: git archive --format=tar.gz --output="$RUNNER_TEMP/community.tar.gz" HEAD
-      - run: sha256sum "$RUNNER_TEMP/community.tar.gz"
+      - run: python3 -B tools/release_inputs.py --desktop-deps --archive "$RUNNER_TEMP/sandbox-runtime-oss.tar.gz"
+      - run: sha256sum "$RUNNER_TEMP/sandbox-runtime-oss.tar.gz"

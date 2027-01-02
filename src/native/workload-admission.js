@@ -1,3 +1,5 @@
+// Modified 2027-01-01 for the reviewed Community source build.
+import { compatibilityConflict, compatibilityReason } from "../execution-constraints.js";
 import { createHash, randomUUID } from "node:crypto";
 import { SandboxError } from "../errors.js";
 import {
@@ -85,6 +87,10 @@ export function verifyAdmittedWorkloadIr(ir, {
   ) {
     fail("Workload IR native identity is incomplete.", "NATIVE_WORKLOAD_IR_INVALID");
   }
+  // Explicit profiles cannot enter the compatibility daemon, including launchBatch.
+  // An unprivileged service must recompile the approved intent with its own mapping.
+  const conflict=compatibilityConflict(ir);
+  if(conflict)fail(compatibilityReason(conflict), conflict);
   const capability = ir.hostCapability;
   if (!isObject(capability) || capability.schema !== hostCapabilitySchemas.verification ||
       Object.keys(capability).some((key) => !HOST_CAPABILITY_EVIDENCE_KEYS.has(key)) ||

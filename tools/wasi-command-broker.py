@@ -55,6 +55,12 @@ def mount(*args):
     subprocess.run(['/usr/bin/mount','-n',*args],env=ENV,check=True,timeout=5,
                    stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
 
+def namespace_evidence(text):
+    # Require both startup namespace IDs on hosts including Python 3.9.
+    items=text.split()
+    need(len(items)==2 and all(re.fullmatch('[1-9][0-9]{0,19}',n) for n in items))
+    return [int(n) for n in items]
+
 def supervise(root,cg,user):
     # PID 1 in a new PID namespace. Mount proc from here so host processes
     # do not appear. Only the worker joins the constrained leaf.
@@ -65,8 +71,9 @@ def supervise(root,cg,user):
     mount('-o','remount,bind,ro,nosuid,nodev,noexec',root/'sys/fs/cgroup')
     mount('-o','remount,bind,ro,nosuid,nodev',root)
     need(os.statvfs(root).f_flag & os.ST_RDONLY)
-    for ns,ino in zip(('mnt','net'),(root/'host-namespaces').read_text().split(),strict=True):
-        need(Path('/proc/self/ns',ns).stat().st_ino!=int(ino))
+    original=namespace_evidence((root/'host-namespaces').read_text())
+    for ns,ino in zip(('mnt','net'),original):
+        need(Path('/proc/self/ns',ns).stat().st_ino!=ino)
     child=os.fork()
     if child:
         _,status=os.waitpid(child,0)
@@ -100,12 +107,31 @@ def supervise(root,cg,user):
     finally:
         os._exit(112)
 
+def enter_leaf(group):
+    # systemd 251-253 can delegate a unit but cannot place its main process
+    # in a leaf. Refuse to move any process other than this exact broker.
+    need(os.getppid()==1 and os.geteuid()==0 and
+         re.fullmatch('[a-f0-9]{32}',os.environ.get('INVOCATION_ID','')))
+    need(os.getxattr(group,'user.delegate')==b'1')
+    own=str(os.getpid())
+    need((group/'cgroup.procs').read_text().split()==[own])
+    need({'memory','pids'}<=set((group/'cgroup.controllers').read_text().split()))
+    broker=group/'broker'
+    broker.mkdir(mode=0o755)
+    (trusted(broker)/'cgroup.procs').write_text(own)
+
 def delegated_group():
-    # systemd places the broker in its own leaf. Only create worker siblings
-    # under this service, never change a parent slice or another unit.
-    membership=Path('/proc/self/cgroup').read_text().strip()
-    need(membership=='0::/system.slice/sandbox-wasi-command.service/broker')
-    group=trusted(CG/'system.slice/sandbox-wasi-command.service')
+    # Only create worker siblings inside the explicitly delegated unit.
+    name='system.slice/sandbox-wasi-command.service'
+    cgroup=Path('/proc/self/cgroup')
+    membership=cgroup.read_text().strip()
+    base='0::/'+name
+    need(membership in (base,base+'/broker'))
+    if membership==base:
+        need(os.getppid()==1 and os.geteuid()==0)
+        enter_leaf(trusted(CG/name))
+    need(cgroup.read_text().strip()==base+'/broker')
+    group=trusted(CG/name)
     need(not (group/'cgroup.procs').read_text().strip())
     names={'memory','pids'}
     need(names<=set((group/'cgroup.controllers').read_text().split()))

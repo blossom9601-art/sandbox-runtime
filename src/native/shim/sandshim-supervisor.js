@@ -1,3 +1,5 @@
+// Modified 2027-01-01 for the reviewed Community source build.
+import { compatibilityConflict, compatibilityReason } from "../../execution-constraints.js";
 import { randomUUID } from "node:crypto";
 import { mkdir, open, realpath, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -1062,11 +1064,43 @@ export class SandshimSupervisor {
     });
   }
 
+  async #signalExecution(id, signal) {
+    if (this.workerLauncher && typeof this.backend.deliverSignal === "function") {
+      // crun run owns cleanup of its state directory. Looking up that
+      // directory between a successful kill and waitForExit can report a
+      // spurious failure. The same generation must still finish below.
+      await this.backend.deliverSignal(id, signal);
+    } else {
+      await this.backend.kill(id, signal);
+    }
+  }
+
+  #confirmSignalledExit(record, active, observed) {
+    const { state, result } = observed ?? {};
+    const generation = this.#runtimeGeneration(record);
+    const owned = value => value?.status === "exited" &&
+      value.runtimeGeneration === generation && value.containerId === record.id &&
+      value.containerPid === record.pid && value.workerPid === active.workerPid &&
+      value.workerStartIdentity === active.workerStartIdentity;
+    if (!Number.isSafeInteger(record.pid) || record.pid < 2 ||
+        !Number.isSafeInteger(active.workerPid) || active.workerPid < 2 ||
+        typeof active.workerStartIdentity !== "string" || !active.workerStartIdentity ||
+        state?.schema !== "sandbox.native.shim-worker-state/v1" ||
+        result?.schema !== "sandbox.native.shim-worker-result/v1" ||
+        !owned(state) || !owned(result) || !Number.isInteger(result.exitCode) ||
+        result.exitCode < 0 || result.exitCode > 255) {
+      throw new SandshimSupervisorError("The active execution has no matching worker exit receipt.", {
+        code: "SANDSHIM_WORKER_EXIT_UNTRUSTED", details: { containerId: record.id },
+      });
+    }
+    return Object.freeze({ exitCode: result.exitCode, result });
+  }
+
   async #requestStop(record, request, active) {
     // Keep worker ownership and port leases until the same generation exits.
     // A failed stop is an operation failure, not a failed workload.
     try {
-      await this.backend.kill(record.id, request.signal ?? "SIGTERM");
+      await this.#signalExecution(record.id, request.signal ?? "SIGTERM");
     } catch (error) {
       if (!this.workerLauncher || error?.code !== "CRUN_COMMAND_FAILED" ||
           error.details?.operation !== "kill" || error.details.signalStatusDisappeared !== true ||
@@ -1074,30 +1108,40 @@ export class SandshimSupervisor {
       // crun run may reap a short job between our live check and the signal.
       // Never signal a second time. Only the same execution's durable worker
       // state AND exit receipt can prove that it finished on its own.
-      const current = this.#assertTrustedWorkerObservation(
-        record, await this.workerLauncher.inspect(record.id), { requireState: true },
-      );
-      const { state, result } = current;
-      if (state.status !== "exited" || result?.status !== "exited" ||
-          state.schema !== "sandbox.native.shim-worker-state/v1" ||
-          result.schema !== "sandbox.native.shim-worker-result/v1" ||
-          current.workerAlive !== false || current.workerProcessPresent !== false ||
-          state.containerId !== record.id || result.containerId !== record.id ||
-          !Number.isSafeInteger(record.pid) || record.pid <= 1 ||
-          state.containerPid !== record.pid || result.containerPid !== record.pid ||
-          !Number.isSafeInteger(state.workerPid) || state.workerPid <= 1 ||
-          active.workerPid !== state.workerPid || active.workerStartIdentity !== state.workerStartIdentity ||
-          result.workerPid !== state.workerPid ||
-          result.workerStartIdentity !== state.workerStartIdentity ||
-          (current.workerIdentityRequired && !state.workerStartIdentity) ||
-          !Number.isInteger(result.exitCode) || result.exitCode < 0 || result.exitCode > 255) throw error;
-      return Object.freeze({ naturalExit: true, exitCode: result.exitCode, result });
+      const deadline = performance.now() + Math.min(1_000, Math.max(1, Number(request.timeoutMs) || 1_000));
+      // The status entry, the durable result and /proc disappear at different
+      // instants. Bounded re-observation is safe only for the very same owner.
+      for (;;) {
+        const current = this.#assertTrustedWorkerObservation(
+          record, await this.workerLauncher.inspect(record.id), { requireState: true },
+        );
+        const { state, result } = current;
+        if (state.schema !== "sandbox.native.shim-worker-state/v1" ||
+            !["running", "exited"].includes(state.status) || state.containerId !== record.id ||
+            !Number.isSafeInteger(record.pid) || record.pid <= 1 || state.containerPid !== record.pid ||
+            !Number.isSafeInteger(state.workerPid) || state.workerPid <= 1 ||
+            active.workerPid !== state.workerPid || active.workerStartIdentity !== state.workerStartIdentity ||
+            (current.workerIdentityRequired && !state.workerStartIdentity) ||
+            (current.workerProcessPresent === true && current.workerIdentityMatches !== true)) throw error;
+        if (result != null && (
+            result.status !== "exited" || result.schema !== "sandbox.native.shim-worker-result/v1" ||
+            result.containerId !== record.id || result.containerPid !== record.pid ||
+            result.workerPid !== state.workerPid || result.workerStartIdentity !== state.workerStartIdentity ||
+            !Number.isInteger(result.exitCode) || result.exitCode < 0 || result.exitCode > 255
+        )) throw error;
+        if (result != null && state.status === "exited" &&
+            current.workerAlive === false && current.workerProcessPresent === false) {
+          return Object.freeze({ naturalExit: true, exitCode: result.exitCode, result });
+        }
+        if (performance.now() >= deadline) throw error;
+        await delay(Math.min(35, Math.max(1, deadline - performance.now())));
+      }
     }
     if (!this.workerLauncher) return this.#waitForWorkerExit(record, request, 0);
     try {
       return await this.#waitForWorkerExit(record, {
         ...request, timeoutMs: request.timeoutMs ?? 10_000,
-      }, 0);
+      }, 0, active);
     } catch (error) {
       if (error.code !== "SANDSHIM_WORKER_STATE_TIMEOUT") throw error;
       const current = this.#assertTrustedWorkerObservation(
@@ -1109,11 +1153,11 @@ export class SandshimSupervisor {
         });
       }
       if (current.state.status !== "exited" || !current.result) throw error;
-      return { exitCode: current.result.exitCode ?? null, result: current.result };
+      return this.#confirmSignalledExit(record, active, current);
     }
   }
 
-  async #waitForWorkerExit(record, request, fallbackExitCode) {
+  async #waitForWorkerExit(record, request, fallbackExitCode, active = null) {
     if (!this.workerLauncher) {
       const timeoutMs = Math.max(1, Math.min(300_000, Number(request.timeoutMs) || 30_000));
       const waitUntilStopped = async (budget) => {
@@ -1150,6 +1194,7 @@ export class SandshimSupervisor {
       ),
       runtimeGeneration: this.#runtimeGeneration(record),
     });
+    if (active) return this.#confirmSignalledExit(record, active, observed);
     return Object.freeze({
       exitCode: Number.isInteger(observed.result?.exitCode)
         ? observed.result.exitCode
@@ -1280,6 +1325,8 @@ export class SandshimSupervisor {
 
   async launchBatch(request) {
     const spec = request?.spec;
+    const conflict=compatibilityConflict(request);
+    if(conflict) throw new SandshimSupervisorError(compatibilityReason(conflict),{code:conflict});
     if (!this.isOperationAvailable("launchBatch") || request?.rootless ||
         !request?.containerId || request.containerId !== spec?.name ||
         request.workloadAdmission?.workloadIr?.workload?.name !== spec?.name ||
@@ -1297,6 +1344,10 @@ export class SandshimSupervisor {
   }
 
   async #create(request, launch) {
+    // The legacy compiler may set its internal rootless flag. It never
+    // substitutes for an explicitly approved non-privileged service.
+    const conflict=compatibilityConflict({...request,rootless:undefined});
+    if(conflict) throw new SandshimSupervisorError(compatibilityReason(conflict),{code:conflict});
     return await this.#creationSequence(async () => {
       const id = containerId(request?.containerId ?? request?.id ?? request?.name);
       const operation = await this.#begin(request, launch ? "launchBatch" : "createContainer", id);
@@ -1552,8 +1603,10 @@ export class SandshimSupervisor {
         }
         executionStarted = true;
         record = await this.#transition(record, "stopping", operation);
-        await this.backend.kill(id, request.signal ?? "SIGKILL");
-        const observed = await this.#waitForWorkerExit(record, request, 137);
+        await this.#signalExecution(id, request.signal ?? "SIGKILL");
+        // The stopping transition clears pid. Bind the exit to the immutable
+        // running record, never to a newly observed process.
+        const observed = await this.#waitForWorkerExit(convergence.record, request, 137, convergence);
         record = await this.#releasePorts(record);
         record = await this.#transition(record, "exited", operation, {
           status: "completed",

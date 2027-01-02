@@ -1,3 +1,4 @@
+// Modified 2027-01-01 for the reviewed Community source build.
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import {
@@ -138,6 +139,11 @@ class SandshimTerminalConnection {
     this.child = child;
     this.plan = plan;
     this.maxWireBytes = plan.maxFrameBytes;
+    // The write callback and the stream's error event both fire when a PTY
+    // worker exits concurrently with a command. A lost pipe is session-local.
+    for (const pipe of [child.stdin, child.stdout, child.stderr]) {
+      pipe.on("error", () => this.#fail("SANDSHIM_TERMINAL_PIPE_FAILED"));
+    }
     child.stdout.setEncoding("utf8");
     child.stdout.on("data", (chunk) => this.#accept(chunk));
     let stderrBytes = 0;
@@ -165,7 +171,7 @@ class SandshimTerminalConnection {
         { code },
       );
     }
-    this.child.kill("SIGKILL");
+    if (!this.#exited && !this.child.killed) this.child.kill("SIGKILL");
     this.#flushWaiters();
   }
 
@@ -211,6 +217,12 @@ class SandshimTerminalConnection {
         event.runtimeGeneration !== this.plan.runtimeGeneration
       ) {
         this.#fail("SANDSHIM_TERMINAL_PROTOCOL_IDENTITY_MISMATCH");
+        return;
+      }
+      // The manager drains in order. Do not retain arbitrary worker output when
+      // its consumer is slow, even when individual frames are within bounds.
+      if (this.#queue.length >= Math.min(256, Math.max(8, Math.floor(2 ** 20 / this.maxWireBytes)))) {
+        this.#fail("SANDSHIM_TERMINAL_BACKLOG_LIMIT");
         return;
       }
       this.#queue.push(Object.freeze(event));

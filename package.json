@@ -14,7 +14,8 @@
   },
   "scripts": {
     "test": "node --test --test-concurrency=1 \"test/*.test.js\"",
-    "build:examples": "node tools/build-examples.mjs"
+    "build:examples": "node tools/build-examples.mjs",
+    "build:source": "python3 -B tools/release_inputs.py"
   },
   "dependencies": {
     "yaml": "^2.9.0"
@@ -22,6 +23,8 @@
   "bin": {
     "sandbox": "bin/sandbox.js",
     "sandbox-tui": "bin/sandbox-tui.js",
-    "sandshim-daemon": "bin/sandshim-daemon.js"
+    "sandshim-daemon": "bin/sandshim-daemon.js",
+    "sandbox-rootless": "bin/sandbox-rootless.js",
+    "sandbox-log-filter": "bin/sandbox-log-filter.js"
   }
 }

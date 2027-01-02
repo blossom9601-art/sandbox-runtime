@@ -12,6 +12,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 from windows_workers import count_paths, digest
+from store_assets import check_assets
 
 BLOCK = '{http://schemas.microsoft.com/appx/2010/blockmap}'
 HOST = {'Sandbox': {'Sandbox.Windows.exe', 'Sandbox.SecretBridge.exe'},
@@ -92,6 +93,12 @@ def verify(out, product, installed=None):
           'app\\' + product + '.Windows.exe', 'wrong desktop host')
     package = out / (identity.attrib['Name'] + '_' + identity.attrib['Version'] + '_x64.msix')
     check(package.parent == out, 'unexpected package name')
+    check_assets(payload/'Assets')
+    check((payload/'resources.pri').is_file(), 'absent icon resources')
+    original = digest(payload/'app/desktop/icon.png')
+    for form in ('', '_altform-unplated', '_altform-lightunplated'):
+        check(digest(payload/'Assets'/('Square44x44Logo.targetsize-256' + form + '.png')) == original,
+              'different product mark')
     with zipfile.ZipFile(package) as msix:
         files, blocks = verify_blocks(msix)
     check(files == {p.relative_to(payload).as_posix(): digest(p)

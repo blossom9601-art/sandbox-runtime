@@ -1,3 +1,5 @@
+// Modified 2027-01-01 for the reviewed Community source build.
+import { compatibilityConflict, compatibilityReason } from "./execution-constraints.js";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { isIP } from "node:net";
@@ -436,6 +438,8 @@ export function normalizeSpec(input, { source = "<memory>" } = {}) {
     throw new ValidationError(["The document root must be an object."]);
   }
 
+  const conflict = compatibilityConflict(input);
+  if (conflict) throw new ValidationError([conflict+": "+compatibilityReason(conflict)]);
   const apiVersion = String(input.apiVersion ?? "sandbox.stackliner.dev/v1alpha1");
   if (apiVersion !== "sandbox.stackliner.dev/v1alpha1") {
     errors.push(

@@ -1,0 +1,24 @@
+// SPDX-License-Identifier: Apache-2.0
+import assert from 'node:assert/strict';
+import {Agent,job,AgentError} from '../js/agent.mjs';
+const [, ,socket,id]=process.argv;
+const c=new Agent(socket);
+assert.throws(()=>new Agent('https://example.invalid'),AgentError);
+assert.throws(()=>c.receipt('../../a'),AgentError);
+assert.equal((await c.identity()).project,'sdk');
+assert.equal((await c.profiles()).profiles.length,8);
+const spec=job({language:'python',program:'print(17)',requestId:id});
+assert.equal((await c.plan(spec)).policy.network,'deny');
+assert.equal((await c.run(spec)).duplicate,true);
+assert.equal((await c.receipt(id)).failure,'APPLIANCE_PIN_REQUIRED');
+const j=job({language:'javascript',program:'console.log(17)'});
+const r=await c.run(j);
+assert.equal(r.duplicate,false);
+assert.equal(r.receipt.phase,'denied');
+assert.equal(r.receipt.success,false);
+assert.equal(r.outputBase64,undefined);
+assert.equal((await c.receipts()).rows[0].receipt.requestId,j.requestId);
+assert.equal((await c.audit()).rows.length,4);
+assert.equal((await c.report()).pairs.length,2);
+await assert.rejects(c.run({...spec,program:'print(18)'}),{code:'REQUEST_CHANGED',status:409});
+console.log('ok js');

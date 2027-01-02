@@ -1,3 +1,4 @@
+// Modified 2027-01-01 for the reviewed Community source build.
 import { createHash, randomUUID } from "node:crypto";
 import { constants as fsConstants, lstatSync, chmodSync, readdirSync, cpSync } from "node:fs";
 import { setImmediate as yieldLoop } from 'node:timers/promises';
@@ -80,7 +81,7 @@ function chainId(layers) {
   return hash.digest("hex");
 }
 
-async function setTreeWritePolicy(root, writable) {
+async function setTreeWritePolicy(root, writable, sourceRoot) {
   if (process.platform === 'linux') {
     const stack=[root];
     let n=0;
@@ -90,7 +91,16 @@ async function setTreeWritePolicy(root, writable) {
       if (info.isSymbolicLink()) continue;
       if (info.isDirectory()) for(const name of readdirSync(item)) stack.push(path.join(item,name));
       const current=info.mode & 0o7777;
-      const mode=writable ? current | 0o200 : current & ~0o222;
+      // cpSync may apply the service's private umask to new directories.
+      // Restore only the mode recorded on the corresponding image directory.
+      // No link traversal, no relaxation of the enclosing private snapshot.
+      let baseMode=current;
+      if (sourceRoot && info.isDirectory()) {
+        const source = lstatSync(path.join(sourceRoot, path.relative(root,item)));
+        if (!source.isDirectory()) throw new SnapshotManagerError("Snapshot directory type changed.");
+        baseMode = source.mode & 0o1777;
+      }
+      const mode=writable ? baseMode | 0o200 : baseMode & ~0o222;
       if(mode!==current) chmodSync(item,mode);
       if(++n%128===0) await yieldLoop();
     }
@@ -351,7 +361,7 @@ export class NativeSnapshotManager {
           verbatimSymlinks: true,
           mode: fsConstants.COPYFILE_FICLONE,
         });
-        await setTreeWritePolicy(temporaryRootfs, true);
+        await setTreeWritePolicy(temporaryRootfs, true, base.rootfsPath);
         await rename(temporary, finalDirectory);
       } catch (error) {
         await rm(temporary, { recursive: true, force: true });

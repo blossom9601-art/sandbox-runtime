@@ -6,7 +6,7 @@ This tree contains the desktop host, controller or runtime and console sources. 
 
 Use a short workspace path on Windows. Install Python 3.11 or newer, fonttools 4.62.1, Node.js 24 with npm and Rust 1.96.1 via rustup with the wasm32-wasip2 target. Install Visual Studio 2022 Build Tools with the C++ toolchain, MSBuild and Roslyn C# compiler and an x64 Windows SDK with MakeAppx on PATH for Windows. On Ubuntu 24.04 amd64 install build-essential, pkg-config and dpkg-dev. Use an unprivileged account and a separate, access-controlled build cache. Never reuse a cache provided by others. The first Rust build is substantial.
 
-Clone the two repositories side by side. Use the revisions in the Stackliner desktop build instructions to build both. From the Sandbox Runtime checkout:
+Use this Runtime checkout alone for a standalone build. For an optional Community pair, see the manifest check in [BUILD.md](../BUILD.md). From the Sandbox Runtime checkout:
 
 ~~~sh
 python -m pip install fonttools==4.62.1
@@ -18,18 +18,23 @@ npm run build:examples
 
 ## Windows
 
+Use MakePri and MakeAppx from the same Windows SDK directory. The packager uses the compiler already selected for the desktop host to build a temporary icon converter. Only the product's own verified artwork is used. The MSIX includes a local resources.pri and 63 PNGs per product. These include 100–400% scale assets and default, light and dark target sizes. The original 256px logo is preserved. Larger tile variants are resampled, with no additional source detail. The SDK resource dump is verified before packaging. Do not ship the converter, SDK dumps or per-user identity file.
+
+See [Windows icon sizes](https://learn.microsoft.com/en-us/windows/apps/design/style/iconography/app-icon-construction) and [MakePri](https://learn.microsoft.com/en-us/windows/uwp/app-resources/makepri-exe-command-options).
+
 ~~~powershell
-python desktop/build.py windows --cache ../build-inputs --out ../windows-out --stackliner ../stackliner
+python desktop/build.py windows --cache ../build-inputs --out ../windows-out
 ~~~
 
-Omit --stackliner for a Runtime-only build. Override --makeappx with the absolute path to MakeAppx.exe if needed. WebView2 Evergreen must be installed. The builder checks pinned Node.js and WebView2 archives and builds both Wasm workers with locked Cargo dependencies. The unsigned test MSIX files use isolated package identities. A Store package requires the confirmed Partner Center identity. Do not add trust roots or disable code integrity for testing.
+For a compatible Community pair append --stackliner ../stackliner. Override --makeappx with the absolute path to MakeAppx.exe if needed. WebView2 Evergreen must be installed. The builder checks pinned Node.js and WebView2 archives and builds both Wasm workers with locked Cargo dependencies. The unsigned test MSIX files use isolated package identities. A Store package requires the confirmed Partner Center identity. Do not add trust roots or disable code integrity for testing.
 
 The per-user installer uses the same application payload. Verify each digest against your own build record. Pass the 64-character digest to Install-Desktop.ps1. Keep the installer script beside the archives.
 
 ~~~powershell
 cd ../windows-out
 ./Install-Desktop.ps1 -Product Sandbox -Sha256 $sandboxDigest
-./Install-Desktop.ps1 -Product Stackliner -Sha256 $stacklinerDigest
+# Optional paired build only
+# ./Install-Desktop.ps1 -Product Stackliner -Sha256 $stacklinerDigest
 ~~~
 
 Start the desktop from its versioned Start menu shortcut. Each payload is installed in a separate digest directory under LocalAppData/Programs/SandboxWorkspace/SourceBuilds. To remove it, exit that build and remove only its digest directory and matching shortcut. User data is separate. Running native Linux containers from Windows requires a configured Linux execution host. The package does not provision or replace a WSL distribution.
@@ -37,9 +42,10 @@ Start the desktop from its versioned Start menu shortcut. Each payload is instal
 ## Linux
 
 ~~~sh
-python3 desktop/build.py linux --cache ../linux-inputs --out ../linux-out --stackliner ../stackliner
+python3 desktop/build.py linux --cache ../linux-inputs --out ../linux-out
 sudo apt install ../linux-out/sandbox-community-desktop_1.0.1-1_amd64.deb
-sudo apt install ../linux-out/stackliner-community-desktop_1.0.1-1_amd64.deb
+# Optional paired build only
+# sudo apt install ../linux-out/stackliner-community-desktop_1.0.1-1_amd64.deb
 ~~~
 
 Use a non-root graphical session with GTK 3 and WebKitGTK 4.1. On Ubuntu 24.04
@@ -62,7 +68,8 @@ To compare your installed files, run the following from the source checkout and 
 
 ~~~powershell
 python desktop/verify_windows.py ../windows-out Sandbox --installed $sandboxPath
-python desktop/verify_windows.py ../windows-out Stackliner --installed $stacklinerPath
+# Optional paired build only
+# python desktop/verify_windows.py ../windows-out Stackliner --installed $stacklinerPath
 python -m unittest discover -s desktop -p 'test_*.py'
 ~~~
 

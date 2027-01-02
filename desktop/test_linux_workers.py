@@ -70,6 +70,21 @@ class LinuxWorkerTests(TestCase):
                  mock.patch.object(build.cargo_notices,'render',note('offline')):
                 build.include_runtime(self.root,self.root,windows)
             self.assertEqual(events,['workers','guest','offline'])
+    def test_linker_cache_and_digest(self):
+        key='sandshim-worker'
+        tool=self.root/'linker'
+        tool.write_bytes(b'dedicated test linker')
+        tool.chmod(0o755)
+        std=build.linux_source_id(self.native,key)
+        wasi=build.linux_source_id(self.native,'sandbox-wasm-worker')
+        with mock.patch.dict(build.os.environ, SANDBOX_SHIM_LINKER=str(tool),
+                             SANDBOX_SHIM_LINKER_SHA256=build.digest(tool)):
+            self.assertNotEqual(std,build.linux_source_id(self.native,key))
+            self.assertEqual(wasi,build.linux_source_id(self.native,'sandbox-wasm-worker'))
+            tool.write_bytes(b'changed')
+            with self.assertRaisesRegex(ValueError,'[Ll]inker'):
+                build.linux_source_id(self.native,key)
+
     def test_wrong_p3_hash_rejected(self):
         cache=self.cache()
         exe,=cache.rglob('sandbox-wasm-p3-worker')

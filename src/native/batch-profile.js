@@ -1,3 +1,4 @@
+// Modified 2027-01-01 for the reviewed Community source build.
 // Optional Linux profile for small, offline command-line jobs. Unknown calls fail with EPERM.
 export function batchSeccomp() {
   return {
@@ -27,5 +28,36 @@ export function containerSeccomp() {
     "chmod fchmod fchmodat umask utimensat link linkat symlink symlinkat",
     "faccessat faccessat2 statfs fstatfs copy_file_range sendfile msync"
   ].join(" ").split(" "));
+  return profile;
+}
+
+// A reaping PID 1 needs to wait for SIGCHLD. Do not permit changing the
+// subreaper flag or sending arbitrary signals to other sessions.
+export function interactiveSeccomp() {
+  const profile = containerSeccomp();
+  profile.syscalls[0].names.push("rt_sigtimedwait");
+  profile.syscalls.push({
+    action: "SCMP_ACT_ALLOW", names: ["prctl"],
+    args: [{ index: 0, op: "SCMP_CMP_EQ", value: 37 }], // PR_GET_CHILD_SUBREAPER
+  });
+  return profile;
+}
+
+// Receive requests only on the runtime's pre-bound AF_UNIX stream. No socket,
+// socketpair, connect, bind, io_uring, namespace creation or broad prctl grant.
+export function activatedServiceSeccomp() {
+  const profile = interactiveSeccomp();
+  profile.syscalls[0].names.push(...[
+    "epoll_create1 epoll_pwait epoll_wait epoll_ctl eventfd2",
+    "sched_getaffinity sched_getscheduler sched_getparam sched_yield",
+    "getpeername getsockname getsockopt accept4 listen shutdown recvfrom sendto"
+  ].join(" ").split(" "));
+  // clone3's structure cannot be filtered by classic BPF. Signal that it
+  // is absent so libc uses clone, still guarded by the namespace mask.
+  profile.syscalls.push({ action: "SCMP_ACT_ERRNO", names: ["clone3"], errnoRet: 38 });
+  for (const value of [15,16]) { // PR_SET_NAME, PR_GET_NAME
+    profile.syscalls.push({ action: "SCMP_ACT_ALLOW", names: ["prctl"],
+      args: [{ index: 0, op: "SCMP_CMP_EQ", value }] });
+  }
   return profile;
 }

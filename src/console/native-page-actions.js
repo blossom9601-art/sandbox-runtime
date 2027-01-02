@@ -215,6 +215,10 @@
       }else if(index===2){
         if(input&&!input.disabled)add(w[4],()=>{input.focus();input.select();},'search','/','search');
         if(permitted(refresh))add(d[6],()=>refresh.click(),'refresh',null,'refresh');
+        if(!stack&&globalThis.SandboxAgentReport) {
+          const report=globalThis.SandboxAgentReport;
+          add(report.label(),report.open,'audit',null,'agent-report');
+        }
         const cli=q('#command-button');
         if(!stack && permitted(cli) && (!cli.classList.contains('hidden')||lastPage==='notifications')){
           const launchConsole=()=>{

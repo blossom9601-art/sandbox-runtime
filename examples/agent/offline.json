@@ -1,0 +1,7 @@
+{
+  "language": "python",
+  "profile": "offline",
+  "program": "from pathlib import Path\nprint(sum(int(line) for line in Path('/input/data.txt').read_text().splitlines()))",
+  "inputs": [{"name": "data.txt", "base64": "MQoyCjMK"}],
+  "limits": {"timeoutMs": 3000, "outputBytes": 1024}
+}

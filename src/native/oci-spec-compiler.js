@@ -1,3 +1,4 @@
+// Modified 2027-01-01 for the reviewed Community source build.
 import { createHash, randomUUID } from "node:crypto";
 import {
   lstat,
@@ -12,6 +13,9 @@ import path from "node:path";
 import { SandboxError } from "../errors.js";
 import { assertOperationContext } from "./contracts.js";
 import { assertDescriptor, sha256Digest } from "./oci-utils.js";
+import { consumeWeightMount } from './model-cache.js';
+import { consumeVolumeMount } from './retained-volume.js';
+import { consumeDeviceAdmission } from './device-authority.js';
 import { managedDataMount } from './managed-data-mount.js';
 
 const DEFAULT_CAPABILITIES = Object.freeze([
@@ -157,7 +161,7 @@ function memoryBytes(value) {
   return bytes;
 }
 
-import { batchSeccomp, containerSeccomp } from "./batch-profile.js";
+import { batchSeccomp, containerSeccomp, interactiveSeccomp, activatedServiceSeccomp } from "./batch-profile.js";
 
 function resourceLimits(resources = {}, batch = false) {
   const cpus = resources.cpus === null || resources.cpus === undefined
@@ -266,28 +270,41 @@ function linuxNamespaces(security, rootless) {
   return namespaces.sort().map((type) => ({ type }));
 }
 
-function mapping(values, field) {
+function canonicalId(value) {
+  if (typeof value === "number") return value;
+  return typeof value === "string" && /^(?:0|[1-9][0-9]*)$/.test(value) ? Number(value) : NaN;
+}
+
+export function validateRootlessMapping(values, field) {
   if (!Array.isArray(values) || values.length === 0) {
     throw new OciSpecCompilerError(`${field} is required for rootless mode.`, {
       code: "OCI_ROOTLESS_MAPPING_REQUIRED",
       details: { field },
     });
   }
+  if(values.length>340) throw new OciSpecCompilerError("Too many rootless ranges.", {
+    code: "OCI_ROOTLESS_MAPPING_INVALID", details:{field},
+  });
+  const allocated = [];
   return values.map((value) => {
-    const containerID = Number(value.containerID);
-    const hostID = Number(value.hostID);
-    const size = Number(value.size);
+    const containerID = canonicalId(value?.containerID);
+    const hostID = canonicalId(value?.hostID);
+    const size = canonicalId(value?.size);
     if (
       ![containerID, hostID, size].every(Number.isSafeInteger) ||
       containerID < 0 ||
-      hostID < 0 ||
-      size < 1
+      hostID <= 0 || size < 1 ||
+      containerID + size > 0xffffffff || hostID + size > 0xffffffff ||
+      allocated.some(other =>
+        (containerID < other.containerID + other.size && other.containerID < containerID + size) ||
+        (hostID < other.hostID + other.size && other.hostID < hostID + size))
     ) {
       throw new OciSpecCompilerError(`${field} entry is invalid.`, {
         code: "OCI_ROOTLESS_MAPPING_INVALID",
         details: { field },
       });
     }
+    allocated.push({ containerID, hostID, size });
     return { containerID, hostID, size };
   });
 }
@@ -329,6 +346,9 @@ export class OciSpecCompiler {
     imageConfig = {},
     operation,
     workloadAdmission,
+    deviceAdmission,
+    weightAdmission,
+    volumeAdmission,
     rootless = false,
     uidMappings = [],
     gidMappings = [],
@@ -369,6 +389,16 @@ export class OciSpecCompiler {
     }
     const security = spec.security ?? {};
     const writable = security.isolationProfile === "container-v1";
+    const activated = security.isolationProfile === "rootless-service-v1";
+    const interactive = activated || security.isolationProfile === "rootless-interactive-v1";
+    if (interactive && (!rootless || security.readOnlyRootFilesystem !== true ||
+        security.noNewPrivileges !== true || security.network !== "none" ||
+        security.capAdd?.length || !security.capDrop?.includes("ALL") ||
+        spec.ports?.length || spec.managedData || !/^[1-9][0-9]*:[1-9][0-9]*$/.test(security.user))) {
+      throw new OciSpecCompilerError("Rootless interactive isolation is not negotiable.", {
+        code: "ROOTLESS_PROFILE_REQUIRED",
+      });
+    }
     if ((writable || snapshot.copyMode === "private-container") &&
         (!writable || snapshot.copyMode !== "private-container" ||
          security.readOnlyRootFilesystem !== false || security.noNewPrivileges !== true ||
@@ -385,6 +415,18 @@ export class OciSpecCompiler {
     const rootfsPath = path.resolve(snapshot.rootfsPath);
     const specDigest = sha256Digest(canonicalBytes(spec));
     const user = numericUser(security.user ?? imageConfig?.config?.User ?? "0:0");
+    if (spec.gpu?.required || spec.resources?.gpu?.required || spec.resources?.gpu?.count || spec.gpu?.count ||
+        ((deviceAdmission !== undefined || weightAdmission !== undefined) && (!interactive || !rootless))) {
+      throw new OciSpecCompilerError("A reserved device capability is required.", {code:"GPU_PERMIT_REQUIRED"});
+    }
+    if (spec.weights || spec.resources?.weights) {
+      throw new OciSpecCompilerError("An admitted model package is required.", {code:"MODEL_PERMIT_REQUIRED"});
+    }
+    if (volumeAdmission !== undefined && (!interactive || !rootless || workloadAdmission !== undefined))
+      throw new OciSpecCompilerError("Retained data needs the private rootless profile.", {code:"VOLUME_PERMIT_REQUIRED"});
+    const retained = consumeVolumeMount(volumeAdmission,id,rootfsPath,security.user);
+    const weights = consumeWeightMount(weightAdmission,id,rootfsPath,security.user);
+    const gpuMounts = consumeDeviceAdmission(deviceAdmission,id,security.user,rootfsPath,deviceAdmission !== undefined);
     const dataMounts = await managedDataMount({bundleRoot:this.bundleRoot,containerId:id,spec,workloadAdmission,rootless,user});
     const config = {
       ociVersion: "1.1.0",
@@ -405,6 +447,8 @@ export class OciSpecCompiler {
       hostname: String(spec.name ?? id).slice(0, 63),
       mounts: [
         ...dataMounts,
+        ...(interactive ? [{destination:"/tmp",type:"tmpfs",source:"tmpfs",
+          options:["nosuid","nodev","noexec","size=16777216","mode=1777"]}] : []),
         { destination: "/proc", type: "proc", source: "proc" },
         {
           destination: "/dev",
@@ -430,11 +474,14 @@ export class OciSpecCompiler {
           source: "sysfs",
           options: ["nosuid", "noexec", "nodev", "ro"],
         },
+        ...gpuMounts,
+        ...weights,
+        ...retained,
       ],
       linux: {
         namespaces: linuxNamespaces(security, rootless),
         resources: resourceLimits(spec.resources, writable || security.isolationProfile === "batch-v1"),
-        ...(writable ? { seccomp: containerSeccomp() } : security.isolationProfile === "batch-v1" ? { seccomp: batchSeccomp() } : {}),
+        ...(interactive ? { seccomp: (activated || gpuMounts.length) ? activatedServiceSeccomp() : interactiveSeccomp() } : writable ? { seccomp: containerSeccomp() } : security.isolationProfile === "batch-v1" ? { seccomp: batchSeccomp() } : {}),
         maskedPaths: [
           "/proc/acpi",
           "/proc/asound",
@@ -456,8 +503,8 @@ export class OciSpecCompiler {
         ],
         ...(rootless
           ? {
-              uidMappings: mapping(uidMappings, "uidMappings"),
-              gidMappings: mapping(gidMappings, "gidMappings"),
+              uidMappings: validateRootlessMapping(uidMappings, "uidMappings"),
+              gidMappings: validateRootlessMapping(gidMappings, "gidMappings"),
             }
           : {}),
       },

@@ -44,18 +44,21 @@ async function writeBlob(layout, bytes) {
   });
 }
 
-async function regularFiles(root, relative = "") {
+async function layerEntries(root, relative = "", entries = []) {
   const directory = path.join(root, relative);
   const names = await readdir(directory);
-  const files = [];
   for (const name of names.sort()) {
     const entry = relative ? path.posix.join(relative, name) : name;
     const metadata = await lstat(path.join(root, ...entry.split("/")));
-    if (metadata.isDirectory()) files.push(...await regularFiles(root, entry));
-    else if (metadata.isFile()) files.push(entry);
-    else throw new Error(`rootfs contains an unsupported entry: ${entry}`);
+    if (!metadata.isDirectory() && !metadata.isFile()) {
+      throw new Error(`rootfs contains an unsupported entry: ${entry}`);
+    }
+    // Keep explicit directory modes, including private and empty directories.
+    // An implicit parent is extracted owner-only and can prevent non-root exec.
+    entries.push({ path: entry, directory: metadata.isDirectory() });
+    if (metadata.isDirectory()) await layerEntries(root, entry, entries);
   }
-  return files;
+  return entries;
 }
 
 async function main(argv) {
@@ -63,12 +66,20 @@ async function main(argv) {
   const rootfs = option(args, "--rootfs");
   const output = option(args, "--output");
   const reference = option(args, "--reference");
+  const input = option(args, "--image-argv");
+  // OCI metadata only. Never evaluate or pass this array to a host process.
+  const imageArgs = input == null ? ["/usr/bin/sleep", "86400"] : JSON.parse(input);
+  if (!Array.isArray(imageArgs) || !imageArgs.length || imageArgs.length > 128 ||
+      !imageArgs.every(s=>typeof s==="string" && !s.includes("\0") && s.isWellFormed() && Buffer.byteLength(s)<=4096) ||
+      !path.posix.isAbsolute(imageArgs[0]) || path.posix.normalize(imageArgs[0])!==imageArgs[0]) {
+    throw new Error("expected bounded image argv with an absolute guest program");
+  }
   if (
     !rootfs || !output || !reference || args.length > 0 ||
     !path.isAbsolute(rootfs) || !path.isAbsolute(output)
   ) {
     throw new Error(
-      "usage: create-native-image-layout --rootfs <absolute-directory> --output <new-absolute-directory> --reference <reference>",
+      "usage: create-native-image-layout --rootfs <absolute-directory> --output <new-absolute-directory> --reference <reference> [--image-argv <JSON-array>]",
     );
   }
   const source = await stat(rootfs);
@@ -84,9 +95,15 @@ async function main(argv) {
     mode: 0o700,
   });
   const layerPath = path.join(output, ".layer.tar");
-  const files = await regularFiles(rootfs);
-  if (files.length === 0) throw new Error("rootfs contains no regular files");
-  await execute("/usr/bin/tar", ["-C", rootfs, "-cf", layerPath, ...files], {
+  const entries = await layerEntries(rootfs);
+  if (entries.every(entry => entry.directory)) throw new Error("rootfs contains no regular files");
+  // List each validated entry exactly once. End option parsing before file names,
+  // and keep host account names and ambient tar options out of the image.
+  await execute("/usr/bin/tar", [
+    "-C", rootfs, "-cf", layerPath, "--no-recursion", "--numeric-owner",
+    "--owner=0", "--group=0", "--", ...entries.map(entry => entry.path),
+  ], {
+    env: { PATH: "/usr/bin:/bin", LC_ALL: "C" },
     timeout: 30_000,
     maxBuffer: 1024 * 1024,
   });
@@ -99,8 +116,8 @@ async function main(argv) {
     architecture: "amd64",
     os: "linux",
     config: {
-      Entrypoint: ["/usr/bin/sleep"],
-      Cmd: ["86400"],
+      Entrypoint: [imageArgs[0]],
+      Cmd: imageArgs.slice(1),
       Env: ["PATH=/usr/bin"],
       WorkingDir: "/",
       // The native snapshot root is owner-only. The process remains confined by

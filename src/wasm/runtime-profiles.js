@@ -1,3 +1,4 @@
+// Modified 2027-01-01 for the reviewed Community source build.
 import { execFile, spawn } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import { lstat, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -6,6 +7,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SandboxError } from '../errors.js';
 
+const p3Isolated=()=>process.env.SANDBOX_ISOLATED_P3_ROOT!==undefined ||
+  process.env.SANDBOX_ISOLATED_ROOT!==undefined || process.env.SANDBOX_WASI_SOCKET!==undefined;
+const isolated=async(...args)=>(await import('./isolated-linux.js')).runConfinedP3(...args);
 export const P3_HTTP_PROFILE = 'wasi-0.3.0-http-experimental';
 export const HTTP_JOB_PROFILE = 'wasi-0.3.0-http-job';
 // Exact interface versions observed in the bundled Rust command components and
@@ -97,7 +101,9 @@ async function stagedArtifact(filename) {
 
 export async function probeWasmP3Worker({ worker = resolveWasmP3Worker() } = {}) {
   try {
-    const { stdout } = await runOwnedWorker(worker, ['version'], { timeout: 5000, maxBuffer: 1024 * 1024 });
+    const useRoot=process.env.SANDBOX_ISOLATED_P3_ROOT!==undefined || process.env.SANDBOX_ISOLATED_ROOT!==undefined;
+    if(useRoot)worker=path.join(process.env.SANDBOX_ISOLATED_P3_ROOT??'/','worker');
+    const { stdout } = useRoot?await (await import('./isolated-linux.js')).confinedVersion(true):await runOwnedWorker(worker, ['version'], { timeout: 5000, maxBuffer: 1024 * 1024 });
     const descriptor = JSON.parse(stdout);
     if (descriptor.schema !== 'sandbox.wasm.p3-worker-version/v1' || descriptor.engineVersion !== '48.0.2') throw new Error('Unsupported P3 worker descriptor.');
     return Object.freeze({ ...descriptor, available: true, executable: worker });
@@ -107,7 +113,7 @@ export async function probeWasmP3Worker({ worker = resolveWasmP3Worker() } = {})
 export async function inspectWasmComponent(filename, { signal, runtimeProfile, worker = resolveWasmP3Worker() } = {}) {
   const staged = await stagedArtifact(filename);
   try {
-    const { stdout } = await runOwnedWorker(worker, ['inspect', '--artifact', staged.artifact], { signal, timeout: 15000, maxBuffer: 1024 * 1024 });
+    const { stdout } = p3Isolated()?await isolated(staged,null,null,signal):await runOwnedWorker(worker, ['inspect', '--artifact', staged.artifact], { signal, timeout: 15000, maxBuffer: 1024 * 1024 });
     const result = JSON.parse(stdout);
     if (result.schema !== 'sandbox.wasm.binary-inspection/v1' || result.digest !== staged.digest || !['component', 'core-module'].includes(result.kind) || result.world !== null) throw fail('Invalid binary inspection result.', 'WASM_INSPECTION_INVALID');
     if (runtimeProfile) {
@@ -173,6 +179,13 @@ export function decodeHttpJob(result) {
     engine: result.engineVersion, containment: status, unavailableControls };
 }
 
+async function executeWorkerPlan(staged,plan,middleware,options){
+  if(p3Isolated())return isolated(staged,plan,middleware,options.signal);
+  const file=path.join(staged.temporary,'plan.json');
+  await writeFile(file,JSON.stringify(plan),{flag:'wx',mode:0o600});
+  return runOwnedWorker(options.worker??resolveWasmP3Worker(),['run','--plan',file],
+    {signal:options.signal,timeout:plan.timeoutMs+60000});
+}
 async function executeHttp(filename, options, job) {
   const timeoutMs = bounded(options.timeoutMs, 5000, 1, 30000, 'timeoutMs');
   const memoryBytes = bounded(options.memoryBytes, 64 * 1024 * 1024, 16 * 1024 * 1024, 256 * 1024 * 1024, 'memoryBytes');
@@ -193,8 +206,7 @@ async function executeHttp(filename, options, job) {
       middleware = await stagedArtifact(options.middlewareArtifact);
       plan.middleware = { path: middleware.artifact, digest: middleware.digest };
     }
-    const planPath = path.join(staged.temporary, 'plan.json'); await writeFile(planPath, JSON.stringify(plan), { mode: 0o600, flag: 'wx' });
-    const { stdout } = await runOwnedWorker(options.worker ?? resolveWasmP3Worker(), ['run', '--plan', planPath], { signal: options.signal, timeout: timeoutMs + 60000 });
+    const {stdout}=await executeWorkerPlan(staged,plan,middleware,options);
     const result = JSON.parse(stdout);
     if (result.schema !== (job ? 'sandbox.wasm.http-job-result/v1' : 'sandbox.wasm.p3-http-result/v1') || result.invocationId !== plan.invocationId || result.inspection?.digest !== staged.digest || result.containment?.applied !== true) throw fail('P3 worker result does not match invocation.', 'WASM_RECEIPT_MISMATCH');
     return result;
@@ -222,15 +234,14 @@ export async function runWasiCommand(filename, options = {}) {
       fuel:bounded(options.fuel,50000000,1000,100000000,'fuel'),
       maxOutputBytes:bounded(options.maxOutputBytes,65536,1,1048576,'output')
     };
+    // A configured supervisor must remain authoritative. An ordinary
+    // Linux user can use only the package-owned command broker.
     let result;
-    if (process.platform==='linux') {
+    if (process.platform==='linux' && !p3Isolated()) {
       const {runLinuxCommand}=await import('./linux-command.js');
       result=await runLinuxCommand(plan,await readFile(staged.artifact),options.signal);
     } else {
-      const file = path.join(staged.temporary,'command.json');
-      await writeFile(file, JSON.stringify(plan), {flag:'wx',mode:0o600});
-      const {stdout} = await runOwnedWorker(resolveWasmP3Worker(),['run','--plan',file],
-        {signal:options.signal,timeout:plan.timeoutMs+60000});
+      const {stdout}=await executeWorkerPlan(staged,plan,null,{signal:options.signal});
       result=JSON.parse(stdout);
     }
     if (result.schema !== 'sandbox.wasm.cli-command-result/v1' || result.runtimeProfile !== plan.runtimeProfile ||

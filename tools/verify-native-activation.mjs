@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import {generateKeyPairSync,randomUUID,sign} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
-import {mkdtempSync,readFileSync,readlinkSync,rmSync,mkdirSync,copyFileSync,existsSync,statSync} from 'node:fs';
+import {mkdtempSync,readFileSync,realpathSync,readlinkSync,rmSync,mkdirSync,copyFileSync,existsSync,statSync} from 'node:fs';
 import {dirname,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createNativeRuntime} from '../src/native/factory.js';
@@ -18,10 +18,15 @@ import {runtimes} from '../src/extensions/providers.js';
 const base=dirname(dirname(fileURLToPath(import.meta.url)));
 const worker=join(base,'libexec','sandshim-worker');
 const writable=process.argv[3]==='--writable-layer';
+// Keep the service fixture alive during a slow plugin check. The separate
+// expiry experiment deliberately lets the identical command finish before stop.
+const seconds=process.env.SANDBOX_LAB_SHORT_FIXTURE==='1'?20:120;
 const profile=writable?'container-v1':'batch-v1';
 const requireLab=process.platform==='linux'&&process.arch==='x64'&&process.getuid()===0&&
   process.env.SANDBOX_ISOLATED_ROOT&&process.argv.length===(writable?4:3)&&process.argv[2]==='--isolated-linux-lab';
 if(!requireLab)throw Error('Use --isolated-linux-lab in a disposable, isolated Linux test environment.');
+const shell=existsSync('/usr/bin/dash')?'dash':'bash';
+const libdir=existsSync('/lib/x86_64-linux-gnu/libc.so.6')?'/lib/x86_64-linux-gnu':'/lib64';
 const dir=mkdtempSync('/var/tmp/sbx-live-');
 const root=join(dir,'runtime'),home=join(dir,'plugins');
 process.env.SANDBOX_PLUGIN_HOME=home;
@@ -32,10 +37,18 @@ const context=(verb='inspect')=>createOperationContext({actor:{type:'operator',i
 let stage='create-image', safeCleanup=true;
 function image(){
   const rootfs=join(dir,'rootfs'),layoutDirectory=join(dir,'layout');
-  for(const dependency of ['/usr/bin/sleep','/usr/bin/dash','/lib/x86_64-linux-gnu/libc.so.6','/lib64/ld-linux-x86-64.so.2']){
+  const deps=['/usr/bin/sleep','/usr/bin/'+shell,libdir+'/libc.so.6','/lib64/ld-linux-x86-64.so.2'];
+  if(shell==='bash')deps.push(libdir+'/libtinfo.so.6');
+  for(const dependency of deps){
+    // Disposable test image only. Resolve the system's packaged ELF files
+    // without running the loader on user input or searching LD_LIBRARY_PATH.
+    const src=realpathSync(dependency);
+    assert.ok(/^\/(?:usr\/)?(?:bin|lib64|lib\/x86_64-linux-gnu)\/[a-zA-Z0-9+._-]+$/.test(src));
+    const meta=statSync(src);
+    assert.ok(meta.isFile()&&meta.uid===0&&(meta.mode&0o6022)===0);
     const path=join(rootfs,dependency);
     mkdirSync(dirname(path),{recursive:true,mode:0o755});
-    copyFileSync(dependency,path);
+    copyFileSync(src,path);
   }
   const source=JSON.parse(execFileSync(process.execPath,[join(base,'tools/create-native-image-layout.mjs'),
     '--rootfs',rootfs,'--output',layoutDirectory,'--reference',reference],{encoding:'utf8',timeout:15000,stdio:['ignore','pipe','pipe']}));
@@ -105,7 +118,7 @@ function fixturePlugin(){
 async function live(pid,starting=false){
   assert.ok(Number.isSafeInteger(pid)&&pid>1);
   const proc='/proc/'+pid;
-  assert.ok(readlinkSync(proc+'/exe').endsWith('/dash'));
+  assert.ok(readlinkSync(proc+'/exe').endsWith('/'+shell));
   for(const ns of ['pid','mnt','net'])assert.notEqual(readlinkSync(proc+'/ns/'+ns),readlinkSync('/proc/self/ns/'+ns));
   const status=readFileSync(proc+'/status','utf8');
   assert.match(status,/NoNewPrivs:\s+1/);assert.match(status,/CapEff:\s+0+\s/);
@@ -127,7 +140,7 @@ async function live(pid,starting=false){
     }
     assert.equal(marker,'sandbox-activation');
     assert.equal(epoch(),born);
-    assert.ok(readlinkSync(proc+'/exe').endsWith('/dash'));
+    assert.ok(readlinkSync(proc+'/exe').endsWith('/'+shell));
   }
   return born;
 }
@@ -164,7 +177,7 @@ async function run(){
     assert.equal(imported.manifest.digest,sourceDigest);
     stage='create';
     await call('create',{reference,workloadAdmission:admit('create'),spec:{name:containerId,image:reference,
-      command:['/usr/bin/dash','-c',`trap 'exit 0' TERM; ${writable?"printf 'sandbox-activation' > /activation-marker || exit 17;":""} for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do /usr/bin/sleep 1; done`],resources:{cpus:1,memory:'128MiB',pids:64},
+      command:['/usr/bin/'+shell,'-c',`trap 'exit 0' TERM; ${writable?"printf 'sandbox-activation' > /activation-marker || exit 17;":""} i=0; while [ "$i" -lt ${seconds} ]; do /usr/bin/sleep 1; i=$((i+1)); done`],resources:{cpus:1,memory:'128MiB',pids:64},
       security:{isolationProfile:profile,capDrop:['ALL'],capAdd:[],network:'none',noNewPrivileges:true,readOnlyRootFilesystem:!writable}}});
     created=true;safeCleanup=false;
     stage='install';
@@ -249,6 +262,10 @@ try{
   console.log('live-cycle '+JSON.stringify(result));
 }catch(e){
   const where=String(e.stack).split('\n').find(x=>x.includes('verify-native-activation.mjs:'))?.split('verify-native-activation.mjs:').pop();
+  if(e.code==='CRUN_COMMAND_FAILED')console.error('Backend outcome',
+    e.details?.operation==='kill'?'kill':'other',
+    e.details?.signalStatusDisappeared===true?'status-absent':'status-unconfirmed',
+    Number.isInteger(e.details?.exitCode)?e.details.exitCode:'unknown');
   console.error('Failed',stage,/^[A-Z0-9_]{1,70}$/.test(e.code)?e.code:'CHECK',where??'unknown');
   process.exitCode=1;
 }finally{

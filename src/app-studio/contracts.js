@@ -1,3 +1,5 @@
+// Modified 2027-01-01 for the reviewed Community source build.
+import { compatibilityConflict, compatibilityReason } from "../execution-constraints.js";
 import { createHash, randomUUID } from 'node:crypto';
 
 export const API_VERSION = 'app-studio/v1';
@@ -17,6 +19,8 @@ export function scopeOf(headers = {}) {
 }
 export const inScope = (record, scope) => record?.scope?.organization === scope.organization && record?.scope?.project === scope.project;
 export function normalizeIntent(input) {
+  const conflict=compatibilityConflict(input);
+  if(conflict)throw new AppError(conflict,compatibilityReason(conflict),'Select a compatible execution target.');
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new AppError('INVALID_INTENT', 'App settings are missing.', 'Choose an example and enter its name.');
   const allowed = ['name','templateId','inputs','execution','targetId','experimental','scope','storage','advanced','artifactId'];
   if (Object.keys(input).some(k => !allowed.includes(k))) throw new AppError('UNKNOWN_SETTING', 'An unsupported app setting was supplied.', 'Remove unsupported settings and review the plan.');

@@ -1,6 +1,8 @@
 """Complete a Linux stage under an ordinary build account."""
 import os, subprocess, shutil, sys, json, hashlib
 from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from linux_abi import minimum
 out=Path(sys.argv[1]).resolve()
 for prod,title in [('Sandbox','Sandbox Runtime'),('Stackliner','Stackliner')]:
     app=out/prod/'payload/app'
@@ -16,12 +18,13 @@ for prod,title in [('Sandbox','Sandbox Runtime'),('Stackliner','Stackliner')]:
         dst.parent.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(src,dst)
         dst.chmod(0o755 if dst.name in ('node','sandshim-worker','sandbox-wasm-worker','sandbox-wasm-p3-worker','launch.py','desktop-job') else 0o644)
+    glibc=minimum(root,os.environ.get('SANDBOX_TARGET_GLIBC'))
     (tree/'DEBIAN').mkdir()
     (tree/'DEBIAN/control').write_text(f"""Package: {name}
 Version: 1.0.1-1
 Architecture: amd64
 Maintainer: Sandbox Workspace Community
-Depends: python3, python3-gi, gir1.2-gtk-3.0, gir1.2-webkit2-4.1, crun, libc6 (>= 2.38), libgcc-s1
+Depends: python3, python3-gi, gir1.2-gtk-3.0, gir1.2-webkit2-4.1, crun, libc6 (>= {glibc}), libgcc-s1, libstdc++6
 Description: {title} Community desktop
 """)
     desktop=tree/'usr/share/applications'

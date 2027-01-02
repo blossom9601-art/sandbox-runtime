@@ -7,6 +7,9 @@ const EXIT_CODES = {
 };
 
 const GROUPS = {
+  ai: { summary: "Execute an isolated agent job, inspect a receipt or start the owner service.", actions: {run:"ai run", inspect:"ai inspect <request-id>", serve:"ai serve"} },
+  policy: { summary: "Inspect agent controls without launching code.", actions: {list:"policy list",validate:"policy validate"} },
+  receipt: { summary: "Read local agent evidence.", actions: {show:"receipt show <request-id>",list:"receipt list",audit:"receipt audit",export:"receipt export [after]"} },
   runtime: {
     summary:"Inspect implemented runtime operations without starting a workload.",
     actions:{list:"runtime list", inspect:"runtime inspect <provider>", capabilities:"runtime capabilities"},
@@ -129,6 +132,7 @@ const GROUPS = {
 };
 
 const ROOT_COMMANDS = {
+  cleanup: "Reconcile interrupted agent jobs without automatic retries.",
   history:"View verified container lifecycle events.",
   diff:"Compare the last two journal transitions.",
   diagnose:"Summarize container journal failures.",

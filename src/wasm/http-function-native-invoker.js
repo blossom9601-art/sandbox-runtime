@@ -1,3 +1,5 @@
+// Modified 2027-01-01 for the reviewed Community source build.
+import { confinedVersion, isolationRequested, runConfined } from "./isolated-linux.js";
 import { createHash } from "node:crypto";
 import { spawn } from "node:child_process";
 import {
@@ -206,6 +208,7 @@ function parseSingleJson(text, code) {
 
 export class WasmHttpNativeInvoker {
   #children = new Map();
+  #confined = new Map();
 
   constructor({ stateRoot, worker = resolveWasmWorker(), workerArgs = [], clock = Date.now } = {}) {
     if (typeof stateRoot !== "string" || !path.isAbsolute(stateRoot) || typeof worker !== "string" || !path.isAbsolute(worker) || !Array.isArray(workerArgs) || workerArgs.some((entry) => typeof entry !== "string") || typeof clock !== "function") {
@@ -220,7 +223,7 @@ export class WasmHttpNativeInvoker {
 
   async probe() {
     try {
-      const result = await collectWorker(this.worker, [...this.workerArgs, "version"], {
+      const result = isolationRequested()?await confinedVersion():await collectWorker(this.worker, [...this.workerArgs, "version"], {
         timeoutMs: 5_000,
         onChild: () => {},
       });
@@ -258,6 +261,7 @@ export class WasmHttpNativeInvoker {
     if (Date.parse(dispatch.deadlineAt) <= this.clock()) fail("Native HTTP dispatch deadline already expired.", "WASM_HTTP_NATIVE_DEADLINE_EXPIRED");
     const artifact = await artifactDescriptor(this.stateRoot, dispatch.function.artifactDigest);
     const plan = buildPlan(dispatch, artifact, this.clock());
+    if(isolationRequested())return this.#isolatedHttp(plan);
     const planPath = await writePlan(this.stateRoot, plan);
     let executionStarted = false;
     try {
@@ -293,7 +297,57 @@ export class WasmHttpNativeInvoker {
     }
   }
 
+  async #isolatedHttp(plan) {
+    const id=plan.invocationId;
+    if(this.#confined.has(id))fail("Request is already active.","WASM_HTTP_NATIVE_BUSY");
+    const abort=new AbortController();
+    let resolve,confirmed=false,started=false;
+    const stopped=new Promise(done=>{resolve=done;});
+    this.#confined.set(id,{abort,stopped});
+    try {
+      if(Buffer.byteLength(JSON.stringify(plan))>MAX_PLAN_BYTES)
+        fail("HTTP plan exceeds bound.","WASM_HTTP_NATIVE_PLAN_TOO_LARGE");
+      const handle=await open(plan.artifact.path,"r");
+      let bytes;
+      try {
+        const meta=await handle.stat();
+        if(!meta.isFile() || meta.size!==plan.artifact.bytes)fail("Artifact changed.","WASM_HTTP_NATIVE_ARTIFACT_INVALID");
+        bytes=Buffer.alloc(meta.size);
+        let offset=0;
+        while(offset<meta.size){
+          const {bytesRead}=await handle.read(bytes,offset,meta.size-offset,offset);
+          if(!bytesRead)fail("Artifact truncated.","WASM_HTTP_NATIVE_ARTIFACT_INVALID");
+          offset+=bytesRead;
+        }
+      } finally {await handle.close();}
+      if("sha256:"+createHash("sha256").update(bytes).digest("hex")!==plan.artifact.digest)
+        fail("Artifact changed.","WASM_HTTP_NATIVE_ARTIFACT_INVALID");
+      abort.signal.throwIfAborted();
+      started=true;
+      const result=await runConfined(plan,bytes,abort.signal,plan.limits.timeoutMs+WORKER_GRACE_MS,MAX_WORKER_OUTPUT_BYTES);
+      confirmed=true;
+      const r=parseSingleJson(result.stdout,"WASM_HTTP_NATIVE_RECEIPT_INVALID");
+      if(r.schema!=="sandbox.execution-receipt/v1" || r.invocationId!==id ||
+          r.wasi!=="0.2" || r.exitCode!==result.code || r.artifactDigest!==plan.artifact.digest ||
+          r.isolationClass!==plan.isolationClass || !Array.isArray(r.capabilitiesGranted) || r.capabilitiesGranted.length)
+        fail("Invalid HTTP worker receipt.","WASM_HTTP_NATIVE_RECEIPT_INVALID",true);
+      return (await persistSignedExecutionReceipt(r,{stateRoot:this.stateRoot})).receipt;
+    } catch(error) {
+      if(error instanceof WasmHttpNativeInvokerError)throw error;
+      confirmed=confirmed || error.terminationConfirmed===true;
+      fail("Isolated HTTP invocation did not complete.","WASM_HTTP_NATIVE_WORKER_FAILED",started);
+    } finally {
+      this.#confined.delete(id);
+      resolve(!started||confirmed);
+    }
+  }
+
   async cancel(invocationId) {
+    const active=this.#confined.get(invocationId);
+    if(active){
+      active.abort.abort();
+      return {schema:wasmHttpGatewaySchemas.cancel,confirmed:await active.stopped};
+    }
     const child = this.#children.get(invocationId);
     const confirmed = child ? await terminateProcessTree(child) : false;
     return {

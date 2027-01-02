@@ -1,0 +1,1283 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Sandbox Runtime agent",
+    "version": "1.0.1",
+    "license": {
+      "name": "Apache-2.0",
+      "identifier": "Apache-2.0"
+    },
+    "description": "HTTP/1.1 over the Linux owner-only agent-v1.sock. Host must be localhost. Plain TCP, browser requests, authorization headers and cookies are rejected. Deploy a separately authenticated service boundary for remote users."
+  },
+  "servers": [
+    {
+      "url": "http://localhost",
+      "description": "Host header only. You must use an owner-verified Unix socket. No TCP listener."
+    }
+  ],
+  "x-transport": "linux-owner-unix-0600",
+  "paths": {
+    "/v1/agent/identity": {
+      "get": {
+        "summary": "Check server owner and project",
+        "operationId": "identity",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Identity"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or policy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown receipt or operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request changed or service busy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request exceeds 2 MiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable or audit failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/agent/profiles": {
+      "get": {
+        "summary": "List policy ceilings and reasons",
+        "operationId": "profiles",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profiles"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or policy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown receipt or operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request changed or service busy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request exceeds 2 MiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable or audit failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/agent/plan": {
+      "post": {
+        "summary": "Review the effective policy without launching",
+        "operationId": "plan",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EffectivePlan"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or policy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown receipt or operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request changed or service busy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request exceeds 2 MiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable or audit failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Preview"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/agent/runs": {
+      "post": {
+        "summary": "Use a stable requestId for one job",
+        "operationId": "run",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Execution"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or policy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Execution rejected or invalid channel. Check for a receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Execution"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown receipt or operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request changed or service busy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request exceeds 2 MiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Execution rejected or invalid channel. Check for a receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Execution"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Already running",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Execution"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Guest exited with failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Execution"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/agent/receipts/{requestId}": {
+      "get": {
+        "summary": "Read execution evidence",
+        "operationId": "receipt",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or policy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown receipt or operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request changed or service busy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request exceeds 2 MiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable or audit failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/agent/receipts": {
+      "get": {
+        "summary": "Read up to 50 recent receipts",
+        "operationId": "receipts",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipts"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or policy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown receipt or operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request changed or service busy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request exceeds 2 MiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable or audit failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991,
+              "multipleOf": 1
+            }
+          }
+        ]
+      }
+    },
+    "/v1/agent/audit": {
+      "get": {
+        "summary": "Read up to 100 chained audit entries",
+        "operationId": "audit",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Audit"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or policy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown receipt or operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request changed or service busy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request exceeds 2 MiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable or audit failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "multipleOf": 1
+            }
+          }
+        ]
+      }
+    },
+    "/v1/agent/report": {
+      "get": {
+        "summary": "Export up to 50 terminal pairs. Resume at through.",
+        "operationId": "report",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or policy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown receipt or operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request changed or service busy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request exceeds 2 MiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable or audit failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "multipleOf": 2
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "pattern": "^[A-Z_0-9]{2,64}$"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "error"
+        ]
+      },
+      "Identity": {
+        "type": "object",
+        "properties": {
+          "schema": {
+            "const": "sandbox.agent/v1"
+          },
+          "ownerUID": {
+            "type": "integer"
+          },
+          "project": {
+            "type": "string"
+          },
+          "receiptSchema": {
+            "const": "sandbox.agent.receipt/v1"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "ownerUID",
+          "project",
+          "receiptSchema"
+        ]
+      },
+      "Profiles": {
+        "type": "object",
+        "properties": {
+          "profiles": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "profiles"
+        ]
+      },
+      "Limits": {
+        "type": "object",
+        "properties": {
+          "cpuMillis": {
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 1000
+          },
+          "memoryMiB": {
+            "type": "integer",
+            "minimum": 48,
+            "maximum": 512
+          },
+          "processes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 64
+          },
+          "timeoutMs": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 60000
+          },
+          "outputBytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65536
+          },
+          "diskMiB": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 32
+          }
+        },
+        "additionalProperties": false,
+        "description": "Upper bounds vary by profile. The effective ceiling is the selected profile value."
+      },
+      "PlanInput": {
+        "type": "object",
+        "properties": {
+          "profile": {
+            "type": "string",
+            "default": "restricted",
+            "enum": [
+              "restricted",
+              "offline",
+              "data-analysis",
+              "code-execution",
+              "plugin-execution",
+              "internal-api",
+              "development",
+              "custom"
+            ]
+          },
+          "language": {
+            "enum": [
+              "python",
+              "javascript",
+              "shell"
+            ]
+          },
+          "limits": {
+            "$ref": "#/components/schemas/Limits"
+          },
+          "imageDigest": {
+            "type": "string",
+            "pattern": "^sha256:[a-f0-9]{64}$"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "language"
+        ]
+      },
+      "RunInput": {
+        "type": "object",
+        "properties": {
+          "profile": {
+            "type": "string",
+            "default": "restricted",
+            "enum": [
+              "restricted",
+              "offline",
+              "data-analysis",
+              "code-execution",
+              "plugin-execution",
+              "internal-api",
+              "development",
+              "custom"
+            ]
+          },
+          "language": {
+            "enum": [
+              "python",
+              "javascript",
+              "shell"
+            ]
+          },
+          "limits": {
+            "$ref": "#/components/schemas/Limits"
+          },
+          "imageDigest": {
+            "type": "string",
+            "pattern": "^sha256:[a-f0-9]{64}$"
+          },
+          "requestId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+          },
+          "program": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 131072,
+            "description": "Up to 131072 UTF-8 bytes. Never sent as an argument."
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$",
+                  "description": "Unique. The name program is reserved."
+                },
+                "base64": {
+                  "type": "string",
+                  "contentEncoding": "base64",
+                  "maxLength": 1398104
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "base64"
+              ]
+            },
+            "maxItems": 16
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "language",
+          "requestId",
+          "program"
+        ]
+      },
+      "Preview": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/PlanInput"
+          },
+          {
+            "$ref": "#/components/schemas/RunInput"
+          }
+        ]
+      },
+      "EffectivePlan": {
+        "type": "object",
+        "properties": {
+          "profile": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "requested": {
+            "type": "object"
+          },
+          "policy": {
+            "type": "object"
+          },
+          "policyDigest": {
+            "type": "string"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "profile",
+          "language",
+          "requested",
+          "policy",
+          "policyDigest",
+          "changes"
+        ]
+      },
+      "Receipt": {
+        "type": "object",
+        "properties": {
+          "schema": {
+            "const": "sandbox.agent.receipt/v1"
+          },
+          "requestId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+          },
+          "workloadId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+          },
+          "workloadType": {
+            "const": "ai-agent"
+          },
+          "engine": {
+            "type": "string"
+          },
+          "actor": {
+            "type": "string"
+          },
+          "requestedAt": {
+            "type": "string"
+          },
+          "requestDigest": {
+            "type": "string"
+          },
+          "artifactDigest": {
+            "type": "string"
+          },
+          "profile": {
+            "type": "string"
+          },
+          "policyDigest": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "phase": {
+            "type": "string"
+          },
+          "isolation": {
+            "type": "string"
+          },
+          "cleanup": {
+            "type": "string"
+          },
+          "project": {
+            "type": "string"
+          },
+          "finishedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "startedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "imageDigest": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "interpreterDigest": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "failure": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "usage": {
+            "type": "object"
+          },
+          "policy": {
+            "type": "object"
+          },
+          "requested": {
+            "type": "object"
+          },
+          "granted": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "inputCount": {
+            "type": "integer"
+          },
+          "exitCode": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "outputBytes": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "schema",
+          "requestId",
+          "workloadId",
+          "workloadType",
+          "engine",
+          "actor",
+          "requestedAt",
+          "requestDigest",
+          "artifactDigest",
+          "profile",
+          "policyDigest",
+          "language",
+          "phase",
+          "isolation",
+          "cleanup",
+          "project",
+          "finishedAt",
+          "startedAt",
+          "imageDigest",
+          "interpreterDigest",
+          "failure",
+          "success",
+          "usage",
+          "policy",
+          "requested",
+          "granted",
+          "inputCount",
+          "exitCode",
+          "outputBytes"
+        ]
+      },
+      "Execution": {
+        "type": "object",
+        "properties": {
+          "receipt": {
+            "$ref": "#/components/schemas/Receipt"
+          },
+          "duplicate": {
+            "type": "boolean"
+          },
+          "outputBase64": {
+            "type": "string",
+            "contentEncoding": "base64",
+            "description": "Only an initial completed run can carry raw output. Never replayed."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "receipt",
+          "duplicate"
+        ]
+      },
+      "Receipts": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cursor": {
+                  "type": "integer"
+                },
+                "receipt": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "cursor",
+                "receipt"
+              ]
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "rows"
+        ]
+      },
+      "Audit": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "rows"
+        ]
+      },
+      "Report": {
+        "type": "object",
+        "properties": {
+          "schema": {
+            "const": "sandbox.agent.report/v1"
+          },
+          "scope": {
+            "const": "terminal-only"
+          },
+          "project": {
+            "type": "string"
+          },
+          "generatedAt": {
+            "type": "string"
+          },
+          "after": {
+            "type": "integer"
+          },
+          "anchor": {
+            "type": "string"
+          },
+          "through": {
+            "type": "integer"
+          },
+          "head": {
+            "type": "string"
+          },
+          "pending": {
+            "type": "boolean"
+          },
+          "more": {
+            "type": "boolean"
+          },
+          "pairs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "started": {
+                  "type": "object"
+                },
+                "end": {
+                  "type": "object"
+                },
+                "receipt": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "started",
+                "end",
+                "receipt"
+              ]
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "scope",
+          "project",
+          "generatedAt",
+          "after",
+          "anchor",
+          "through",
+          "head",
+          "pending",
+          "more",
+          "pairs"
+        ]
+      }
+    }
+  }
+}

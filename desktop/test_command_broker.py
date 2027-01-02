@@ -89,6 +89,36 @@ class CommandAdmission(unittest.TestCase):
                 helper.record_namespaces(root)
                 self.assertEqual((root/'host-namespaces').read_text(),'21 22\n')
 
+    def test_pre_254_only_moves_the_broker_inside_its_delegated_service(self):
+        import os
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        with TemporaryDirectory() as tmp,patch.dict(os.environ,INVOCATION_ID='a'*32),\
+             patch.object(os,'getppid',return_value=1), patch.object(os,'geteuid',return_value=0),\
+             patch.object(self.broker,'trusted',side_effect=lambda item:item):
+            group=Path(tmp)
+            (group/'cgroup.controllers').write_text('cpu memory pids')
+            procs=group/'cgroup.procs'
+            procs.write_text(str(os.getpid())+'\n')
+            with patch.object(os,'getxattr',return_value=b'0'),self.assertRaises(ValueError):
+                self.broker.enter_leaf(group)
+            self.assertFalse((group/'broker').exists())
+            with patch.object(os,'getxattr',return_value=b'1'):
+                procs.write_text('1\n'+str(os.getpid())+'\n')
+                with self.assertRaises(ValueError):
+                    self.broker.enter_leaf(group)
+                self.assertFalse((group/'broker').exists())
+                procs.write_text(str(os.getpid())+'\n')
+                self.broker.enter_leaf(group)
+                self.assertEqual((group/'broker/cgroup.procs').read_text(),str(os.getpid()))
+                self.assertEqual(procs.read_text(),str(os.getpid())+'\n')
+
+    def test_missing_or_extra_namespace_evidence_denied(self):
+        for text in ('','12','12 34 56','0 42','bad 23'):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                self.broker.namespace_evidence(text)
+        self.assertEqual(self.broker.namespace_evidence('12 34\n'),[12,34])
+
     def test_private_worker_root_does_not_weaken_the_host_mount_or_grant_ptrace(self):
         text=(Path(__file__).parent/'sandbox-wasi-command.service.in').read_text()
         lines=text.splitlines()

@@ -1,5 +1,7 @@
 # Install Sandbox Runtime Community Edition 1.0.1
 
+[Download Sandbox Runtime 1.0.1](https://sandbox-workspace.com/Sandbox/download/). The [GitHub release](https://github.com/blossom9601-art/sandbox-runtime/releases/tag/v1.0.1) contains the same desktop files. Use only files from one release and one product. A local rebuild has different checksums.
+
 Supported release packages are x64 Windows with WebView2 Evergreen and Ubuntu
 24.04 amd64 with a graphical session. Install in your own account. Keep data
 and operator configuration in a separate, backed-up location.
@@ -9,7 +11,7 @@ Native Linux containers require a compatible host and a provisioned operator ser
 ## Verify first
 
 Obtain the release archive for your OS, its matching SHA256SUMS, SHA256SUMS.p7s
-and SandboxWorkspace.cer from [this version](https://github.com/blossom9601-art/sandbox-runtime/releases/tag/v1.0.1).
+and SandboxWorkspace.cer from the same verified distribution directory.
 For the scripted Windows install also download Install-Desktop.ps1. Keep file
 names unchanged. Start in a fresh directory under your own account.
 
@@ -92,3 +94,5 @@ remove its configuration too.
 First-party code is [Apache-2.0](LICENSE). The product marks and third-party
 software have [separate terms](desktop/NOTICE.md). Uicons by
 [Flaticon](https://www.flaticon.com/uicons). See the [signing policy](CODE_SIGNING_POLICY.md).
+
+Desktop interface icons by [Flaticon Uicons](https://www.flaticon.com/uicons), Freepik Company.

@@ -1,3 +1,4 @@
+// Modified 2027-01-01 for the reviewed Community source build.
 import { SandboxError } from "../../errors.js";
 import { assertOperationContext } from "../contracts.js";
 import {
@@ -134,6 +135,7 @@ export class SandshimTerminalManager {
     if (
       record?.state !== "running" ||
       record.id !== admitted.containerId ||
+      (request.runtimeGeneration !== undefined && request.runtimeGeneration !== record.runtimeGeneration) ||
       typeof record.runtimeGeneration !== "string"
     ) {
       fail("Terminal open requires the matching running generation.", "SANDSHIM_TERMINAL_CONTAINER_STATE_INVALID");

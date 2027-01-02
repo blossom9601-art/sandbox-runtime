@@ -1,3 +1,4 @@
+# Modified 2027-01-01 for the reviewed Community source build.
 """Build a desktop from clean, reviewed source trees. No installed app is an input."""
 import argparse, hashlib, json, os, shutil, subprocess, sys, tarfile, zipfile, urllib.request
 from pathlib import Path
@@ -8,6 +9,7 @@ import windows_workers, cargo_notices
 here=Path(__file__).resolve().parent
 sb=here.parent
 node_version='24.18.0'
+OFFLINE=False
 def digest(p):
     with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 def check(condition,message):
@@ -20,20 +22,19 @@ def cp(f,to):
 def download(folder,name,url,sha):
     file=folder/name
     if not file.exists():
+        check(not OFFLINE,'Missing offline input '+name)
         tmp=file.with_suffix('.download')
         with urllib.request.urlopen(url,timeout=120) as src, tmp.open('xb') as dst:shutil.copyfileobj(src,dst)
         check(digest(tmp)==sha,'Unexpected archive '+name)
         tmp.rename(file)
     check(not file.is_symlink() and digest(file)==sha,'Unverified cache '+name)
     return file
-def copy_sources(src,app):
-    for path in ('src','bin','api','windows'):
-        if not (src/path).exists():continue
-        for file in sorted((src/path).rglob('*')):
-            if file.is_dir():continue
-            if file.suffix not in {'.js','.json','.html','.css','.ts','.ps1','.txt'}:continue
-            cp(file,app/file.relative_to(src))
-    for path in ('package.json','LICENSE','NOTICE','COMMUNITY.md'):
+def copy_sources(src,app,inventory):
+    for name in inventory.groups['files']:
+        path=Path(name)
+        if path.parts[0] in ('src','bin','api','windows') and path.suffix in {'.js','.json','.html','.css','.ts','.ps1','.txt'}:
+            cp(src/path,app/path)
+    for path in ('package.json','LICENSE','NOTICE','COMMUNITY.md','THIRD_PARTY_NOTICES.md','TRADEMARK.md'):
         cp(src/path,app/path)
     cp(src/'desktop/NOTICE.md',app/'legal/desktop.md')
     cp(src/'desktop/product.png',app/'desktop/icon.png')
@@ -63,6 +64,20 @@ LINUX_WORKERS = {
         'native/sandbox-wasm-worker/p3/bin/sandbox-wasm-p3-worker',)),
 }
 
+def shim_linker():
+    """Only the native OCI worker can opt into a dedicated, verified linker."""
+    name=os.environ.get('SANDBOX_SHIM_LINKER')
+    expected=os.environ.get('SANDBOX_SHIM_LINKER_SHA256')
+    if name is None and expected is None:
+        return None
+    check(name and expected and all(c not in name for c in '\x1f\r\n'),
+          'Set both linker variables with a reviewed path and SHA-256')
+    path=Path(name)
+    check(path.is_absolute() and path.resolve()==path and path.is_file() and
+          not path.is_symlink() and os.access(path,os.X_OK) and digest(path)==expected,
+          'Unverified native linker')
+    return path
+
 def linux_source_id(native, key):
     project=native/LINUX_WORKERS[key][0]
     files=[project/'Cargo.toml',project/'Cargo.lock',*(project/'src').rglob('*.rs')]
@@ -71,6 +86,8 @@ def linux_source_id(native, key):
     if key=='sandbox-wasm-p3-worker':
         files.append(native/'sandbox-wasm-worker/src/containment.rs')
     stamp=hashlib.sha256(b'linux-x86_64-gnu/worker-v3\0')
+    if key=='sandshim-worker' and (linker:=shim_linker()):
+        stamp.update(b'linker\0'+digest(linker).encode()+b'\0')
     for f in sorted(files):
         check(f.is_file() and not f.is_symlink(),'missing or linked Linux worker source')
         stamp.update(f.relative_to(native).as_posix().encode()+b'\0')
@@ -104,8 +121,14 @@ def include_workers(app,cache,windows):
             exe=target/'release'/key
             if not exe.exists():
                 check(sys.platform=='linux','Build Linux workers natively first')
+                env=guest_env(sb,target)
+                linker=shim_linker() if key=='sandshim-worker' else None
+                if linker:
+                    env['CARGO_ENCODED_RUSTFLAGS']+='\x1f-Clinker='+str(linker)
                 run('cargo','build','--release','--locked','-j','2','--target-dir',target,
-                    cwd=project,env=guest_env(sb,target))
+                    cwd=project,env=env)
+                if linker:
+                    check(shim_linker()==linker,'Native linker changed during build')
                 (target/'receipt').write_text(digest(exe))
             check(not exe.is_symlink() and (target/'receipt').read_text().strip()==digest(exe),'Linux worker mismatch')
             check_linux_paths(exe.read_bytes())
@@ -165,7 +188,7 @@ def include_checkpoint(app,cache,windows=False):
     cp(here/'stage-desktop-job.py',app/'tools/stage-desktop-job.py')
     cp(here/'desktop-job.service.in',app/'tools/desktop-job.service.in')
 
-def examples(app):
+def examples(app,inventory):
     for name in ('create-native-image-layout.mjs','verify-native-activation.mjs'):
         cp(sb/'tools'/name,app/'tools'/name)
     (app/'examples').mkdir(exist_ok=True)
@@ -174,9 +197,8 @@ def examples(app):
     for ext in ('json','wasm'):
         path=Path('examples/plugins/container-audit/container-audit.'+ext)
         cp(sb/path,app/path)
-    for p in sorted((sb/'node_modules/yaml').rglob('*')):
-        if p.is_file() and (p.suffix in {'.js','.json','.mjs'} or p.name=='LICENSE'):
-            cp(p,app/p.relative_to(sb))
+    for name in inventory.groups['dependencies']:
+        cp(sb/name,app/name)
     check((app/'node_modules/yaml/LICENSE').is_file(),'Run npm ci first')
 def windows_compiler(explicit=None):
     """Use the deterministic Roslyn toolchain, never a compiler in the checkout."""
@@ -225,7 +247,77 @@ def windows_host(src,app,product,cache,compiler):
         (app/'Stackliner.Windows.config').write_text('\n'.join(lines)+'\n',encoding='utf8',newline='\n')
         csc('Stackliner.Agent','winexe',refs+['System.Security.dll'],['Stackliner.Agent'])
         csc('Stackliner.Cli','exe',refs,['Stackliner.Cli'])
+def stage_tree(inventory, dest):
+    """Materialize only verified bytes, never the rest of a checkout."""
+    dest.mkdir()
+    for rel in inventory.hashes:
+        path = dest / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open('xb') as stream:
+            stream.write(inventory.read(rel))
+        if rel == 'desktop/desktop-job':
+            path.chmod(0o755)
+    (dest / 'RELEASE_INPUTS.json').write_bytes(inventory.manifest)
+
+
+def select_sources(runtime, core=None):
+    if core:
+        pin = core.read('desktop/runtime-source.sha256').decode('ascii').strip()
+        check(hashlib.sha256(runtime.manifest).hexdigest() == pin,
+              'Stackliner requires a different reviewed Runtime source manifest')
+
+
 def build(args):
+    """Create independent Runtime and optional Community desktop payloads."""
+    global sb, here, OFFLINE
+    from copy import copy
+    from tempfile import TemporaryDirectory
+    sys.path.insert(0, str(sb/'tools'))
+    try:
+        from release_inputs import Inputs
+    finally:
+        sys.path.pop(0)
+    args = copy(args)
+    runtime = Inputs(sb, 'sandbox-runtime').verify(desktop=True)
+    core = Inputs(args.stackliner, 'stackliner').verify() if args.stackliner else None
+    select_sources(runtime, core)
+    roots = [item.root.resolve() for item in (runtime,core) if item]
+    for external in (args.out, args.cache, args.identity):
+        if external is not None:
+            check(all(not external.resolve().is_relative_to(root) for root in roots),
+                  'Keep output, cache and Partner Center metadata outside source roots')
+    check(not args.out.exists(), 'Use a new output directory')
+    args.out.parent.mkdir(parents=True,exist_ok=True)
+    original = sb, here, OFFLINE
+    cargo_setting = os.environ.get('CARGO_NET_OFFLINE')
+    try:
+        OFFLINE = args.offline
+        if OFFLINE:
+            os.environ['CARGO_NET_OFFLINE'] = 'true'
+        with TemporaryDirectory(prefix='ce-',dir=args.out.parent) as tmp:
+            sb = Path(tmp).resolve()/'runtime'
+            here = sb/'desktop'
+            stage_tree(runtime, sb)
+            if core:
+                args.stackliner = sb.parent/'core'
+                stage_tree(core, args.stackliner)
+            build_snapshot(args, runtime, core)
+            review = {'profile': 'workspace-internal' if args.workspace_assets else
+                      ('stackliner-community' if core else 'runtime-oss'),
+                      'offline': OFFLINE, 'products': {
+                          inv.product: hashlib.sha256(inv.manifest).hexdigest()
+                          for inv in (runtime,core) if inv}}
+            (args.out/'source-inputs.json').write_text(json.dumps(review,sort_keys=True,indent=2)+'\n',
+                                                        encoding='utf8',newline='\n')
+    finally:
+        sb, here, OFFLINE = original
+        if cargo_setting is None:
+            os.environ.pop('CARGO_NET_OFFLINE', None)
+        else:
+            os.environ['CARGO_NET_OFFLINE'] = cargo_setting
+
+
+def build_snapshot(args, runtime, core):
     windows=args.target=='windows'
     check(windows or args.identity is None,'Partner Center profiles only apply to Windows builds')
     if args.identity is not None:
@@ -246,12 +338,12 @@ def build(args):
     for src,prod in targets:
         payload=out/prod/'payload'
         app=payload/'app'
-        copy_sources(src,app)
+        copy_sources(src,app,runtime if prod=='Sandbox' else core)
         export(icons,app/'src/console/assets/icons')
         prepare(app,prod,{name:root for root,name in targets},getattr(args,'workspace_assets',None))
         runtime_files(app,windows,cache)
         if prod=='Sandbox':
-            examples(app)
+            examples(app,runtime)
             include_runtime(app,cache,windows)
             companion=app
         else:
@@ -261,15 +353,17 @@ def build(args):
                 cp(file,companion_path/file.relative_to(companion))
         if windows:
             windows_host(src,app,prod,cache,compiler)
-            for n in ('StoreLogo','Square44x44Logo','Square150x150Logo'):
-                cp(src/'desktop/product.png',payload/'Assets'/(n+'.png'))
+            from store_assets import build as store_assets
             partner=identities[prod]
             ident,version=xml(payload,prod,partner,0 if partner else 1)
+            store_assets(src/'desktop/product.png', payload, here/'windows/StoreAssets.cs',
+                         compiler, args.makeappx, ident)
             from archive import archive
             archive(app,out,prod)
             run(args.makeappx,'pack','/d',payload,'/p',out/(ident+'_'+version+'_x64.msix'))
         else:
             cp(here/'deb.py',out/'deb.py')
+            cp(here/'linux_abi.py',out/'linux_abi.py')
             app_root='/opt/'+prod.lower()+'-community-desktop'
             if prod=='Stackliner':app_root+='/resources/sandbox'
             unit=(here/'sandbox-wasi-command.service.in').read_text(encoding='utf8')
@@ -304,4 +398,5 @@ if __name__=='__main__':
     parser.add_argument('--csc',type=Path,help='Absolute path to the Roslyn compiler from Visual Studio Build Tools')
     parser.add_argument('--makeappx',default='makeappx.exe')
     parser.add_argument('--identity',type=Path)
+    parser.add_argument('--offline',action='store_true',help='Require local verified inputs and offline Cargo')
     build(parser.parse_args())

@@ -1,3 +1,4 @@
+// Modified 2027-01-01 for the reviewed Community source build.
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -39,6 +40,7 @@ const INTENT_KEYS = new Set([
   "state",
   "dataClassification",
   "privileged",
+  "runtimeMode",
 ]);
 const AUDIT_KEYS = new Set([
   "flightRecorder",
@@ -266,6 +268,15 @@ export function normalizeWorkloadIntent(input, { source = "<memory>" } = {}) {
     errors.push("audit.flightRecorder must be required for this contract version.");
   }
 
+  if (Object.hasOwn(intent, "runtimeMode")) {
+    if (!["auto", "rootless-required", "rootful-approved"].includes(intent.runtimeMode) ||
+        sourceType !== "oci" || !["auto", "container"].includes(isolation)) {
+      errors.push("intent.runtimeMode requires an OCI container execution profile.");
+    }
+    if (!/^[1-9][0-9]{0,8}:[1-9][0-9]{0,8}$/.test(document.identity?.runAs ?? "")) {
+      errors.push("identity.runAs must identify a non-root UID:GID.");
+    }
+  }
   const resources = normalizeResources(document.resources, errors);
   if (errors.length > 0) throw new ValidationError(errors);
 
@@ -293,6 +304,7 @@ export function normalizeWorkloadIntent(input, { source = "<memory>" } = {}) {
       state: clone(intent.state ?? { mode: "ephemeral" }),
       dataClassification,
       privileged: intent.privileged === true,
+      ...(intent.runtimeMode ? {runtimeMode:intent.runtimeMode} : {}),
     }),
     resources: Object.freeze(resources),
     filesystem: clone(document.filesystem ?? { root: { readOnly: true }, mounts: [] }),
@@ -387,6 +399,9 @@ function requiredFeatures(intent, backend) {
     "wasm-component": ["epoch-interruption", "fuel", "wasi-preview2"],
   };
   const features = new Set(backendFeatures[backend]);
+  if (intent.intent.runtimeMode) {
+    features.add(intent.intent.runtimeMode === "rootful-approved" ? "rootful-approval-v1" : "rootless-service-v1");
+  }
   features.add("flight-recorder");
   if ((intent.network.defaultPolicy ?? "deny") === "deny") features.add("default-deny-network");
   if (intent.intent.state?.checkpoint === "required") features.add("checkpoint");
@@ -483,6 +498,8 @@ export function compileWorkloadIntent(input, { capabilities, capabilityVerificat
       : clone(capabilityVerification),
     effective: {
       backend: selected,
+      ...(intent.intent.runtimeMode ? {runtimeMode:intent.intent.runtimeMode,
+        selectedMode:selected ? intent.intent.runtimeMode === "rootful-approved" ? "rootful" : "rootless" : null} : {}),
       requiredFeatures: Object.freeze(selectedFeatures),
       resources: intent.resources,
       filesystem: intent.filesystem,

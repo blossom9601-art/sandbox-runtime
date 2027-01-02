@@ -35,3 +35,25 @@ for (const [label,fields,recognized] of [
     assert.deepEqual(operations,["kill"]);
   });
 }
+
+test("standalone crun kill still returns the post-signal state to existing callers", async () => {
+  const operations = [];
+  const backend = new CrunBackend({root,executable:process.execPath,executor:async (_file,args) => {
+    operations.push(args.slice(2));
+    return {stdout: args[2] === "state" ? JSON.stringify({id, status: "stopped", pid: 0}) : ""};
+  }});
+  assert.equal((await backend.kill(id)).status, "stopped");
+  assert.deepEqual(operations, [["kill",id,"SIGTERM"],["state",id]]);
+});
+
+test("deliverSignal sends just one request, requires a valid id and never claims completion", async () => {
+  const operations = [];
+  const backend = new CrunBackend({root,executable:process.execPath,executor:async (_file,args) => {
+    operations.push(args.slice(2));
+    return {stdout:""};
+  }});
+  await assert.rejects(backend.deliverSignal(".."), {code: "CRUN_CONTAINER_ID_INVALID"});
+  await assert.rejects(backend.deliverSignal(id,"invalid"), {code: "CRUN_SIGNAL_INVALID"});
+  assert.equal(await backend.deliverSignal(id), undefined);
+  assert.deepEqual(operations, [["kill", id, "SIGTERM"]]);
+});

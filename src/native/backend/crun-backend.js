@@ -306,9 +306,16 @@ export class CrunBackend {
     return await this.state(id);
   }
 
+  // For an owned crun run the worker, not the short-lived OCI status file,
+  // provides the authoritative exit receipt. This operation only delivers
+  // one signal. It never reports a container state or retries on failure.
+  async deliverSignal(idValue, signal = "SIGTERM") {
+    await this.#invoke(["kill", containerId(idValue), signalName(signal)]);
+  }
+
   async kill(idValue, signal = "SIGTERM") {
     const id = containerId(idValue);
-    await this.#invoke(["kill", id, signalName(signal)]);
+    await this.deliverSignal(id, signal);
     try {
       return await this.state(id);
     } catch (error) {

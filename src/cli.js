@@ -16,7 +16,7 @@ import {
 } from "./command-contract.js";
 import { formatBytes, renderTable } from "./cli-output.js";
 
-const VERSION = "1.0.1";
+import {runtimeVersion as VERSION} from "./runtime-version.js";
 const COMMAND_CATALOG = createCommandCatalog(VERSION);
 
 const HELP = `Sandbox ${VERSION}
@@ -31,6 +31,10 @@ Usage:
   sandbox completion powershell|bash|zsh
 
 Command groups:
+  ai            Run a bounded agent request from JSON on standard input
+  policy        List execution profiles or validate a request
+  receipt       Inspect local agent evidence and audit history
+  cleanup       Reconcile interrupted agent requests without replaying them
   workload      Validate, run, inspect, and operate workloads
   compatibility Report or preview bounded source compatibility without running foreign tools
   image         Pull, list, inspect, export, import, and remove OCI images
@@ -2179,6 +2183,10 @@ export async function main(argv) {
         (value === "--output" || value === "-o") && args[index + 1] === "json",
     );
   try {
+    if (["ai", "policy", "receipt", "cleanup"].includes(args[0])) {
+      const { agentCLI } = await import("./agent/cli.js");
+      return await agentCLI([...args, ...guest]);
+    }
     if (args.length === 0) {
       process.stdout.write(HELP);
       return 0;
